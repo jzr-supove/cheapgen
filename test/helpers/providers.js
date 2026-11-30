@@ -142,7 +142,18 @@ export const HIGGSFIELD_CORRELATION_ID = 'corr-hf-0001';
 const hfHeaders = { 'x-correlation-id': HIGGSFIELD_CORRELATION_ID };
 
 /** A Higgsfield estimate answer: the amount is a string, as in the API. */
-export const higgsfieldEstimate = (usd) => ({ status: 200, json: { usd: String(usd) } });
+export const higgsfieldEstimate = (usd) => ({ status: 200, headers: hfHeaders,
+  json: { type: 'estimate', credits: '1.000', usd: String(usd), discount: null } });
+
+/** A recorded /estimate answer (fixture name without the extension) with the status and header it came with. */
+export const higgsfieldAnswer = (name, status = 200) => {
+  const { _recorded, ...json } = fixture('higgsfield', name);
+  return { status, headers: hfHeaders, json };
+};
+
+/** A description-type answer carrying the given text, in the shape Higgsfield returns for per-second models. */
+export const higgsfieldDescription = (pricing_description) => ({ status: 200, headers: hfHeaders,
+  json: { type: 'description', pricing_description } });
 
 export function higgsfield({ submit = 'success', states = ['completed-video'], live } = {}) {
   const outcomes = {

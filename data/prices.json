@@ -513,7 +513,7 @@
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
       "verifiedOn": "2026-11-30",
-      "notes": "Standard self-serve list rate, the same for text-to-video and image-to-video. Accounts may have discounts, which the live estimate includes. Not stated whether turning audio off changes it."
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
     },
     {
       "provider": "higgsfield",
@@ -528,7 +528,7 @@
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
       "verifiedOn": "2026-11-30",
-      "notes": "Standard self-serve list rate, the same for text-to-video and image-to-video. Accounts may have discounts, which the live estimate includes. Not stated whether turning audio off changes it."
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
     },
     {
       "provider": "higgsfield",
@@ -543,7 +543,7 @@
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
       "verifiedOn": "2026-11-30",
-      "notes": "Standard self-serve list rate, the same for text-to-video and image-to-video. Accounts may have discounts, which the live estimate includes. Not stated whether turning audio off changes it."
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
     },
     {
       "provider": "higgsfield",
@@ -558,7 +558,7 @@
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
       "verifiedOn": "2026-11-30",
-      "notes": "Standard self-serve list rate, the same for text-to-video and image-to-video. Accounts may have discounts, which the live estimate includes. Not stated whether turning audio off changes it."
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
     },
     {
       "provider": "kie",
@@ -883,6 +883,51 @@
       }
     },
     {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1177
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.2647
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.6518
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+    },
+    {
       "provider": "kie",
       "model": "seedream-5.5",
       "mode": "*",
@@ -1112,6 +1157,36 @@
       "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5/pro/text-to-image/llms.txt",
       "verifiedOn": "2026-11-21",
       "notes": "fal marks this price as tentative."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.054
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.108
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
     },
     {
       "provider": "kie",

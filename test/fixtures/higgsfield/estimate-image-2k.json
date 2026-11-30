@@ -1,0 +1,4 @@
+{
+  "_recorded": "real response from POST /estimate/bytedance/seedream/v5.0/pro/text-to-image, resolution 2k; nothing replaced (the correlation id header lives in test/helpers/providers.js)",
+  "type": "estimate", "credits": "1.728", "usd": "0.108", "discount": null
+}

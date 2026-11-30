@@ -1,0 +1,4 @@
+{
+  "_recorded": "real response from POST /estimate/ an unknown model (HTTP 404); nothing replaced (the correlation id header lives in test/helpers/providers.js)",
+  "detail": "model_not_found"
+}

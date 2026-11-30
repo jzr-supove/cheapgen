@@ -281,6 +281,22 @@
         "request": {
           "imageToVideoAspect": "auto"
         }
+      },
+      "higgsfield": {
+        "id": "bytedance/seedance-2.5",
+        "modes": {
+          "text-to-video": "text-to-video",
+          "image-to-video": "image-to-video"
+        },
+        "resolutions": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "autoDuration": false,
+        "request": {
+          "imageToVideoAspect": null
+        }
       }
     }
   },
@@ -410,6 +426,21 @@
             "pixels": "object"
           },
           "aspect": false
+        }
+      },
+      "higgsfield": {
+        "id": "bytedance/seedream/v5.0/pro/text-to-image",
+        "modes": {
+          "text-to-image": ""
+        },
+        "request": {
+          "size": {
+            "field": "resolution",
+            "values": {
+              "1K": "1k",
+              "2K": "2k"
+            }
+          }
         }
       }
     }

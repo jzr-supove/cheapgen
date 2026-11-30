@@ -47,6 +47,23 @@ const statusUrlFor = (url, id) => (typeof url === 'string' && isApiUrl(url) ? ur
 
 const correlationOf = (res) => res?.headers?.get?.('x-correlation-id') || null;
 
+/**
+ * The per-second rate for `resolution` from the description answer that Seedance models get
+ * instead of an amount: "Standard self-serve rates in USD per video second: 480p: $0.0804; ...
+ * Total price = selected rate × output duration in seconds." Null unless the text still says both
+ * things this relies on, so changed wording falls back to the bundled price.
+ */
+function rateFromDescription(text, resolution) {
+  if (typeof text !== 'string' || typeof resolution !== 'string') return null;
+  if (!/\bUSD per video second\b/i.test(text) || !/rate\s*[×x*]\s*output duration in seconds/i.test(text)) return null;
+  for (const [, label, value] of text.matchAll(/([0-9][0-9.]*[a-z]+)\s*:\s*\$\s*([0-9][0-9.eE+-]*)/gi)) {
+    if (label.toLowerCase() !== resolution.toLowerCase()) continue;
+    const rate = Number(value.replace(/\.$/, ''));
+    return Number.isFinite(rate) && rate >= 0 ? rate : null;
+  }
+  return null;
+}
+
 /** Seconds from a Retry-After header as milliseconds (capped), or the default delay for this retry. */
 function retryDelay(res, retry) {
   const header = res?.headers?.get?.('retry-after');
@@ -73,9 +90,11 @@ export default {
   },
 
   /**
-   * The account's own price from Higgsfield's estimate endpoint (it includes the account's
-   * discounts). Image-to-video is estimated as text-to-video with the same settings: Higgsfield
-   * prices both the same, and an image-to-video estimate would need an uploaded image.
+   * The price from Higgsfield's estimate endpoint. Most models get the account's own amount
+   * ({type: "estimate", usd}, discounts included); Seedance models get only the standard
+   * per-second rates as text ({type: "description"}), priced here as rate × duration.
+   * Image-to-video is estimated as text-to-video with the same settings: Higgsfield prices both
+   * the same, and an image-to-video estimate would need an uploaded image.
    */
   async livePrice(r, ctx, { entry }) {
     let req = pricedRequest(r);
@@ -85,7 +104,12 @@ export default {
     try {
       const res = await http(ctx, { method: 'POST', url: `${BASE}/estimate/${endpointPath(req, entry)}`, headers: auth(ctx),
         json: body(req, entry), timeoutMs: 10_000, retries: 0 });
-      const raw = res.ok ? res.json?.usd : undefined;
+      const j = res.ok ? res.json : undefined;
+      if (j?.type === 'description') {
+        const rate = req.kind === 'video' ? rateFromDescription(j.pricing_description, req.resolution) : null;
+        return rate === null || !(req.duration > 0) ? null : { usd: rate * req.duration, unit: 'request' };
+      }
+      const raw = j?.usd;
       if (!(typeof raw === 'number' || (typeof raw === 'string' && raw.trim()))) return null;
       const usd = Number(raw);
       return Number.isFinite(usd) && usd >= 0 ? { usd, unit: 'request' } : null;

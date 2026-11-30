@@ -1,4 +1,4 @@
 {
-  "_synthetic": "built from https://docs.higgsfield.ai; replace with a recorded response",
-  "detail": "Insufficient balance. Top up your account to continue."
+  "_recorded": "real response from POST /bytedance/seedream/v5.0/pro/text-to-image on an account with no balance; nothing replaced (the correlation id header lives in test/helpers/providers.js)",
+  "detail": "not_enough_credits"
 }

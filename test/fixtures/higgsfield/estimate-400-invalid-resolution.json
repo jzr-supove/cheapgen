@@ -1,0 +1,4 @@
+{
+  "_recorded": "real response from POST /estimate/bytedance/seedance-2.5/text-to-video with resolution 4k (HTTP 400); nothing replaced (the correlation id header lives in test/helpers/providers.js)",
+  "detail": "resolution: '4k' is not one of ['480p', '720p', '1080p']"
+}

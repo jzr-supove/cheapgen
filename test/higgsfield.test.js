@@ -1,7 +1,7 @@
 // Higgsfield (pay-as-you-go API): the adapter called directly with a fake fetch (request
 // building, live estimates, upload, submit with idempotent retries, status), then the CLI on the
 // real data: keys, set-key, redaction, fallback, unknown outcomes, waiting, `prices --check`.
-// The one mapped model is seedance-2.0. Response shapes come from https://docs.higgsfield.ai
+// The estimate answers and the newer models are in higgsfield-estimate.test.js. Response shapes come from https://docs.higgsfield.ai
 // (fixtures marked _synthetic). Nothing here touches the network or spends credits.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -292,7 +292,7 @@ describe('submit: a refusal on the first attempt is final', () => {
   for (const [status, body, headers, text] of [
     [400, { detail: 'Invalid duration for this model' }, {}, 'Invalid duration for this model'],
     [401, fixture('higgsfield', 'submit-401'), {}, 'Invalid credentials'],
-    [403, fixture('higgsfield', 'submit-403-balance'), {}, 'Insufficient balance'],
+    [403, fixture('higgsfield', 'submit-403-balance'), {}, 'not_enough_credits'],
     [404, { detail: 'Model not found' }, {}, 'Model not found'],
     [422, fixture('higgsfield', 'submit-422'), {}, 'duration must be between 4 and 15'],
     [423, { detail: 'Model is blocked' }, {}, 'Model is blocked'],
@@ -754,7 +754,7 @@ describe('fallback and unknown outcomes with Higgsfield', () => {
     const e = make(t, { higgsfield: hf({ submit: 'insufficient' }) });
     const r = await e.run(runArgs(...V20));
     assert.equal(r.code, 3, allText(r));
-    assert.match(r.error.message, /Insufficient balance/);
+    assert.match(r.error.message, /not_enough_credits/);
     assert.equal(e.spendLines().length, 0);
   });
 
@@ -887,12 +887,12 @@ describe('provider lists show Higgsfield', () => {
     assert.deepEqual([p.name, p.envVar, p.connected, p.keySource, p.balance], ['Higgsfield', 'HIGGSFIELD_API_KEY', true, 'env', null]);
   });
 
-  test('models --json: only seedance-2.0 lists Higgsfield', async (t) => {
+  test('models --json: only seedance-2.0, seedance-2.5 and seedream-5-pro list Higgsfield', async (t) => {
     const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield') });
     const r = await e.run(['models', '--json']);
     const withHf = r.json.models.filter((m) => m.providers.some((p) => p.id === 'higgsfield'));
-    assert.deepEqual(withHf.map((m) => m.id), ['seedance-2.0']);
-    assert.equal(withHf[0].providers.find((p) => p.id === 'higgsfield').connected, true);
+    assert.deepEqual(withHf.map((m) => m.id).sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
+    for (const m of withHf) assert.equal(m.providers.find((p) => p.id === 'higgsfield').connected, true, m.id);
   });
 
   test('quote lists Higgsfield for seedance-2.0, priced per second from the bundled table', async (t) => {

@@ -1,0 +1,4 @@
+{
+  "_recorded": "real response from POST /estimate/ the model used as the example in the docs; nothing replaced (the correlation id header lives in test/helpers/providers.js)",
+  "type": "estimate", "credits": "0.050", "usd": "0.004", "discount": null
+}
