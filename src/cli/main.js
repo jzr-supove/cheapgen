@@ -3,7 +3,7 @@
 import { parseArgs } from 'node:util';
 import { CliError, EXIT, usageError } from '../errors.js';
 import { loadCatalog, DEFAULT_DATA_DIR } from '../catalog.js';
-import { loadConfig } from '../config.js';
+import { loadConfig, keyParts } from '../config.js';
 import { createPriceCache } from '../pricing/cache.js';
 import { redact } from '../http.js';
 import { createOutput } from './output.js';
@@ -73,12 +73,13 @@ export async function main(argv, io = {}) {
     if (!command) throw usageError(`unknown command "${name}". Run \`cheapgen --help\` for the list.`);
 
     const loaded = loadConfig(io);
-    secrets.push(...Object.values(loaded.keys));
+    for (const [id, key] of Object.entries(loaded.keys)) secrets.push(key, ...keyParts(id, key));
     for (const w of loaded.warnings) out.warn(w);
 
     const app = {
       io, out, flags, args, secrets,
-      config: loaded.config, keys: loaded.keys, keySources: loaded.keySources, configFiles: loaded.files,
+      config: loaded.config, keys: loaded.keys, keySources: loaded.keySources, keyEnvVars: loaded.keyEnvVars,
+      configFiles: loaded.files,
       get catalog() { return (this._catalog ??= loadCatalog(io.dataDir)); },
       priceCache: createPriceCache(io.homedir),
       priceMemo: new Map(),

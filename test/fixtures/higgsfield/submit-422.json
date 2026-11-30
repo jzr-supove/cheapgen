@@ -1,0 +1,4 @@
+{
+  "_synthetic": "built from https://docs.higgsfield.ai; replace with a recorded response",
+  "detail": [{ "loc": ["body", "duration"], "msg": "duration must be between 4 and 15", "type": "value_error" }, { "loc": ["body", "resolution"], "msg": "resolution is not supported", "type": "value_error" }]
+}

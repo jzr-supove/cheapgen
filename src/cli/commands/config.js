@@ -1,6 +1,6 @@
 // `cheapgen config list | show | path | set <key> <value> | set-key <provider> | get-key <provider>`.
 import { EXIT, usageError } from '../../errors.js';
-import { PROVIDER_IDS, ENV_VARS, storeKey, storeSetting } from '../../config.js';
+import { PROVIDER_IDS, storeKey, storeSetting, envNameOf, keyParts } from '../../config.js';
 import { ADAPTERS } from '../../providers/index.js';
 import { notConnectedError } from '../../router.js';
 import { table } from '../output.js';
@@ -13,7 +13,7 @@ const mask = (key) => (key.length < MIN_LENGTH_TO_SHOW_END ? '****' : `****${key
 
 function keyInfo(app, id) {
   const key = app.keys[id];
-  return { provider: id, envVar: ENV_VARS[id], set: Boolean(key), source: app.keySources[id], masked: key ? mask(key) : null };
+  return { provider: id, envVar: envNameOf(app, id), set: Boolean(key), source: app.keySources[id], masked: key ? mask(key) : null };
 }
 
 const sourceText = (info) => (info.source === 'env' ? info.envVar : 'config file');
@@ -59,7 +59,7 @@ function getKey(app, rest) {
 function show(app, rest) {
   if (rest.length) throw usageError(`too many arguments. Usage: ${USAGE}`);
   const keys = Object.fromEntries(PROVIDER_IDS.map((id) => [id,
-    app.keySources[id] === 'env' ? `set (${ENV_VARS[id]})` : app.keySources[id] === 'file' ? 'set (config file)' : 'not set']));
+    app.keySources[id] === 'env' ? `set (${envNameOf(app, id)})` : app.keySources[id] === 'file' ? 'set (config file)' : 'not set']));
   const obj = { files: app.configFiles, settings: app.config, keys };
   app.out.result(obj, JSON.stringify(obj, null, 2));
   return EXIT.OK;
@@ -90,8 +90,9 @@ async function setKey(app, rest) {
   }
   const id = rest[0];
   checkProvider(id);
+  const format = ADAPTERS[id].keyFormat;
   const answer = app.io.promptSecret
-    ? await app.io.promptSecret(`${ADAPTERS[id].displayName} API key (hidden): `)
+    ? await app.io.promptSecret(format?.prompt ?? `${ADAPTERS[id].displayName} API key (hidden): `)
     : await app.io.readStdin();
   if (answer === null) throw usageError('cancelled, nothing was stored');
   const input = String(answer ?? '');
@@ -100,10 +101,12 @@ async function setKey(app, rest) {
     throw usageError(app.io.promptSecret ? 'no key entered, nothing was stored'
       : `no key on standard input. Run \`cheapgen config set-key ${id}\` in a terminal, or pipe the key in.`);
   }
-  app.secrets.push(key);
+  app.secrets.push(key, ...keyParts(id, key));
+  // The message never repeats the input: a mistyped key is still mostly a key.
+  if (format && !format.pattern.test(key)) throw usageError(format.hint);
   const { file, warnings } = storeKey(app.io, id, key);
   for (const w of warnings) app.out.warn(w);
-  if (app.keySources[id] === 'env') app.out.warn(`${ENV_VARS[id]} is set in your environment and takes precedence over the stored key`);
+  if (app.keySources[id] === 'env') app.out.warn(`${envNameOf(app, id)} is set in your environment and takes precedence over the stored key`);
   app.out.result({ stored: true, provider: id, file }, `Stored the ${id} key in ${file}.`);
   return EXIT.OK;
 }

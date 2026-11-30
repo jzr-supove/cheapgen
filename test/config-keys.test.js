@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import { PassThrough } from 'node:stream';
 import { createEnvironment, KEYS, keysFor } from './helpers/harness.js';
 
-const ORDER = ['kie', 'replicate', 'wavespeed', 'fal'];
-const ENV_NAME = { kie: 'KIE_API_KEY', replicate: 'REPLICATE_API_TOKEN', wavespeed: 'WAVESPEED_API_KEY', fal: 'FAL_KEY' };
+const ORDER = ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield'];
+const ENV_NAME = { kie: 'KIE_API_KEY', replicate: 'REPLICATE_API_TOKEN', wavespeed: 'WAVESPEED_API_KEY', fal: 'FAL_KEY', higgsfield: 'HIGGSFIELD_API_KEY' };
 const allText = (r) => r.stdout + r.stderr;
 const mask = (key) => (key.length < 12 ? '****' : `****${key.slice(-4)}`);
 const prompter = (answer) => {
@@ -96,7 +96,7 @@ describe('config set-key with a hidden prompt', () => {
 });
 
 describe('config list', () => {
-  test('--json lists the four providers in order with source and masked key', async (t) => {
+  test('--json lists every provider in order with source and masked key', async (t) => {
     const e = createEnvironment(t, { env: keysFor('kie', 'fal') });
     await e.run(['config', 'set-key', 'replicate'], { stdin: 'short-key1\n' });
     const r = await e.run(['config', 'list', '--json']);
@@ -107,6 +107,7 @@ describe('config list', () => {
     assert.deepEqual(by.fal, { provider: 'fal', envVar: 'FAL_KEY', set: true, source: 'env', masked: mask(KEYS.FAL_KEY) });
     assert.deepEqual(by.replicate, { provider: 'replicate', envVar: 'REPLICATE_API_TOKEN', set: true, source: 'file', masked: '****' });
     assert.deepEqual(by.wavespeed, { provider: 'wavespeed', envVar: 'WAVESPEED_API_KEY', set: false, source: null, masked: null });
+    assert.deepEqual(by.higgsfield, { provider: 'higgsfield', envVar: 'HIGGSFIELD_API_KEY', set: false, source: null, masked: null });
   });
 
   test('--json settings equal the effective settings and files are reported', async (t) => {
@@ -125,7 +126,7 @@ describe('config list', () => {
     const e = createEnvironment(t);
     const r = await e.run(['config', 'list', '--json']);
     assert.equal(r.code, 0, allText(r));
-    assert.equal(r.json.keys.length, 4);
+    assert.equal(r.json.keys.length, 5);
     assert.ok(r.json.keys.every((k) => k.set === false && k.source === null && k.masked === null));
   });
 

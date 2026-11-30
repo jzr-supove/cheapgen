@@ -1,6 +1,6 @@
 // Read-only commands: `providers`, `models`, `spend`, `prices`.
 import { EXIT, usageError } from '../../errors.js';
-import { PROVIDER_IDS, ENV_VARS } from '../../config.js';
+import { PROVIDER_IDS, envNameOf } from '../../config.js';
 import { ADAPTERS } from '../../providers/index.js';
 import { connectedIds, noKeysError, isEnabled, balanceOf } from '../../router.js';
 import { readSpend, joinJobs } from '../../spend-log.js';
@@ -16,7 +16,7 @@ export async function providers(app) {
   for (const id of PROVIDER_IDS) {
     const connected = Boolean(app.keys[id]);
     const enabled = isEnabled(app, id);
-    list.push({ id, name: ADAPTERS[id].displayName, envVar: ENV_VARS[id], connected, keySource: app.keySources[id],
+    list.push({ id, name: ADAPTERS[id].displayName, envVar: envNameOf(app, id), connected, keySource: app.keySources[id],
       enabled, balance: connected && enabled ? await balanceOf(app, id) : null });
   }
   const rows = list.map((p) => [p.id,

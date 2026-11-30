@@ -1,0 +1,4 @@
+{
+  "_synthetic": "built from https://docs.higgsfield.ai; replace with a recorded response",
+  "detail": { "code": "account_queue_full", "message": "Too many requests are queued for this account", "retryable": true, "limit": 10, "retry_after_seconds": 7 }
+}

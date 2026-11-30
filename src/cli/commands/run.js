@@ -72,6 +72,9 @@ export async function run(app) {
         continue;
       }
       if (err instanceof SubmitUnknown) {
+        // No job id, but a record of the attempt (and anything that identifies it) helps find the job later.
+        appendSpend(app, { event: 'submit_unknown', provider: c.provider, model: request.model, mode: request.mode,
+          params: logParams(request), estimateUsd: c.usd, ...(err.details ?? {}) });
         throw new CliError(EXIT.UNKNOWN_OUTCOME, 'unknown_outcome', `the outcome of the submit to ${c.provider} is unknown `
           + `(${err.message}). A job may have been created and billed, so no other provider was tried. Check your `
           + `${adapter.displayName} dashboard before running again.`, { provider: c.provider });

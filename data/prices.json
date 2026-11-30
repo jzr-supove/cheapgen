@@ -501,6 +501,66 @@
       }
     },
     {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0804
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve list rate, the same for text-to-video and image-to-video. Accounts may have discounts, which the live estimate includes. Not stated whether turning audio off changes it."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1735
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve list rate, the same for text-to-video and image-to-video. Accounts may have discounts, which the live estimate includes. Not stated whether turning audio off changes it."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.4293
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve list rate, the same for text-to-video and image-to-video. Accounts may have discounts, which the live estimate includes. Not stated whether turning audio off changes it."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.8907
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve list rate, the same for text-to-video and image-to-video. Accounts may have discounts, which the live estimate includes. Not stated whether turning audio off changes it."
+    },
+    {
       "provider": "kie",
       "model": "seedance-2.5-flash",
       "mode": "*",

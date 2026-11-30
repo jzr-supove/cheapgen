@@ -8,7 +8,7 @@ const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const PATTERNS = [
   [/\bBearer\s+[^\s"',;)]+/gi, 'Bearer [redacted]'],
-  [/\bKey\s+[\w.-]+:[\w.-]+/g, 'Key [redacted]'],
+  [/\bKey\s+[^\s:"',;)]+:[^\s"',;)]+/g, 'Key [redacted]'],
   [/\br8_[A-Za-z0-9]{8,}/g, '[redacted]'],
 ];
 

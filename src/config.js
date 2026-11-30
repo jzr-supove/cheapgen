@@ -5,8 +5,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CliError, EXIT, usageError } from './errors.js';
 
-export const PROVIDER_IDS = ['kie', 'replicate', 'wavespeed', 'fal'];
-export const ENV_VARS = { kie: 'KIE_API_KEY', replicate: 'REPLICATE_API_TOKEN', wavespeed: 'WAVESPEED_API_KEY', fal: 'FAL_KEY' };
+export const PROVIDER_IDS = ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield'];
+export const ENV_VARS = { kie: 'KIE_API_KEY', replicate: 'REPLICATE_API_TOKEN', wavespeed: 'WAVESPEED_API_KEY', fal: 'FAL_KEY',
+  higgsfield: 'HIGGSFIELD_API_KEY' };
+
+/**
+ * A key split over two variables, used when the provider's own variable is unset. Higgsfield's
+ * docs name the key id and secret HF_API_KEY_ID and HF_API_KEY_SECRET; the stored key joins them.
+ */
+export const ENV_PAIRS = { higgsfield: ['HF_API_KEY_ID', 'HF_API_KEY_SECRET'] };
+
+/** The variable(s) a key from the environment came from, for messages. */
+export const envNameOf = (app, id) => app.keyEnvVars?.[id] ?? ENV_VARS[id];
+
+/** Parts of a key worth redacting on their own (a provider may echo one half), besides the whole key. */
+export function keyParts(id, key) {
+  if (!ENV_PAIRS[id] || typeof key !== 'string') return [];
+  return key.split(':').filter((part) => part.length >= 8);
+}
 
 export const DEFAULTS = Object.freeze({
   providers: Object.fromEntries(PROVIDER_IDS.map((id) => [id, { enabled: true }])),
@@ -106,7 +122,7 @@ function splitKeys(layer) {
 
 /**
  * @returns {{ config: object, keys: Record<string, string>, keySources: Record<string, 'env'|'file'|null>,
- *             warnings: string[], files: { user: string, project: string } }}
+ *             keyEnvVars: Record<string, string>, warnings: string[], files: { user: string, project: string } }}
  */
 export function loadConfig(io) {
   const warnings = [];
@@ -124,20 +140,27 @@ export function loadConfig(io) {
     Object.assign(fileKeys, keys);
   }
 
+  // An app that starts cheapgen can pass an unset setting as its unfilled placeholder
+  // (`${user_config.x}`, `$VAR`). That is not a key, so it must not hide a stored one.
+  const envValue = (name) => {
+    const v = io.env[name];
+    if (typeof v !== 'string' || !v.trim() || /^\$(\{[^}]*\}|[A-Za-z_]\w*)$/.test(v.trim())) return null;
+    return v.trim();
+  };
   const keys = {};
   const keySources = {};
+  const keyEnvVars = {};
   for (const id of PROVIDER_IDS) {
-    const fromEnv = io.env[ENV_VARS[id]];
-    // An app that starts cheapgen can pass an unset setting as its unfilled placeholder
-    // (`${user_config.x}`, `$VAR`). That is not a key, so it must not hide a stored one.
-    const unfilled = typeof fromEnv === 'string' && /^\$(\{[^}]*\}|[A-Za-z_]\w*)$/.test(fromEnv.trim());
-    if (typeof fromEnv === 'string' && fromEnv.trim() && !unfilled) { keys[id] = fromEnv.trim(); keySources[id] = 'env'; }
+    const fromEnv = envValue(ENV_VARS[id]);
+    const pair = ENV_PAIRS[id]?.map(envValue);
+    if (fromEnv) { keys[id] = fromEnv; keySources[id] = 'env'; keyEnvVars[id] = ENV_VARS[id]; }
+    else if (pair?.every(Boolean)) { keys[id] = pair.join(':'); keySources[id] = 'env'; keyEnvVars[id] = ENV_PAIRS[id].join(' + '); }
     else if (fileKeys[id]) { keys[id] = fileKeys[id]; keySources[id] = 'file'; }
     else keySources[id] = null;
   }
 
   // Keys live outside the config object, so printing the config can't include them.
-  return { config: deepFreeze(structuredClone(config)), keys: Object.freeze(keys), keySources, warnings, files };
+  return { config: deepFreeze(structuredClone(config)), keys: Object.freeze(keys), keySources, keyEnvVars, warnings, files };
 }
 
 /**

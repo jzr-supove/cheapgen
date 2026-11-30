@@ -154,6 +154,17 @@
         "request": {
           "imageToVideoAspect": "auto"
         }
+      },
+      "higgsfield": {
+        "id": "bytedance/seedance-2.0",
+        "modes": {
+          "text-to-video": "text-to-video",
+          "image-to-video": "image-to-video"
+        },
+        "autoDuration": false,
+        "request": {
+          "imageToVideoAspect": null
+        }
       }
     }
   },

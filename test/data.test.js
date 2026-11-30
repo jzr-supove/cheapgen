@@ -24,11 +24,23 @@ describe('data/models.json', () => {
     assert.equal(catalog.models['seedream-5.5'].providers.replicate, undefined);
   });
 
-  test('every other model is offered by all four providers', () => {
+  test('every other model is offered by the four original providers, and only seedance-2.0 by Higgsfield', () => {
     for (const id of [...VIDEO, ...IMAGE]) {
       if (id === 'seedance-2.5-flash' || id === 'seedream-5.5') continue;
-      assert.deepEqual(Object.keys(catalog.models[id].providers).sort(), ['fal', 'kie', 'replicate', 'wavespeed'], id);
+      const offered = Object.keys(catalog.models[id].providers).filter((p) => p !== 'higgsfield').sort();
+      assert.deepEqual(offered, ['fal', 'kie', 'replicate', 'wavespeed'], id);
     }
+    const onHiggsfield = Object.entries(catalog.models).filter(([, m]) => m.providers.higgsfield).map(([id]) => id);
+    assert.deepEqual(onHiggsfield, ['seedance-2.0']);
+  });
+
+  test('Higgsfield offers seedance-2.0 as bytedance/seedance-2.0 with explicit modes, no auto duration and no i2v aspect ratio', () => {
+    assert.deepEqual(catalog.models['seedance-2.0'].providers.higgsfield, {
+      id: 'bytedance/seedance-2.0',
+      modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video' },
+      autoDuration: false,
+      request: { imageToVideoAspect: null },
+    });
   });
 
   test('durations run from 4 s; 15 s max for the 2.0 family and 30 s for the 2.5 family', () => {
@@ -136,6 +148,23 @@ describe('data/prices.json', () => {
   });
 });
 
+describe('data/prices.json: Higgsfield', () => {
+  const entries = catalog.prices.entries.filter((e) => e.provider === 'higgsfield');
+  const PER_SECOND = { '480p': 0.0804, '720p': 0.1735, '1080p': 0.4293, '4k': 0.8907 };
+
+  test('seedance-2.0 has one per-second entry for each resolution, for every mode, from the dashboard page, verified 2026-11-30', () => {
+    assert.deepEqual(entries.map((e) => e.model), ['seedance-2.0', 'seedance-2.0', 'seedance-2.0', 'seedance-2.0']);
+    assert.deepEqual(entries.map((e) => e.when.resolution).sort(), ['1080p', '480p', '4k', '720p']);
+    for (const e of entries) {
+      assert.equal(e.mode, '*');
+      assert.deepEqual(Object.keys(e.when), ['resolution']);
+      assert.deepEqual(e.pricing, { type: 'perSecond', usd: PER_SECOND[e.when.resolution] }, e.when.resolution);
+      assert.equal(e.sourceUrl, 'https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt');
+      assert.equal(e.verifiedOn, '2026-11-30');
+    }
+  });
+});
+
 describe('data/frame-sizes.json', () => {
   test('providers that send explicit pixels have a size for every size x aspect of the model', () => {
     let withPixels = 0;
@@ -196,6 +225,15 @@ describe('spot checks against the researched prices', () => {
   test('fal flux-2-pro is $0.03 at 1K 1:1 and $0.075 at 2K 1:1', () => {
     approx(price('fal', 'flux-2-pro', { size: '1K' }), 0.03);
     approx(price('fal', 'flux-2-pro', { size: '2K' }), 0.075);
+  });
+
+  test('Higgsfield seedance-2.0 is $0.0804, $0.1735, $0.4293 and $0.8907 per second at 480p, 720p, 1080p and 4k', () => {
+    for (const mode of ['text-to-video', 'image-to-video']) {
+      for (const [resolution, perSecond] of [['480p', 0.0804], ['720p', 0.1735], ['1080p', 0.4293], ['4k', 0.8907]]) {
+        approx(price('higgsfield', 'seedance-2.0', { mode, resolution, aspectRatio: '16:9' }), perSecond);
+        approx(price('higgsfield', 'seedance-2.0', { mode, resolution, aspectRatio: '9:16', duration: 10 }), perSecond * 10);
+      }
+    }
   });
 
   test('Replicate flux-2-pro 2K is $0.075', () => {

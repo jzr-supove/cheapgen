@@ -10,11 +10,15 @@ export class SubmitRejected extends Error {
   }
 }
 
-/** A job may exist and may be billed: never fall back automatically. */
+/**
+ * A job may exist and may be billed: never fall back automatically. `details` holds anything that
+ * helps find the job later (for example an idempotency key); it goes in the spend log.
+ */
 export class SubmitUnknown extends Error {
-  constructor(message, { status = null } = {}) {
+  constructor(message, { status = null, details = null } = {}) {
     super(message);
     this.name = 'SubmitUnknown';
     this.status = status;
+    this.details = details;
   }
 }

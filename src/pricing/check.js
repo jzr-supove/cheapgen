@@ -100,12 +100,14 @@ async function checkOne(app, e, base, out, compare, falPrices) {
   const entry = app.catalog.models[e.model].providers[e.provider];
   if (!entry) return out('unchecked', { reason: `${e.provider} doesn't list ${e.model}` });
 
-  if (e.provider === 'wavespeed') {
-    const live = await ADAPTERS.wavespeed.livePrice(request, ctx, { entry });
-    if (!live) return out('unavailable', { reason: 'WaveSpeed\'s price API didn\'t answer' });
+  // Both price one whole request: WaveSpeed's price API and Higgsfield's estimate endpoint.
+  if (e.provider === 'wavespeed' || e.provider === 'higgsfield') {
+    const adapter = ADAPTERS[e.provider];
+    const live = await adapter.livePrice(request, ctx, { entry });
+    if (!live) return out('unavailable', { reason: `${adapter.displayName}'s price API didn't answer` });
     if (e.pricing.type === 'perSecond') return compare(live.usd / request.duration);
     if (e.pricing.type === 'perImage') return compare(live.usd / request.count);
-    return out('unchecked', { reason: `a ${e.pricing.type} price can't be compared with WaveSpeed's request price` });
+    return out('unchecked', { reason: `a ${e.pricing.type} price can't be compared with ${adapter.displayName}'s request price` });
   }
 
   if (e.provider === 'fal') {

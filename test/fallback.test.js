@@ -4,7 +4,7 @@
 // Exit codes: 3 no usable provider, 4 needs confirmation, 5 unknown outcome, 6 job failed.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { createEnvironment, keysFor, runArgs } from './helpers/harness.js';
+import { createEnvironment, keysFor, runArgs, approx } from './helpers/harness.js';
 import { routesFor, submitCalls, providerOfCall } from './helpers/providers.js';
 
 const MINI = ['seedance-2.0-mini', '--res', '480p'];   // kie .095, replicate .20, wavespeed .27, fal .3605
@@ -110,6 +110,31 @@ describe('unknown outcome never falls back (exit code 5)', () => {
         'nothing was accepted, so no submitted line');
     });
   }
+});
+
+describe('an unknown outcome is recorded in the spend log', () => {
+  test('a provider without extra details gets a submit_unknown line with the request and estimate, and no job', async (t) => {
+    const e = createEnvironment(t, { env: keysFor('kie', 'replicate'),
+      routes: routesFor({ kie: { submit: 'network-error' }, replicate: {} }) });
+    const r = await e.run(runArgs(...MINI, '--duration', '6'));
+    assert.equal(r.code, 5);
+    const lines = e.spendLines();
+    assert.equal(lines.length, 1);
+    const { at, estimateUsd, ...line } = lines[0];
+    assert.ok(Number.isFinite(Date.parse(at)));
+    approx(estimateUsd, 0.114);
+    assert.deepEqual(line, { event: 'submit_unknown', provider: 'kie', model: 'seedance-2.0-mini', mode: 'text-to-video',
+      params: { resolution: '480p', duration: 6, aspectRatio: '16:9', audio: true } });
+  });
+
+  test('spend ignores it: no job, no total', async (t) => {
+    const e = createEnvironment(t, { env: keysFor('kie'), routes: routesFor({ kie: { submit: 'server-error' } }) });
+    assert.equal((await e.run(runArgs(...MINI))).code, 5);
+    const spend = await e.run(['spend', '--json']);
+    assert.equal(spend.code, 0, spend.stderr);
+    assert.equal(spend.json.totalUsd, 0);
+    assert.deepEqual(spend.json.jobs, []);
+  });
 });
 
 describe('a job that fails after acceptance', () => {

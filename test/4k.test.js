@@ -62,14 +62,15 @@ describe('frame sizes for 4k', () => {
 });
 
 describe('quote --res 4k with no keys', () => {
-  test('seedance-2.0: four bundled quotes, Replicate cheapest', async (t) => {
+  test('seedance-2.0: five bundled quotes, Higgsfield cheapest', async (t) => {
     const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
     const r = await e.run(quoteArgs('seedance-2.0', '--res', '4k', '--duration', '5'));
     assert.equal(r.code, 0, r.stderr);
     assert.equal(r.json.params.resolution, '4k');
-    assert.deepEqual(r.json.quotes.map((q) => q.provider), ['replicate', 'kie', 'wavespeed', 'fal']);
+    assert.deepEqual(r.json.quotes.map((q) => q.provider), ['higgsfield', 'replicate', 'kie', 'wavespeed', 'fal']);
     for (const q of r.json.quotes) assert.equal(q.source, 'bundled', q.provider);
     const q = quotes(r);
+    approx(q.higgsfield.usd, 4.4535);
     approx(q.replicate.usd, 5.0);
     approx(q.kie.usd, 5.2);
     approx(q.wavespeed.usd, 5.4);
@@ -102,13 +103,13 @@ describe('quote --res 4k with no keys', () => {
 
 describe('4k entries in prices.json', () => {
   for (const model of FOUR_K_MODELS) {
-    test(`${model}: every 4k entry is sourced and verified on 2026-11-23`, () => {
+    test(`${model}: every 4k entry is sourced and verified on its research date`, () => {
       const entries = fourK(model);
       assert.deepEqual(entries.map((e) => e.provider).sort(),
-        model === 'seedance-2.0' ? ['fal', 'kie', 'replicate', 'wavespeed'] : ['fal', 'kie', 'wavespeed']);
+        model === 'seedance-2.0' ? ['fal', 'higgsfield', 'kie', 'replicate', 'wavespeed'] : ['fal', 'kie', 'wavespeed']);
       for (const e of entries) {
         assert.match(e.sourceUrl ?? '', /^https:\/\//, e.provider);
-        assert.equal(e.verifiedOn, '2026-11-23', e.provider);
+        assert.equal(e.verifiedOn, e.provider === 'higgsfield' ? '2026-11-30' : '2026-11-23', e.provider);
       }
     });
 
@@ -161,7 +162,7 @@ describe('live prices and 4k', () => {
 });
 
 describe('run --res 4k', () => {
-  for (const id of ['kie', 'replicate', 'wavespeed', 'fal']) {
+  for (const id of ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']) {
     test(`${id}: the dry-run request body carries "4k" and nothing is submitted`, async (t) => {
       const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor(id), routes: routesFor(id) });
       const r = await e.run(runArgs('seedance-2.0', '--res', '4k', '--duration', '4', '--dry-run', '--provider', id));

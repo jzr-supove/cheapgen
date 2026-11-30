@@ -1,0 +1,188 @@
+// Higgsfield adapter. API: https://docs.higgsfield.ai (the pay-as-you-go API, not the
+// higgsfield.ai website plans). Higgsfield doesn't charge for failed or moderated (nsfw) jobs, and
+// refunds a cancelled queued job. There's no balance API: an empty balance shows up as a 403 when
+// submitting, which is a clear rejection.
+//
+// Submits carry an Idempotency-Key. After a timeout, network error or 5xx the same request is sent
+// again with the same key, and Higgsfield returns the original request instead of creating a
+// second one (https://docs.higgsfield.ai/docs/concepts/idempotency.md).
+import { randomUUID } from 'node:crypto';
+import { http, NetworkError, describeBody } from '../http.js';
+import { SubmitRejected, SubmitUnknown } from './errors.js';
+import { SUBMIT_TIMEOUT_MS, readError, fileBlob, asRejection, videoFields, imageFields, endpointPath } from './common.js';
+import { pricedRequest } from '../request.js';
+
+const BASE = 'https://api.higgsfield.ai';
+/** Hosts that may receive the key. A status URL from a response is used only on one of these. */
+const API_HOSTS = new Set(['api.higgsfield.ai', 'platform.higgsfield.ai']);
+const auth = (ctx) => ({ Authorization: `Key ${ctx.key}` });
+
+/** The estimate endpoint needs a prompt; `quote` may not have one, and the price doesn't depend on it. */
+const ESTIMATE_PROMPT = 'price estimate';
+const RETRY_DELAYS_MS = [1_000, 2_000];
+const MAX_RETRY_AFTER_MS = 30_000;
+/** Each attempt can take up to SUBMIT_TIMEOUT_MS; don't start another one after this long. */
+const RETRY_DEADLINE_MS = 240_000;
+
+const STATES = { queued: 'queued', in_progress: 'running', completed: 'succeeded', failed: 'failed', nsfw: 'failed',
+  canceled: 'cancelled' };
+
+function body(r, entry, imageUrl) {
+  const prompt = typeof r.prompt === 'string' && r.prompt.trim() ? { prompt: r.prompt } : {};
+  if (r.kind === 'image') return { ...prompt, ...imageFields(r, entry, 'resolution') };
+  return { ...prompt, ...videoFields(r, { entry }), ...(imageUrl ? { image_url: imageUrl } : {}) };
+}
+
+function isApiUrl(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && API_HOSTS.has(u.hostname) && u.port === '' && !u.username && !u.password;
+  } catch {
+    return false;
+  }
+}
+
+const statusUrlFor = (url, id) => (typeof url === 'string' && isApiUrl(url) ? url
+  : `${BASE}/requests/${encodeURIComponent(id)}/status`);
+
+const correlationOf = (res) => res?.headers?.get?.('x-correlation-id') || null;
+
+/** Seconds from a Retry-After header as milliseconds (capped), or the default delay for this retry. */
+function retryDelay(res, retry) {
+  const header = res?.headers?.get?.('retry-after');
+  const seconds = typeof header === 'string' && header.trim() ? Number(header) : NaN;
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.min(seconds * 1000, MAX_RETRY_AFTER_MS);
+  return RETRY_DELAYS_MS[retry];
+}
+
+export default {
+  id: 'higgsfield',
+  displayName: 'Higgsfield',
+  envVar: 'HIGGSFIELD_API_KEY',
+  billing: { failedJobCharged: false, validationErrorMayCharge: false },
+  /** Higgsfield keys are two values joined: the key id and the secret. */
+  keyFormat: {
+    prompt: 'Higgsfield key (KEY_ID:KEY_SECRET, hidden): ',
+    pattern: /^[^:\s]+:[^:\s]+$/,
+    hint: 'a Higgsfield key is the key id and the secret joined by a colon, KEY_ID:KEY_SECRET '
+      + '(both from console.higgsfield.ai). Nothing was stored.',
+  },
+
+  buildRequest(r, { entry, imageUrl }) {
+    return { method: 'POST', url: `${BASE}/${endpointPath(r, entry)}`, body: body(r, entry, imageUrl) };
+  },
+
+  /**
+   * The account's own price from Higgsfield's estimate endpoint (it includes the account's
+   * discounts). Image-to-video is estimated as text-to-video with the same settings: Higgsfield
+   * prices both the same, and an image-to-video estimate would need an uploaded image.
+   */
+  async livePrice(r, ctx, { entry }) {
+    let req = pricedRequest(r);
+    if (req.mode === 'image-to-video') req = { ...req, mode: 'text-to-video', image: undefined, imageIsLocal: false };
+    if (!(typeof req.prompt === 'string' && req.prompt.trim())) req = { ...req, prompt: ESTIMATE_PROMPT };
+    if (entry.modes && typeof entry.modes[req.mode] !== 'string') return null;
+    try {
+      const res = await http(ctx, { method: 'POST', url: `${BASE}/estimate/${endpointPath(req, entry)}`, headers: auth(ctx),
+        json: body(req, entry), timeoutMs: 10_000, retries: 0 });
+      const raw = res.ok ? res.json?.usd : undefined;
+      if (!(typeof raw === 'number' || (typeof raw === 'string' && raw.trim()))) return null;
+      const usd = Number(raw);
+      return Number.isFinite(usd) && usd >= 0 ? { usd, unit: 'request' } : null;
+    } catch {
+      return null;
+    }
+  },
+
+  async balance() {
+    return null;
+  },
+
+  async upload(filePath, ctx) {
+    return asRejection('the image to Higgsfield', async () => {
+      const { blob, type } = fileBlob(filePath);
+      const init = await http(ctx, { method: 'POST', url: `${BASE}/files/generate-upload-url`, headers: auth(ctx),
+        json: { content_type: type }, timeoutMs: 30_000 });
+      const j = init.json;
+      if (!init.ok) throw new Error(`HTTP ${init.status}: ${describeBody(init)}`);
+      if (typeof j?.upload_url !== 'string' || !/^https:\/\//.test(j.upload_url) || typeof j?.public_url !== 'string') {
+        throw new Error('no upload URL in the response');
+      }
+      // Exactly the headers Higgsfield asked for. The API key must never go to the storage host.
+      const headers = Object.fromEntries(Object.entries(j.upload_headers ?? {})
+        .filter(([k, v]) => typeof v === 'string' && k.toLowerCase() !== 'authorization'));
+      const put = await http(ctx, { method: 'PUT', url: j.upload_url, body: blob, headers, timeoutMs: 300_000 });
+      if (!put.ok) throw new Error(`HTTP ${put.status}: ${describeBody(put)}`);
+      return j.public_url;
+    });
+  },
+
+  async submit(r, ctx, { entry, imageUrl }) {
+    const { url, body: json } = this.buildRequest(r, { entry, imageUrl });
+    const idempotencyKey = randomUUID();
+    const headers = { ...auth(ctx), 'Idempotency-Key': idempotencyKey };
+    const now = () => (ctx.now ? ctx.now().getTime() : Date.now());
+    const started = now();
+    let correlationId = null;
+    const unknown = (problem, status = null) => new SubmitUnknown(
+      `${problem}. Higgsfield idempotency key: ${idempotencyKey}${correlationId ? `, correlation id: ${correlationId}` : ''}`,
+      { status, details: { idempotencyKey, correlationId } });
+
+    for (let attempt = 0; ; attempt += 1) {
+      let res = null;
+      let problem;
+      let status = null;
+      try {
+        res = await http(ctx, { method: 'POST', url, headers, json, timeoutMs: SUBMIT_TIMEOUT_MS });
+      } catch (err) {
+        if (!(err instanceof NetworkError)) throw err;
+        problem = err.timeout ? 'the submit request timed out' : err.message;
+      }
+      if (res) {
+        correlationId = correlationOf(res) ?? correlationId;
+        if (res.status >= 200 && res.status < 300) {
+          const id = res.json?.request_id;
+          if (!id) throw unknown(`no request id in the response: ${describeBody(res)}`);
+          return { nativeId: String(id), meta: { statusUrl: statusUrlFor(res.json.status_url, id), correlationId } };
+        }
+        const message = `HTTP ${res.status}: ${describeBody(res)}`;
+        if (res.status < 500) {
+          if (attempt === 0) {
+            throw new SubmitRejected(`${message}${correlationId ? ` (correlation id ${correlationId})` : ''}`, { status: res.status });
+          }
+          // An earlier attempt may have been accepted, so this answer doesn't prove nothing was created.
+          throw unknown(`${message}, after an earlier attempt whose outcome is unknown`, res.status);
+        }
+        problem = message;
+        status = res.status;
+      }
+      if (attempt >= RETRY_DELAYS_MS.length || now() - started >= RETRY_DEADLINE_MS) throw unknown(problem, status);
+      await ctx.sleep?.(retryDelay(res, attempt));
+    }
+  },
+
+  async status(nativeId, ctx, meta) {
+    const res = await http(ctx, { url: statusUrlFor(meta?.statusUrl, nativeId), headers: auth(ctx), timeoutMs: 30_000 });
+    if (res.status === 404) {
+      return { state: 'failed', outputs: [], error: { code: '404', providerFault: false,
+        message: `Higgsfield has no request ${nativeId} for this key. It deletes request data 7 days after a job `
+          + 'finishes, so an older job\'s files are gone.' } };
+    }
+    if (!res.ok) throw readError(`HTTP ${res.status}: ${describeBody(res)}`, res.status);
+    const j = res.json ?? {};
+    const state = STATES[j.status] ?? 'running';
+    if (state === 'succeeded') {
+      const outputs = [j.video?.url, ...(Array.isArray(j.images) ? j.images : []).map((i) => i?.url)]
+        .filter((u) => typeof u === 'string');
+      return { state, outputs };
+    }
+    if (j.status === 'nsfw') {
+      return { state, outputs: [], error: { code: 'nsfw', providerFault: false,
+        message: 'Higgsfield\'s content moderation rejected the input or the output. The job wasn\'t charged.' } };
+    }
+    if (state === 'failed') {
+      return { state, outputs: [], error: { code: null, message: j.error ? String(j.error) : 'the job failed', providerFault: false } };
+    }
+    return { state, outputs: [] };
+  },
+};
