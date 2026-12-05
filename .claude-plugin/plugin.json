@@ -1,7 +1,7 @@
 {
   "name": "cheapgen",
   "version": "0.1.2",
-  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal). Quotes first and asks before spending.",
+  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield). Quotes first and asks before spending.",
   "author": {
     "name": "jzr-supove",
     "url": "https://github.com/jzr-supove"
@@ -45,6 +45,13 @@
       "description": "Optional. Leave empty to use a key stored with `cheapgen config set-key fal`.",
       "sensitive": true,
       "required": false
+    },
+    "higgsfield_api_key": {
+      "type": "string",
+      "title": "Higgsfield API key",
+      "description": "Optional, as KEY_ID:KEY_SECRET. Leave empty to use a key stored with `cheapgen config set-key higgsfield`.",
+      "sensitive": true,
+      "required": false
     }
   },
   "mcpServers": {
@@ -59,7 +66,8 @@
         "KIE_API_KEY": "${user_config.kie_api_key}",
         "REPLICATE_API_TOKEN": "${user_config.replicate_api_token}",
         "WAVESPEED_API_KEY": "${user_config.wavespeed_api_key}",
-        "FAL_KEY": "${user_config.fal_key}"
+        "FAL_KEY": "${user_config.fal_key}",
+        "HIGGSFIELD_API_KEY": "${user_config.higgsfield_api_key}"
       }
     }
   }

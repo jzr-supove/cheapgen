@@ -1,7 +1,7 @@
 {
   "name": "cheapgen",
   "version": "0.1.2",
-  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal). Quotes first and asks before spending.",
+  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield). Quotes first and asks before spending.",
   "mcpServers": {
     "cheapgen": {
       "command": "npx",
@@ -35,6 +35,12 @@
       "name": "fal API key",
       "description": "Optional. Leave empty to use a key stored with `cheapgen config set-key fal`.",
       "envVar": "FAL_KEY",
+      "sensitive": true
+    },
+    {
+      "name": "Higgsfield API key",
+      "description": "Optional, as KEY_ID:KEY_SECRET. Leave empty to use a key stored with `cheapgen config set-key higgsfield`.",
+      "envVar": "HIGGSFIELD_API_KEY",
       "sensitive": true
     }
   ]

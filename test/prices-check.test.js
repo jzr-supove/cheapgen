@@ -138,7 +138,7 @@ describe('prices --check: providers without a source or a key', () => {
     await e.run(CHECK);
     await e.run(['prices', '--check']);
     const out = e.allOutput();
-    for (const v of ['WAVESPEED_API_KEY', 'FAL_KEY', 'KIE_API_KEY', 'REPLICATE_API_TOKEN']) {
+    for (const v of ['WAVESPEED_API_KEY', 'FAL_KEY', 'KIE_API_KEY', 'REPLICATE_API_TOKEN', 'HIGGSFIELD_API_KEY', 'HF_API_KEY_ID', 'HF_API_KEY_SECRET']) {
       assert.ok(!out.includes(v), `output must not mention ${v}`);
     }
   });

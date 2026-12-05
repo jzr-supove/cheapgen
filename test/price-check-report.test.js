@@ -14,7 +14,7 @@ const SCRIPT = fileURLToPath(new URL('../scripts/price-check-report.js', import.
 const DATA_LIVE = fileURLToPath(new URL('./fixtures/data-live/', import.meta.url));
 const buildReport = async (check) => (await import(pathToFileURL(SCRIPT).href)).buildReport(check);
 
-const ENV_NAMES = ['KIE_API_KEY', 'REPLICATE_API_TOKEN', 'WAVESPEED_API_KEY', 'FAL_KEY'];
+const ENV_NAMES = ['KIE_API_KEY', 'REPLICATE_API_TOKEN', 'WAVESPEED_API_KEY', 'FAL_KEY', 'HIGGSFIELD_API_KEY', 'HF_API_KEY_ID', 'HF_API_KEY_SECRET'];
 const lines = (s) => s.split('\n');
 const tableRowsWith = (body, ...needles) =>
   lines(body).filter((l) => l.trimStart().startsWith('|') && needles.every((n) => l.includes(n)));

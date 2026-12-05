@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 // The report may be posted publicly: never name the variables that hold keys.
-const KEY_VARS = /\b(KIE_API_KEY|REPLICATE_API_TOKEN|WAVESPEED_API_KEY|FAL_KEY)\b/g;
+const KEY_VARS = /\b(KIE_API_KEY|REPLICATE_API_TOKEN|WAVESPEED_API_KEY|FAL_KEY|HIGGSFIELD_API_KEY|HF_API_KEY_ID|HF_API_KEY_SECRET)\b/g;
 const clean = (s) => String(s ?? '').replace(KEY_VARS, 'its key').replace(/\r?\n/g, ' ');
 const cell = (s) => clean(s).replace(/\|/g, '\\|');
 

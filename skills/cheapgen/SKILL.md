@@ -1,6 +1,6 @@
 ---
 name: cheapgen
-description: Generate AI videos (Seedance 2.0 / 2.5) and images (Seedream 5, Nano Banana, FLUX 2 Pro) through the cheapest provider the user has a key for (Kie, Replicate, WaveSpeed, fal), using the cheapgen CLI. Use when the user asks to make, generate or price a video or image with one of these models, or asks what a generation would cost.
+description: Generate AI videos (Seedance 2.0 / 2.5) and images (Seedream 5, Nano Banana, FLUX 2 Pro) through the cheapest provider the user has a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield), using the cheapgen CLI. Use when the user asks to make, generate or price a video or image with one of these models, or asks what a generation would cost.
 ---
 
 # cheapgen
@@ -27,9 +27,10 @@ If the `cheapgen` command isn't found (for example when it came with a plugin), 
    another provider. Tell the user to check that provider's dashboard and let them decide.
 5. **Keys are the user's.** Never ask for a key in the chat, and never put one in a command.
    If no provider is connected (exit 3, `no_keys`), tell the user to set `KIE_API_KEY`,
-   `REPLICATE_API_TOKEN`, `WAVESPEED_API_KEY` or `FAL_KEY`, or to run
+   `REPLICATE_API_TOKEN`, `WAVESPEED_API_KEY`, `FAL_KEY` or `HIGGSFIELD_API_KEY`, or to run
    `cheapgen config set-key <provider>` themselves in a terminal (it asks for
-   the key and hides it).
+   the key and hides it). A Higgsfield key has the form `KEY_ID:KEY_SECRET` and is for the
+   Higgsfield API, which has its own balance; a higgsfield.ai subscription doesn't pay for it.
 6. **Don't change the user's config** (`cheapgen config set ...`) unless they ask.
 
 ## Models

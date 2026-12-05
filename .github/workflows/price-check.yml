@@ -1,7 +1,8 @@
 # Weekly price check: compares data/prices.json with live provider prices and
 # opens or updates one issue labelled price-check when a price changed or a row went missing.
-# It never edits data/ itself. Kie needs no key. Add WAVESPEED_API_KEY and FAL_KEY as
-# repository secrets to check those providers too (price lookups only; they spend no credits).
+# It never edits data/ itself. Kie needs no key. Add WAVESPEED_API_KEY, FAL_KEY and
+# HIGGSFIELD_API_KEY (as KEY_ID:KEY_SECRET) as repository secrets to check those providers too
+# (price lookups only; they spend no credits).
 name: Price check
 
 on:
@@ -29,6 +30,7 @@ jobs:
           HOME: ${{ runner.temp }}/home
           WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
           FAL_KEY: ${{ secrets.FAL_KEY }}
+          HIGGSFIELD_API_KEY: ${{ secrets.HIGGSFIELD_API_KEY }}
         run: node bin/cheapgen.js prices --check --json > check.json
 
       - name: Write the report

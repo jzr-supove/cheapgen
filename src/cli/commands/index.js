@@ -55,6 +55,7 @@ Run options:
   --download DIR     where to save results (default ./cheapgen-out)   --no-download
   --json             machine-readable output
 
-Keys: set KIE_API_KEY, REPLICATE_API_TOKEN, WAVESPEED_API_KEY or FAL_KEY, or store one with
-\`cheapgen config set-key <provider>\`, which asks for the key and hides it.
+Keys: set KIE_API_KEY, REPLICATE_API_TOKEN, WAVESPEED_API_KEY, FAL_KEY or HIGGSFIELD_API_KEY, or
+store one with \`cheapgen config set-key <provider>\`, which asks for the key and hides it.
+A Higgsfield key is KEY_ID:KEY_SECRET.
 `;

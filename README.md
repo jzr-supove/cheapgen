@@ -4,8 +4,9 @@ Several API providers sell the same AI video and image models at different price
 prices your request on each provider you have a key for and sends it to the cheapest one.
 
 It works with [Kie](https://kie.ai), [Replicate](https://replicate.com),
-[WaveSpeed](https://wavespeed.ai) and [fal](https://fal.ai). Coding agents such as Claude Code,
-Codex, GitHub Copilot and Cursor can use it too, through a skill, an MCP server or a plugin
+[WaveSpeed](https://wavespeed.ai), [fal](https://fal.ai) and the
+[Higgsfield](https://higgsfield.ai) API. Coding agents such as Claude Code, Codex, GitHub Copilot
+and Cursor can use it too, through a skill, an MCP server or a plugin
 ([Use with AI agents](#use-with-ai-agents)).
 
 ```console
@@ -17,11 +18,18 @@ seedance-2.0-mini · text-to-video · 480p · 4s · 16:9 · audio on
   fal        $0.281   bundled 2026-11-21  (not connected)
 ```
 
-> **Early version.** Kie, WaveSpeed and Replicate have been tried with real image, text-to-video and
-> image-to-video runs. fal has only been tried for prices, balance and errors; its generation
-> requests were built from its docs. Image editing was built from each provider's docs and hasn't
-> been tried with a real run yet. The MCP server and the plugins are checked by tests and, for
-> Claude Code and Codex, by the apps' own plugin tools, but haven't yet been used in every app.
+> **Early version.** Not everything has been tried with a real run yet:
+>
+> - **Kie, WaveSpeed and Replicate:** tried with real image, text-to-video and image-to-video runs.
+> - **Higgsfield:** tried with a real image, an image edit, and a video from a first and a last
+>   frame.
+> - **fal:** tried only for prices, balance and errors. Its generation requests were built from
+>   its docs.
+> - **Image editing and a last frame** on the providers other than Higgsfield, and **reference
+>   images and audio** on every provider, were built from the providers' docs and haven't been
+>   tried with a real run.
+> - **The MCP server and the plugins** are checked by tests and, for Claude Code and Codex, by the
+>   apps' own plugin tools, but haven't yet been used in every app.
 
 ## Install
 
@@ -39,12 +47,24 @@ You need a key from at least one provider. This asks for it and hides what you t
 cheapgen config set-key kie
 ```
 
-Use `replicate`, `wavespeed` or `fal` for the others. The key is stored as plain text in
-`~/.cheapgen/config.json`, readable only by you on macOS and Linux. Windows can't restrict it the
-same way.
+Use `replicate`, `wavespeed`, `fal` or `higgsfield` for the others. The key is stored as plain
+text in `~/.cheapgen/config.json`, readable only by you on macOS and Linux. Windows can't restrict
+it the same way.
 
 Environment variables work too, and win over stored keys: `KIE_API_KEY`, `REPLICATE_API_TOKEN`,
-`WAVESPEED_API_KEY`, `FAL_KEY`.
+`WAVESPEED_API_KEY`, `FAL_KEY`, `HIGGSFIELD_API_KEY`.
+
+### Higgsfield keys
+
+- **Format.** A Higgsfield key is two values, the key id and the secret, joined by a colon:
+  `KEY_ID:KEY_SECRET`. Give it in that form to `cheapgen config set-key higgsfield` or in
+  `HIGGSFIELD_API_KEY`. The two variables Higgsfield's own docs use, `HF_API_KEY_ID` and
+  `HF_API_KEY_SECRET`, work as well.
+- **Where to get one.** Create it at [console.higgsfield.ai](https://console.higgsfield.ai). The
+  secret is shown once.
+- **API balance, not a subscription.** cheapgen uses the Higgsfield API, which has its own
+  balance. A higgsfield.ai subscription and its plan credits are a separate product and don't
+  pay for these requests.
 
 ```sh
 cheapgen config list          # keys (last 4 characters only) and settings
@@ -123,7 +143,8 @@ the provider that gets the job.
 
 - **Images** are PNG, JPEG or WebP, up to 30 MB, with each side between 300 and 6000 pixels and
   a width-to-height ratio between 0.4 and 2.5.
-- **Audio** is WAV or MP3, up to 15 MB and at least 2 seconds long.
+- **Audio** is WAV or MP3, up to 15 MB and at least 2 seconds long. Higgsfield's upload takes
+  WAV but not MP3, so a local MP3 leaves it out of the quote.
 - **Files** can be local or URLs. cheapgen checks a local file before it sends anything, and
   uploads it to the provider that runs the job, and to no other. It doesn't fetch URLs.
 - **Price.** A last frame or references don't change the price: no provider charges for each
@@ -141,7 +162,9 @@ the provider that gets the job.
 | `seedance-2.5` | `nano-banana-pro` |
 | | `flux-2-pro` |
 
-`cheapgen models` shows each model's resolutions or sizes, and which providers offer it.
+`cheapgen models` shows each model's resolutions or sizes, and which providers offer it. Not
+every provider has every model: Higgsfield, for example, offers `seedance-2.0`, `seedance-2.5`
+and `seedream-5-pro`.
 
 `seedance-2.0` and `seedance-2.5` also come in 4K (`--res 4k`), about $1 to $1.10 a second at the
 cheapest provider. The file is 10-bit H.265/HEVC, which some players can't open; VLC and mpv can.
@@ -164,15 +187,15 @@ Quotes then mark it `(upscaled 720p)`, and WaveSpeed is the only provider for th
 - **No double billing.** If a provider clearly rejects a request, cheapgen tries the next cheapest
   one. If it can't tell whether the job was created, it stops and says so (exit code 5) instead of
   risking a second charge.
-- **Balances.** Providers whose reported balance can't cover the request are skipped. Replicate has
-  no balance API.
+- **Balances.** Providers whose reported balance can't cover the request are skipped. Replicate and
+  Higgsfield have no balance API, so a request they can't cover is only refused when it is sent.
 - **Spend log.** `cheapgen spend` summarizes your runs: the actual charge where the provider reports
   it (Kie), $0 for failed Replicate jobs, which Replicate doesn't bill, and otherwise the estimate.
   The log stays on your computer and never contains prompts or keys.
 
-Every price is an estimate and is shown with its source and date. Kie, WaveSpeed and fal prices are
-read live when possible; otherwise cheapgen uses the prices bundled in `data/prices.json`. Your
-provider's bill is authoritative.
+Every price is an estimate and is shown with its source and date. Kie, WaveSpeed, fal and
+Higgsfield prices are read live when possible; otherwise cheapgen uses the prices bundled in
+`data/prices.json`. Your provider's bill is authoritative.
 
 ## Configuration
 
@@ -318,4 +341,4 @@ Tests make no network calls and spend no credits.
 
 ## License
 
-[MIT](LICENSE). cheapgen is not affiliated with Kie, Replicate, WaveSpeed or fal.
+[MIT](LICENSE). cheapgen is not affiliated with Kie, Replicate, WaveSpeed, fal or Higgsfield.

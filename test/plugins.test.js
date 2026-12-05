@@ -12,7 +12,7 @@ const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 const pkg = read('package.json');
 const START = { command: 'npx', args: ['-y', 'cheapgen@latest', 'mcp'] };
-const KEY_VARS = ['KIE_API_KEY', 'REPLICATE_API_TOKEN', 'WAVESPEED_API_KEY', 'FAL_KEY'];
+const KEY_VARS = ['KIE_API_KEY', 'REPLICATE_API_TOKEN', 'WAVESPEED_API_KEY', 'FAL_KEY', 'HIGGSFIELD_API_KEY'];
 
 const claude = read('.claude-plugin/plugin.json');
 const claudeMarket = read('.claude-plugin/marketplace.json');
@@ -64,7 +64,7 @@ describe('every manifest', () => {
     for (const f of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.codex-plugin/plugin.json',
       '.agents/plugins/marketplace.json', 'mcp.json', 'plugin.json', '.cursor-plugin/plugin.json', '.cursor-plugin/marketplace.json', '.antigravity-plugin/plugin.json', 'mcp_config.json', 'gemini-extension.json']) {
       const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
-      assert.doesNotMatch(text, /r8_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9]{8,}|"(KIE_API_KEY|REPLICATE_API_TOKEN|WAVESPEED_API_KEY|FAL_KEY)":\s*"[^$"]/, f);
+      assert.doesNotMatch(text, /r8_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9]{8,}|"(KIE_API_KEY|REPLICATE_API_TOKEN|WAVESPEED_API_KEY|FAL_KEY|HIGGSFIELD_API_KEY)":\s*"[^$"]/, f);
     }
   });
 });

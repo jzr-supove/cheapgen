@@ -34,7 +34,7 @@ const REQUEST_PROPERTIES = {
   duration: { type: 'number', description: 'Video length in seconds. Default 5.' },
   aspect: str('Aspect ratio, e.g. 16:9, 9:16 or 1:1. Default 16:9.'),
   audio: { type: 'boolean', description: 'Generate audio with the video (models that support it). Default true.' },
-  provider: str('Use only this provider: kie, replicate, wavespeed or fal.'),
+  provider: str('Use only this provider: kie, replicate, wavespeed, fal or higgsfield.'),
   exclude: { type: 'array', items: { type: 'string' }, description: 'Providers to skip.' },
 };
 
@@ -51,7 +51,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'providers',
     title: 'List providers',
-    description: 'Lists the providers (Kie, Replicate, WaveSpeed, fal), whether each has a key, and their balances where the provider reports one.',
+    description: 'Lists the providers (Kie, Replicate, WaveSpeed, fal, Higgsfield), whether each has a key, and their balances where the provider reports one.',
     inputSchema: closed({}),
     annotations: { title: 'List providers', ...READ_ONLY },
   },

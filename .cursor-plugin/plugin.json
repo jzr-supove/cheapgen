@@ -2,7 +2,7 @@
   "name": "cheapgen",
   "displayName": "cheapgen",
   "version": "0.1.2",
-  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal). Quotes first and asks before spending.",
+  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield). Quotes first and asks before spending.",
   "author": {
     "name": "jzr-supove",
     "url": "https://github.com/jzr-supove"
