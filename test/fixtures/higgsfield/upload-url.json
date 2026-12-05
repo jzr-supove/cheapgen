@@ -1,4 +1,7 @@
 {
-  "_synthetic": "built from https://docs.higgsfield.ai; replace with a recorded response",
-  "public_url": "https://upload.higgsfield-test.example/public/first-frame-001.png", "upload_url": "https://upload.higgsfield-test.example/presigned/first-frame-001.png?X-Amz-Signature=test", "content_type": "image/png", "upload_headers": { "Content-Type": "image/png", "x-amz-tagging": "retention=temporary" }
+  "_recorded": "real response, 2026-12-05 from POST /files/generate-upload-url for a PNG; both addresses are replaced (the real upload address is a signed storage URL)",
+  "public_url": "https://upload.higgsfield-test.example/public/first-frame-001.png",
+  "upload_url": "https://upload.higgsfield-test.example/presigned/first-frame-001.png?X-Amz-Signature=test",
+  "content_type": "image/png",
+  "upload_headers": {"Content-Type":"image/png","x-amz-tagging":"retention=temporary"}
 }

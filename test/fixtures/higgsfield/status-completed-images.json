@@ -1,4 +1,9 @@
 {
-  "_synthetic": "built from https://docs.higgsfield.ai; replace with a recorded response",
-  "status": "completed", "request_id": "5f1b6d0e-7a53-4c1e-9d0a-3e2f4a6b7c81", "error": null, "images": [{ "url": "https://cdn.cheapgen-test.example/out/higgsfield-1.png" }, { "url": "https://cdn.cheapgen-test.example/out/higgsfield-2.png" }], "expires_at": "2026-12-07T12:00:00Z"
+  "_recorded": "real response, 2026-12-05 from GET /requests/{id}/status for a finished Seedream 5 Pro job; the request id and the file address are replaced, and a second image is added (the real job made one)",
+  "status": "completed",
+  "request_id": "5f1b6d0e-7a53-4c1e-9d0a-3e2f4a6b7c81",
+  "status_url": "https://api.higgsfield.ai/requests/5f1b6d0e-7a53-4c1e-9d0a-3e2f4a6b7c81/status",
+  "cancel_url": "https://api.higgsfield.ai/requests/5f1b6d0e-7a53-4c1e-9d0a-3e2f4a6b7c81/cancel",
+  "expires_at": "2026-12-12T14:36:22.538980+00:00",
+  "images": [{"url":"https://cdn.cheapgen-test.example/out/higgsfield-1.png"},{"url":"https://cdn.cheapgen-test.example/out/higgsfield-2.png"}]
 }
