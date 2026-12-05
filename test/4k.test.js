@@ -78,16 +78,36 @@ describe('quote --res 4k with no keys', () => {
     assert.equal(e.calls.length, 0);
   });
 
-  test('seedance-2.5: Kie cheapest, WaveSpeed and fal follow, Replicate is not offered', async (t) => {
+  test('seedance-2.5: Replicate cheapest, then Kie, WaveSpeed and fal; Higgsfield is not offered', async (t) => {
     const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
     const r = await e.run(quoteArgs('seedance-2.5', '--res', '4k', '--duration', '5'));
     assert.equal(r.code, 0, r.stderr);
-    assert.deepEqual(r.json.quotes.map((q) => q.provider), ['kie', 'wavespeed', 'fal']);
+    assert.deepEqual(r.json.quotes.map((q) => q.provider), ['replicate', 'kie', 'wavespeed', 'fal']);
+    for (const quote of r.json.quotes) assert.equal(quote.source, 'bundled', quote.provider);
     const q = quotes(r);
+    approx(q.replicate.usd, 5.5);
     approx(q.kie.usd, 6.275);
     approx(q.wavespeed.usd, 8.10);
     approx(q.fal.usd, 9.1368);
     assert.equal(e.calls.length, 0);
+  });
+
+  test('Replicate still has no 1080p for seedance-2.5', async (t) => {
+    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const r = await e.run(quoteArgs('seedance-2.5', '--res', '1080p', '--duration', '5'));
+    assert.equal(r.code, 0, r.stderr);
+    assert.ok(!r.json.quotes.some((q) => q.provider === 'replicate'));
+    assert.deepEqual(catalog.models['seedance-2.5'].providers.replicate.resolutions, ['480p', '720p', '4k']);
+  });
+
+  test('a dry run sends Replicate seedance-2.5 the resolution "4k"', async (t) => {
+    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('replicate'), routes: routesFor('replicate') });
+    const r = await e.run(runArgs('seedance-2.5', '--res', '4k', '--duration', '5', '--provider', 'replicate', '--dry-run'));
+    assert.equal(r.code, 0, `${r.stdout}\n${r.stderr}`);
+    assert.equal(r.json.provider, 'replicate');
+    assert.match(r.json.request.url, /\/models\/bytedance\/seedance-2\.5\/predictions$/);
+    assert.equal(r.json.request.body.input.resolution, '4k');
+    assert.equal(submitCalls(e.calls).length, 0);
   });
 
   test('fal prices other aspect ratios from the 4k frame size', async (t) => {
@@ -106,10 +126,12 @@ describe('4k entries in prices.json', () => {
     test(`${model}: every 4k entry is sourced and verified on its research date`, () => {
       const entries = fourK(model);
       assert.deepEqual(entries.map((e) => e.provider).sort(),
-        model === 'seedance-2.0' ? ['fal', 'higgsfield', 'kie', 'replicate', 'wavespeed'] : ['fal', 'kie', 'wavespeed']);
+        model === 'seedance-2.0' ? ['fal', 'higgsfield', 'kie', 'replicate', 'wavespeed'] : ['fal', 'kie', 'replicate', 'wavespeed']);
       for (const e of entries) {
         assert.match(e.sourceUrl ?? '', /^https:\/\//, e.provider);
-        assert.equal(e.verifiedOn, e.provider === 'higgsfield' ? '2026-11-30' : '2026-11-23', e.provider);
+        const added = e.provider === 'higgsfield' ? '2026-11-30'
+          : (e.provider === 'replicate' && model === 'seedance-2.5') ? '2026-12-05' : '2026-11-23';
+        assert.equal(e.verifiedOn, added, e.provider);
       }
     });
 

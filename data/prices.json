@@ -753,6 +753,21 @@
       "verifiedOn": "2026-11-21"
     },
     {
+      "provider": "replicate",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.1
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
+      "verifiedOn": "2026-12-05",
+      "notes": "Price without video input. Replicate lists 480p, 720p and 4k for this model, and no 1080p."
+    },
+    {
       "provider": "wavespeed",
       "model": "seedance-2.5",
       "mode": "*",

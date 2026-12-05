@@ -256,7 +256,8 @@
         "id": "bytedance/seedance-2.5",
         "resolutions": [
           "480p",
-          "720p"
+          "720p",
+          "4k"
         ],
         "request": {
           "imageToVideoAspect": "adaptive"
