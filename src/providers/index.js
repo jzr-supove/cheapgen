@@ -4,7 +4,7 @@ import replicate from './replicate.js';
 import wavespeed from './wavespeed.js';
 import fal from './fal.js';
 import higgsfield from './higgsfield.js';
-import { entryFor } from '../catalog.js';
+import { entryFor, variantFor } from '../catalog.js';
 
 export const ADAPTERS = Object.freeze({ kie, replicate, wavespeed, fal, higgsfield });
 
@@ -25,6 +25,12 @@ export function supports(catalog, providerId, r) {
     if (why) return no(why);
   } else if (entry.modes && typeof entry.modes[r.mode] !== 'string') return no(`doesn't offer ${r.model} as ${r.mode}`);
   if (r.resolution && entry.resolutions && !entry.resolutions.includes(r.resolution)) {
+    return no(`doesn't offer ${r.model} at ${r.resolution}`);
+  }
+  // A resolution the model doesn't list itself is sold only by the provider whose variant has it.
+  const model = catalog.models[r.model];
+  if (r.resolution && model.resolutions && !model.resolutions.includes(r.resolution)
+    && variantFor(model, r.resolution)?.provider !== providerId) {
     return no(`doesn't offer ${r.model} at ${r.resolution}`);
   }
   if (r.size && entry.sizes && !entry.sizes.includes(r.size)) return no(`doesn't offer ${r.model} at size ${r.size}`);

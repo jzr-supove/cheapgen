@@ -10,7 +10,8 @@ export function noExtraArgs(app, max, usage) {
 /** The canonical request from `<model>` and the shared flags. */
 export function requestFrom(app, { requirePrompt }) {
   noExtraArgs(app, 1, `cheapgen ${requirePrompt ? 'run' : 'quote'} <model> [options]`);
-  return buildCanonicalRequest(app.args[0], app.flags, app.catalog, { cwd: app.io.cwd, requirePrompt });
+  return buildCanonicalRequest(app.args[0], app.flags, app.catalog,
+    { cwd: app.io.cwd, requirePrompt, allowVariants: app.config.allowVariants });
 }
 
 /** --exclude, repeatable and comma-separated. */

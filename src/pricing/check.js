@@ -34,7 +34,8 @@ function requestFor(catalog, e, cwd) {
   if (!model.aspectRatios.includes(DEFAULTS.aspectRatio) || e.mode === 'image-edit') {
     flags.aspect = model.aspectRatios.includes(DEFAULTS.aspectRatio) ? DEFAULTS.aspectRatio : model.aspectRatios[0];
   }
-  return buildCanonicalRequest(e.model, flags, catalog, { cwd, requirePrompt: false });
+  // Variant prices are checked whatever the user's setting is.
+  return buildCanonicalRequest(e.model, flags, catalog, { cwd, requirePrompt: false, allowVariants: true });
 }
 
 /**

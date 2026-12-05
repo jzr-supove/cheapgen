@@ -6,6 +6,7 @@ import path from 'node:path';
 import { usageError } from './errors.js';
 import { frameSize } from './pricing/formulas.js';
 import { probeImage, nearestRatio } from './media.js';
+import { variantFor } from './catalog.js';
 
 /**
  * @typedef {object} CanonicalRequest
@@ -52,10 +53,11 @@ const isUrl = (s) => /^https?:\/\//i.test(s);
  * @param {string} modelId
  * @param {object} flags   parsed command-line values
  * @param {object} catalog
- * @param {{ cwd: string, requirePrompt: boolean }} opts
+ * @param {{ cwd: string, requirePrompt: boolean, allowVariants?: boolean }} opts  `allowVariants`
+ *        accepts a resolution that only a provider's variant of the model sells
  * @returns {CanonicalRequest}
  */
-export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePrompt }) {
+export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePrompt, allowVariants = false }) {
   if (!modelId) throw usageError('name a model, for example: cheapgen quote seedance-2.0-mini');
   const model = catalog.models[modelId];
   if (!model) {
@@ -130,8 +132,10 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
 
   if (flags.size !== undefined) throw usageError('--size applies to image models; use --res for video');
   const resolution = flags.res ?? DEFAULTS.resolution;
-  if (!model.resolutions.includes(resolution)) {
-    throw usageError(`${modelId} doesn't support ${resolution}. Choose one of: ${model.resolutions.join(', ')}`);
+  const variant = variantFor(model, resolution);
+  if (!model.resolutions.includes(resolution) && !(variant && allowVariants)) {
+    throw usageError(`${modelId} doesn't support ${resolution}. Choose one of: ${model.resolutions.join(', ')}`
+      + (variant ? `. ${variant.note} To allow that, run: cheapgen config set allowVariants true` : ''));
   }
 
   let duration = DEFAULTS.duration;
@@ -162,7 +166,13 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
     model: modelId, kind: 'video', frameSeries: model.frameSeries ?? modelId,
     mode: image ? 'image-to-video' : 'text-to-video',
     prompt, image, imageIsLocal, resolution, aspectRatio, duration, autoDuration, maxDuration: max, audio, count: 1,
+    ...(variant ? { variant: Object.freeze({ id: variant.id, provider: variant.provider, label: variant.label, note: variant.note }) } : {}),
   });
+}
+
+/** The warning shown when a request is for a provider's variant of the model. */
+export function variantWarning(request) {
+  return `${request.resolution} on ${request.model} is a variant: ${request.variant.note}`;
 }
 
 /** One input image: a URL is passed through unread; a local file is measured and checked. */

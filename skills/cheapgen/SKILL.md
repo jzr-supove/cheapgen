@@ -49,6 +49,11 @@ Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
 - Video: `--res 480p|720p|1080p|4k` (default 720p; 4k only on `seedance-2.0` and `seedance-2.5`,
   as a 10-bit H.265/HEVC file that some players can't open), `--duration SECONDS` (default 5),
   `--aspect 16:9|9:16|1:1|4:3|3:4|21:9` (default 16:9), `--audio` / `--no-audio` (default on).
+- 1080p and 4k on `seedance-2.0-mini`, `seedance-2.0-fast` and `seedance-2.5-flash` exist only as
+  WaveSpeed's upscaled 720p, and only when the user has turned on the `allowVariants` setting.
+  Without it they are a usage error that says so. Don't turn the setting on yourself (rule 6):
+  tell the user what it means and let them decide. When it is on, the quote has
+  `"variant": "wavespeed-upscaled"` and a warning; pass that on to the user.
 - Image: `--size` (default 1K, or the model's smallest; `cheapgen models` lists each model's
   sizes, such as 1.5K or 3K), `--aspect`. With `--image` the result follows the first input's
   shape (`--aspect auto`, the default when editing); set a ratio to change it.

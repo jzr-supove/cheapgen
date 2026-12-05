@@ -30,6 +30,20 @@ export function entryFor(catalog, providerId, request) {
 }
 
 /**
+ * The variant that sells `resolution` for a model which doesn't list it itself: something one
+ * provider offers under the model's name that may differ in quality (an upscaled resolution,
+ * for example). Null when the model lists the resolution, or no variant has it.
+ * @returns {{ id: string, provider: string, resolutions: string[], label: string, note: string } | null}
+ */
+export function variantFor(model, resolution) {
+  if (!resolution || model?.resolutions?.includes(resolution)) return null;
+  for (const [id, v] of Object.entries(model?.variants ?? {})) {
+    if (v.resolutions?.includes(resolution)) return { id, ...v };
+  }
+  return null;
+}
+
+/**
  * @param {string} [dataDir]
  * @returns {{ models: object, prices: { schemaVersion: number, entries: object[] }, frameSizes: object }}
  */

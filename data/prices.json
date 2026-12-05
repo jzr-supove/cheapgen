@@ -94,6 +94,36 @@
       "notes": "Discounted price shown on WaveSpeed's page; list price $0.12."
     },
     {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.24
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $0.3."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.48
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $0.6."
+    },
+    {
       "provider": "fal",
       "model": "seedance-2.0-mini",
       "mode": "*",
@@ -216,6 +246,36 @@
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
       "verifiedOn": "2026-12-05",
       "notes": "Discounted price shown on WaveSpeed's page; list price $0.2."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.4
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $0.5."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.8
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $1."
     },
     {
       "provider": "fal",
@@ -623,6 +683,36 @@
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/text-to-video/llms.txt",
       "verifiedOn": "2026-11-21",
       "notes": "Discounted price shown on WaveSpeed's page; list price $0.24."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.54
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $0.6."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.08
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $1.2."
     },
     {
       "provider": "fal",

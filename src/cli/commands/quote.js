@@ -5,7 +5,7 @@ import { PROVIDER_IDS } from '../../config.js';
 import { supports } from '../../providers/index.js';
 import { rankCandidates, priceOf, compareQuotes, isEnabled } from '../../router.js';
 import { staleWarnings } from '../../pricing/index.js';
-import { describeRequest, logParams } from '../../request.js';
+import { describeRequest, logParams, variantWarning } from '../../request.js';
 import { usd, table } from '../output.js';
 import { requestFrom, excludeList, providerFlag } from './shared.js';
 
@@ -40,10 +40,12 @@ export async function quote(app) {
     if (!connected && !app.config.showUnconnected) continue;
     const p = await priceOf(app, id, request);
     quotes.push({ provider: id, usd: p.usd, source: p.source, verifiedOn: p.verifiedOn ?? null, ageDays: p.ageDays ?? null,
-      connected, enabled: isEnabled(app, id), chosen: id === chosen, ...(p.reason ? { reason: p.reason } : {}) });
+      connected, enabled: isEnabled(app, id), chosen: id === chosen, ...(p.reason ? { reason: p.reason } : {}),
+      ...(request.variant ? { variant: request.variant.id } : {}) });
   }
   quotes.sort((a, b) => compareQuotes(a, b, { prefer: app.config.prefer }));
   const warnings = staleWarnings(quotes);
+  if (request.variant) warnings.push(variantWarning(request));
   if (request.autoDuration) warnings.push(`auto duration: prices assume the maximum of ${request.maxDuration} seconds`);
   for (const w of warnings) app.out.warn(w);
 
@@ -51,7 +53,8 @@ export async function quote(app) {
     `  ${q.provider}`,
     usd(q.usd),
     q.source ? `${q.source} ${q.verifiedOn}` : '',
-    [q.chosen ? '← run would use this' : '', !q.connected ? '(not connected)' : '', q.connected && !q.enabled ? '(disabled)' : '']
+    [q.chosen ? '← run would use this' : '', !q.connected ? '(not connected)' : '', q.connected && !q.enabled ? '(disabled)' : '',
+      q.variant ? `(${request.variant.label})` : '']
       .filter(Boolean).join(' '),
   ]);
   const text = [describeRequest(request), quotes.length ? table(rows) : '  no provider offers this request',

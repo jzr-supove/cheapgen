@@ -111,6 +111,16 @@ uploaded to the provider that runs the job, and to no other.
 `seedance-2.0` and `seedance-2.5` also come in 4K (`--res 4k`), about $1 to $1.10 a second at the
 cheapest provider. The file is 10-bit H.265/HEVC, which some players can't open; VLC and mpv can.
 
+WaveSpeed also sells 1080p and 4K for `seedance-2.0-mini`, `seedance-2.0-fast` and
+`seedance-2.5-flash`, upscaled from 720p. That isn't the output the other providers give for
+these models, so it is off by default. To allow it:
+
+```sh
+cheapgen config set allowVariants true
+```
+
+Quotes then mark it `(upscaled 720p)`, and WaveSpeed is the only provider for those resolutions.
+
 ## Spending safely
 
 - **Cost limit.** A run that costs more than $1, or whose price is unknown, stops until you confirm

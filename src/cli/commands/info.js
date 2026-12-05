@@ -36,10 +36,16 @@ export async function models(app) {
       id, kind: m.kind, modes: m.modes,
       ...(m.kind === 'video' ? { resolutions: m.resolutions, durations: m.durations } : { sizes: m.sizes ?? [] }),
       aspectRatios: m.aspectRatios,
+      ...(m.variants ? { variants: Object.entries(m.variants)
+        .map(([vid, v]) => ({ id: vid, provider: v.provider, resolutions: v.resolutions, note: v.note })) } : {}),
       providers: Object.keys(m.providers ?? {}).filter((p) => PROVIDER_IDS.includes(p))
         .map((p) => ({ id: p, connected: Boolean(app.keys[p]) })),
     }));
-  const rows = list.map((m) => [m.id, m.kind, (m.resolutions ?? m.sizes).join('/'),
+  // With variants allowed, their resolutions are shown next to the model's own, with the first
+  // word of the variant's label ("upscaled") saying what kind they are.
+  const extra = (m) => (app.config.allowVariants ? Object.values(app.catalog.models[m.id].variants ?? {}) : [])
+    .map((v) => ` (+${v.resolutions.join('/')} ${v.label.split(' ')[0]})`).join('');
+  const rows = list.map((m) => [m.id, m.kind, (m.resolutions ?? m.sizes).join('/') + extra(m),
     m.providers.map((p) => (p.connected ? `${p.id}*` : p.id)).join(', ')]);
   const text = list.length ? `${table(rows)}\n(* = connected)` : `no model matches "${app.flags.search}"`;
   app.out.result({ models: list }, text);

@@ -7,7 +7,7 @@ import { pendingUpload } from '../../providers/common.js';
 import { rankCandidates, ctxFor } from '../../router.js';
 import { TIMEOUT_MS } from '../../jobs.js';
 import { appendSpend } from '../../spend-log.js';
-import { describeRequest, logParams } from '../../request.js';
+import { describeRequest, logParams, variantWarning } from '../../request.js';
 import { usd } from '../output.js';
 import { requestFrom, excludeList, providerFlag, maxCostFlag, timeoutFlag } from './shared.js';
 import { finishJob, describeFinished, downloadDirFrom } from './jobs.js';
@@ -26,7 +26,9 @@ export async function run(app) {
   const timeoutMs = timeoutFlag(app) ?? TIMEOUT_MS[request.kind];
 
   const { ranked, pinned } = await rankCandidates(app, request, { provider, exclude });
-  if (request.kind === 'video' && request.resolution === '4k') out.notice(`Note: ${HEVC_NOTE}`);
+  // The codec note describes ByteDance's own 4k; a provider's upscaled variant may differ.
+  if (request.kind === 'video' && request.resolution === '4k' && !request.variant) out.notice(`Note: ${HEVC_NOTE}`);
+  if (request.variant) out.warn(variantWarning(request));
   const first = ranked[0];
   const overLimit = first.usd !== null && first.usd > limit + EPS;
 
@@ -84,7 +86,7 @@ export async function run(app) {
     appendSpend(app, { event: 'submitted', job, provider: c.provider, model: request.model, mode: request.mode,
       params: logParams(request), estimateUsd: c.usd, priceSource: c.source, ...(accepted.meta ? { meta: accepted.meta } : {}) });
     const base = { job, provider: c.provider, model: request.model, estimateUsd: c.usd, priceSource: c.source,
-      verifiedOn: c.verifiedOn };
+      verifiedOn: c.verifiedOn, ...(request.variant ? { variant: request.variant.id } : {}) };
 
     if (!flags.wait) {
       out.result({ ...base, state: 'submitted' }, `Submitted to ${c.provider}: ${job}\n`
@@ -153,6 +155,6 @@ function dryRun(app, request, ranked, { limit, overLimit }) {
   ].join('\n');
   app.out.result({ dryRun: true, provider: first.provider, estimateUsd: first.usd, priceSource: first.source,
     verifiedOn: first.verifiedOn, limitUsd: limit, overLimit, needsConfirmation: overLimit || first.usd === null,
-    request: built, fallbacks }, text);
+    ...(request.variant ? { variant: request.variant.id } : {}), request: built, fallbacks }, text);
   return EXIT.OK;
 }

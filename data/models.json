@@ -49,6 +49,17 @@
           "imageToVideoAspect": "auto"
         }
       }
+    },
+    "variants": {
+      "wavespeed-upscaled": {
+        "provider": "wavespeed",
+        "resolutions": [
+          "1080p",
+          "4k"
+        ],
+        "label": "upscaled 720p",
+        "note": "WaveSpeed's 1080p and 4k for this model are upscaled from 720p (ByteDance makes it at 480p and 720p only)."
+      }
     }
   },
   "seedance-2.0-fast": {
@@ -100,6 +111,17 @@
         "request": {
           "imageToVideoAspect": "auto"
         }
+      }
+    },
+    "variants": {
+      "wavespeed-upscaled": {
+        "provider": "wavespeed",
+        "resolutions": [
+          "1080p",
+          "4k"
+        ],
+        "label": "upscaled 720p",
+        "note": "WaveSpeed's 1080p and 4k for this model are upscaled from 720p (ByteDance makes it at 480p and 720p only)."
       }
     }
   },
@@ -217,6 +239,17 @@
         "request": {
           "imageToVideoAspect": "auto"
         }
+      }
+    },
+    "variants": {
+      "wavespeed-upscaled": {
+        "provider": "wavespeed",
+        "resolutions": [
+          "1080p",
+          "4k"
+        ],
+        "label": "upscaled 720p",
+        "note": "WaveSpeed says 1080p and 4k for this model are generated at 720p and upscaled."
       }
     }
   },

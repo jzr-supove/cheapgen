@@ -96,7 +96,12 @@ describe('data/models.json', () => {
     for (const e of catalog.prices.entries) {
       if (!VIDEO.includes(e.model)) continue;
       const allowed = allowedFor(e.model);
-      for (const res of [e.when?.resolution ?? []].flat()) assert.ok(allowed.has(res), `${e.provider} ${e.model}: ${res}`);
+      // A provider may also price a resolution that one of its own variants of the model lists.
+      const variantRes = Object.values(catalog.models[e.model].variants ?? {})
+        .filter((v) => v.provider === e.provider).flatMap((v) => v.resolutions);
+      for (const res of [e.when?.resolution ?? []].flat()) {
+        assert.ok(allowed.has(res) || variantRes.includes(res), `${e.provider} ${e.model}: ${res}`);
+      }
     }
     for (const [series, table] of Object.entries(catalog.frameSizes)) {
       if (!series.startsWith('seedance')) continue;

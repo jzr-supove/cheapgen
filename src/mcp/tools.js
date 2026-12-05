@@ -21,7 +21,7 @@ const REQUEST_PROPERTIES = {
   images: { type: 'array', items: { type: 'string' }, description: 'Image models only. Input images to edit or combine: '
     + 'https URLs or absolute local file paths (PNG, JPEG or WebP), in order. Local files are uploaded to the chosen provider. '
     + 'Without an aspect the result follows the first image.' },
-  resolution: str('Video resolution: 480p, 720p, 1080p or 4k (only some models). Default 720p.'),
+  resolution: str('Video resolution: 480p, 720p, 1080p or 4k (only some models; the models tool shows which, and which are a provider\'s upscaled variant that the user must allow first). Default 720p.'),
   size: str('Image size, e.g. 1K, 2K or 4K. Default 1K, or the model\'s smallest.'),
   duration: { type: 'number', description: 'Video length in seconds. Default 5.' },
   aspect: str('Aspect ratio, e.g. 16:9, 9:16 or 1:1. Default 16:9.'),
