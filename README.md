@@ -20,14 +20,16 @@ seedance-2.0-mini · text-to-video · 480p · 4s · 16:9 · audio on
 
 > **Early version.** Not everything has been tried with a real run yet:
 >
-> - **Kie, WaveSpeed and Replicate:** tried with real image, text-to-video and image-to-video runs.
-> - **Higgsfield:** tried with a real image, an image edit, and a video from a first and a last
->   frame.
+> - **Kie, WaveSpeed, Replicate and Higgsfield:** tried with real runs for an image, an image
+>   edit (one model on each) and a video from a first and a last frame. Text-to-video and
+>   image-to-video have been tried on the first three.
+> - **Reference images and audio:** tried with a real run on Kie, WaveSpeed and Higgsfield. On
+>   Replicate the request was accepted but the model refused the result, so no reference video
+>   has been made there yet.
+> - **A last frame** is accepted by all four. How closely each provider's video ends on it hasn't
+>   been measured.
 > - **fal:** tried only for prices, balance and errors. Its generation requests were built from
 >   its docs.
-> - **Image editing and a last frame** on the providers other than Higgsfield, and **reference
->   images and audio** on every provider, were built from the providers' docs and haven't been
->   tried with a real run.
 > - **The MCP server and the plugins** are checked by tests and, for Claude Code and Codex, by the
 >   apps' own plugin tools, but haven't yet been used in every app.
 
