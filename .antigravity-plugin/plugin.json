@@ -3,6 +3,7 @@
   "name": "cheapgen",
   "displayName": "cheapgen",
   "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield). Quotes first and asks before spending.",
+  "logo": "assets/icon.png",
   "version": "0.1.2",
   "author": {
     "name": "jzr-supove",

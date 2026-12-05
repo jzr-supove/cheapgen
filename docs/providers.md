@@ -1,0 +1,92 @@
+# Providers and keys
+
+cheapgen works with five providers. You need a key from at least one; the more you connect, the
+more often it finds a cheaper price.
+
+[Back to the README](../README.md)
+
+| Provider | Name in commands | Environment variable | Live prices | Reports a balance |
+|---|---|---|---|---|
+| [Kie](https://kie.ai) | `kie` | `KIE_API_KEY` | yes | yes |
+| [Replicate](https://replicate.com) | `replicate` | `REPLICATE_API_TOKEN` | no | no |
+| [WaveSpeed](https://wavespeed.ai) | `wavespeed` | `WAVESPEED_API_KEY` | yes | yes |
+| [fal](https://fal.ai) | `fal` | `FAL_KEY` | for some models | yes |
+| [Higgsfield](https://higgsfield.ai) | `higgsfield` | `HIGGSFIELD_API_KEY` | yes | no |
+
+Not every provider has every model. The [models table](../README.md#models) shows who offers
+what, and `cheapgen models` shows it for your own keys.
+
+## Store a key
+
+This asks for the key and hides what you type:
+
+```sh
+cheapgen config set-key kie
+```
+
+The key is stored as plain text in `~/.cheapgen/config.json`, readable only by you on macOS and
+Linux. Windows can't restrict the file the same way, so on Windows consider an environment
+variable instead.
+
+Environment variables win over stored keys.
+
+```sh
+cheapgen config list          # keys (last 4 characters only) and settings
+cheapgen config get-key kie   # is this key set, and where does it come from?
+cheapgen providers            # connected providers and their balances
+```
+
+cheapgen never prints a whole key, and the spend log never contains one.
+
+## Higgsfield keys
+
+- **Format.** A Higgsfield key is two values, the key id and the secret, joined by a colon:
+  `KEY_ID:KEY_SECRET`. Give it in that form to `cheapgen config set-key higgsfield` or in
+  `HIGGSFIELD_API_KEY`. The two variables Higgsfield's own docs use, `HF_API_KEY_ID` and
+  `HF_API_KEY_SECRET`, work as well.
+- **Where to get one.** Create it at [console.higgsfield.ai](https://console.higgsfield.ai). The
+  secret is shown once.
+- **API balance, not a subscription.** cheapgen uses the Higgsfield API, which has its own
+  balance. A higgsfield.ai subscription and its plan credits are a separate product and don't
+  pay for these requests.
+
+## Prices and charges
+
+Every price is an estimate and is shown with its source and date.
+
+- **Live prices.** Kie, WaveSpeed, fal and Higgsfield prices are read live when possible.
+- **Bundled prices.** When there is no live price, cheapgen uses the ones in `data/prices.json`.
+  Each has a source link and the date it was checked. `cheapgen prices` shows how old they are.
+- **Balances.** A provider whose reported balance can't cover a request is skipped. Replicate and
+  Higgsfield don't report a balance, so a request they can't cover is only refused when it is
+  sent.
+- **What you were charged.** `cheapgen spend` shows the real charge where the provider reports it
+  (Kie), $0 for failed Replicate jobs, which Replicate doesn't bill, and otherwise the estimate.
+
+Your provider's bill is authoritative.
+
+## What has been tried with real runs
+
+cheapgen is an early version. This is what has been run for real, as of 2026-12-05:
+
+| | Kie | Replicate | WaveSpeed | fal | Higgsfield |
+|---|---|---|---|---|---|
+| Image | ✓ | ✓ | ✓ | not yet | ✓ |
+| Image edit | ✓ | ✓ | ✓ | not yet | ✓ |
+| Text-to-video | ✓ | ✓ | ✓ | not yet | not yet |
+| Image-to-video | ✓ | ✓ | ✓ | not yet | not yet |
+| First and last frame | ✓ | ✓ | ✓ | not yet | ✓ |
+| Reference images and audio | ✓ | refused | ✓ | not yet | ✓ |
+
+- **One model each.** An image and an image edit were tried on one model per provider, not on
+  every model.
+- **Replicate references.** Replicate accepted the request, but the model refused the result, so
+  no reference video has been made there yet.
+- **Last frame.** All four providers accept it. How closely each provider's video ends on it
+  hasn't been measured.
+- **fal** has been tried only for prices, balance and errors. Its generation requests were built
+  from its docs and haven't been sent for real.
+- **The MCP server and the plugins** are checked by tests and, for Claude Code and Codex, by the
+  apps' own plugin tools, but haven't yet been used in every app.
+
+cheapgen is not affiliated with Kie, Replicate, WaveSpeed, fal or Higgsfield.

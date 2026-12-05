@@ -55,7 +55,7 @@ describe('every manifest', () => {
   });
 
   test('none of them is shipped in the npm package', () => {
-    for (const f of ['.claude-plugin', '.codex-plugin', '.cursor-plugin', '.antigravity-plugin', '.agents', 'plugin.json', 'mcp.json', 'mcp_config.json', 'gemini-extension.json']) {
+    for (const f of ['.claude-plugin', '.codex-plugin', '.cursor-plugin', '.antigravity-plugin', '.agents', 'assets', 'plugin.json', 'mcp.json', 'mcp_config.json', 'gemini-extension.json']) {
       assert.ok(!pkg.files.some((p) => p.replace(/\/$/, '') === f), f);
     }
   });
@@ -65,6 +65,36 @@ describe('every manifest', () => {
       '.agents/plugins/marketplace.json', 'mcp.json', 'plugin.json', '.cursor-plugin/plugin.json', '.cursor-plugin/marketplace.json', '.antigravity-plugin/plugin.json', 'mcp_config.json', 'gemini-extension.json']) {
       const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
       assert.doesNotMatch(text, /r8_[A-Za-z0-9]{8,}|sk-[A-Za-z0-9]{8,}|"(KIE_API_KEY|REPLICATE_API_TOKEN|WAVESPEED_API_KEY|FAL_KEY|HIGGSFIELD_API_KEY)":\s*"[^$"]/, f);
+    }
+  });
+});
+
+describe('the plugin icon', () => {
+  const ICON = 'assets/icon.png';
+
+  test('is a square PNG of 512 to 2048 pixels, under 2 MB, where Claude Code looks for it', () => {
+    assert.ok(exists(ICON), `${ICON} exists`);
+    const png = fs.readFileSync(path.join(ROOT, ICON));
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'a PNG file');
+    assert.equal(png.subarray(12, 16).toString('latin1'), 'IHDR');
+    const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    assert.equal(width, height, 'square');
+    assert.ok(width >= 512 && width <= 2048, `${width} px`);
+    assert.ok(png.length < 2 * 1024 * 1024, `${png.length} bytes`);
+  });
+
+  test('Codex names it as logo and composer icon, by a path from the plugin root', () => {
+    for (const p of [codex.interface.logo, codex.interface.composerIcon]) {
+      assert.equal(p, `./${ICON}`);
+      assert.ok(exists(p), p);
+    }
+    assert.match(codex.interface.brandColor, /^#[0-9A-F]{6}$/i);
+  });
+
+  test('Antigravity and Cursor name it as logo, by a relative path', () => {
+    for (const [label, m] of [['antigravity', antigravity], ['cursor', cursor]]) {
+      assert.equal(m.logo, ICON, label);
+      assert.ok(exists(m.logo), label);
     }
   });
 });
@@ -140,10 +170,10 @@ describe('Cursor', () => {
     assert.equal(cursor.mcpServers, undefined, 'no second definition to drift');
   });
 
-  test('the README "Add to Cursor" link starts the server the same way', () => {
-    const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
-    const link = /https:\/\/cursor\.com\/en\/install-mcp\?[^)\s]+/.exec(readme)?.[0];
-    assert.ok(link, 'the README has an install link');
+  test('the "Add to Cursor" link in the agents guide starts the server the same way', () => {
+    const guide = fs.readFileSync(path.join(ROOT, 'docs/agents.md'), 'utf8');
+    const link = /https:\/\/cursor\.com\/en\/install-mcp\?[^)\s]+/.exec(guide)?.[0];
+    assert.ok(link, 'the guide has an install link');
     const q = new URL(link).searchParams;
     assert.equal(q.get('name'), 'cheapgen');
     const config = JSON.parse(Buffer.from(q.get('config'), 'base64').toString('utf8'));

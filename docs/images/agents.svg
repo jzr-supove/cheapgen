@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="agents-title agents-desc">
+  <title id="agents-title">How a coding agent uses cheapgen</title>
+  <desc id="agents-desc">A coding agent reaches cheapgen through the skill, the MCP server or a plugin. cheapgen quotes first, asks before spending, and sends the job to a provider.</desc>
+  <defs>
+    <marker id="arrow-agents" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#FF7A1A"/>
+    </marker>
+  </defs>
+  <rect width="960" height="300" rx="16" fill="#16110D"/>
+
+  <rect x="32" y="40" width="196" height="220" rx="10" fill="#1F1813" stroke="#3A2C21"/>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="50" y="68" font-size="14" font-weight="600" fill="#FBF1E6">Your coding agent</text>
+    <g font-size="13" fill="#B8A696">
+      <text x="50" y="96">Claude Code</text>
+      <text x="50" y="118">Codex</text>
+      <text x="50" y="140">GitHub Copilot</text>
+      <text x="50" y="162">Cursor</text>
+      <text x="50" y="184">OpenCode</text>
+      <text x="50" y="206">Antigravity</text>
+      <text x="50" y="228">Gemini CLI</text>
+    </g>
+  </g>
+
+  <line x1="234" y1="150" x2="258" y2="150" stroke="#FF7A1A" stroke-width="2" marker-end="url(#arrow-agents)"/>
+
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect x="264" y="40" width="264" height="64" rx="10" fill="#1F1813" stroke="#3A2C21"/>
+    <text x="282" y="67" font-size="14" font-weight="600" fill="#FFB273">Skill</text>
+    <text x="282" y="88" font-size="12.5" fill="#B8A696">The agent runs the cheapgen CLI.</text>
+
+    <rect x="264" y="118" width="264" height="64" rx="10" fill="#1F1813" stroke="#3A2C21"/>
+    <text x="282" y="145" font-size="14" font-weight="600" fill="#FFB273">MCP server</text>
+    <text x="282" y="166" font-size="12.5" fill="#B8A696">Seven tools. A run only takes a quote.</text>
+
+    <rect x="264" y="196" width="264" height="64" rx="10" fill="#1F1813" stroke="#3A2C21"/>
+    <text x="282" y="223" font-size="14" font-weight="600" fill="#FFB273">Plugin</text>
+    <text x="282" y="244" font-size="12.5" fill="#B8A696">The skill and the server in one install.</text>
+  </g>
+
+  <line x1="534" y1="150" x2="558" y2="150" stroke="#FF7A1A" stroke-width="2" marker-end="url(#arrow-agents)"/>
+
+  <rect x="564" y="94" width="184" height="112" rx="10" fill="#2E1D10" stroke="#FF7A1A"/>
+  <text x="582" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="20" font-weight="700"><tspan fill="#FF7A1A">cheap</tspan><tspan fill="#FBF1E6">gen</tspan></text>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#FBF1E6">
+    <text x="582" y="160">Quotes first.</text>
+    <text x="582" y="180">Asks before spending.</text>
+  </g>
+
+  <line x1="754" y1="150" x2="778" y2="150" stroke="#FF7A1A" stroke-width="2" marker-end="url(#arrow-agents)"/>
+
+  <rect x="784" y="62" width="144" height="176" rx="10" fill="#1F1813" stroke="#3A2C21"/>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="802" y="92" font-size="14" font-weight="600" fill="#FBF1E6">Providers</text>
+    <g font-size="13" fill="#B8A696">
+      <text x="802" y="120">Kie</text>
+      <text x="802" y="142">Replicate</text>
+      <text x="802" y="164">WaveSpeed</text>
+      <text x="802" y="186">fal</text>
+      <text x="802" y="208">Higgsfield</text>
+    </g>
+  </g>
+</svg>

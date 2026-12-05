@@ -1,0 +1,130 @@
+# Commands
+
+Every command, its options and the exit codes. `cheapgen --help` prints a short version of this
+page. Add `--json` to any command for scripts.
+
+[Back to the README](../README.md)
+
+| Command | What it does |
+|---|---|
+| `cheapgen providers` | Lists the providers, which have a key, and their balances |
+| `cheapgen models [--search TEXT]` | Lists the models, their resolutions or sizes, and who offers them |
+| `cheapgen quote <model> [parameters]` | Prices a request on every provider. Sends nothing to generate |
+| `cheapgen run <model> --prompt TEXT [parameters] [options]` | Sends the request to the cheapest provider |
+| `cheapgen status <job>` | Checks a job |
+| `cheapgen wait <job>` | Waits for a job, then downloads the result |
+| `cheapgen spend [--since DATE]` | Summarizes your runs from the local spend log |
+| `cheapgen prices [model] [--check]` | Shows the bundled prices and how old they are |
+| `cheapgen config ...` | Keys and settings, see [below](#keys-and-settings) |
+| `cheapgen skill ...` | Adds the agent skill, see [Use with AI agents](agents.md) |
+| `cheapgen mcp` | Runs the MCP server, see [Use with AI agents](agents.md) |
+
+## Quote, then run
+
+```sh
+# What would it cost, and where? Sends nothing to generate.
+cheapgen quote seedance-2.0 --res 720p --duration 5
+
+# See the exact request without sending it.
+cheapgen run seedance-2.0 --prompt "a paper boat on a pond" --dry-run
+
+# Generate, wait, and save the result to ./cheapgen-out
+cheapgen run seedance-2.0 --prompt "a paper boat on a pond" --wait
+```
+
+A quote lists every provider that offers the model, cheapest first, with where each price comes
+from and its date. Providers that can't take the request are listed with the reason.
+
+## Start now, collect later
+
+Without `--wait`, `run` prints a job id and returns at once. A job id is the provider and the
+provider's own id, such as `kie:task_123`.
+
+```sh
+cheapgen run seedance-2.0-fast --prompt "a lighthouse at night"
+cheapgen status kie:task_123
+cheapgen wait kie:task_123
+```
+
+## Parameters
+
+These describe what to generate. `quote` and `run` take the same ones.
+
+| Parameter | Meaning | Default |
+|---|---|---|
+| `--prompt TEXT` | What to generate | |
+| `--res 480p\|720p\|1080p\|4k` | Video resolution | `720p` |
+| `--duration SECONDS` | Video length | `5` |
+| `--size 1K\|2K\|4K\|...` | Image size | `1K`, or the model's smallest |
+| `--aspect 16:9\|9:16\|1:1\|...` | Shape. `auto` follows the first input image | `16:9`, or `auto` when editing an image |
+| `--audio`, `--no-audio` | Video sound | on |
+| `--image FILE\|URL` | Video: the first frame. Image: a picture to edit; repeat it to combine several | |
+| `--last-image FILE\|URL` | Video: the last frame, together with `--image` | |
+| `--ref-image FILE\|URL` | Video: a reference image; repeat it | |
+| `--ref-audio FILE\|URL` | Video: reference audio; repeat it | |
+| `--allow-auto-duration` | Allows `--duration auto`, where the provider picks the length. The price then assumes the longest video | off |
+
+Input files are covered in [Editing images](image-editing.md) and
+[Video from frames and references](video-inputs.md).
+
+## Run options
+
+| Option | Meaning |
+|---|---|
+| `--provider ID` | Use this provider only |
+| `--exclude ID` | Skip a provider for this run |
+| `--max-cost USD` | Cost limit for this run |
+| `--yes` | Start even if the run is over the limit |
+| `--dry-run` | Show the request and the estimate, send nothing |
+| `--wait` | Wait for the result |
+| `--timeout SECONDS` | How long to wait |
+| `--download DIR` | Where to save results. The default is `./cheapgen-out` |
+| `--no-download` | Don't save the result |
+| `--json` | Machine-readable output |
+
+## Prices
+
+```sh
+cheapgen prices                    # every bundled price and the date it was checked
+cheapgen prices seedance-2.0       # one model
+cheapgen prices --check            # compare the bundled prices with the providers' live prices
+```
+
+`--check` only looks prices up. It spends no credits. It reports each price as the same, changed,
+missing, unavailable or unchecked. Replicate has no price API, so its prices stay unchecked.
+
+## Spend
+
+```sh
+cheapgen spend
+cheapgen spend --since 2026-12-01
+```
+
+The spend log stays on your computer and never contains prompts or keys. It shows the real charge
+where the provider reports it, and otherwise the estimate.
+
+## Keys and settings
+
+| Command | What it does |
+|---|---|
+| `cheapgen config set-key <provider>` | Stores a key. It asks for it and hides what you type |
+| `cheapgen config get-key <provider>` | Shows whether a key is set, and its last 4 characters |
+| `cheapgen config list` | Lists keys (last 4 characters only) and settings |
+| `cheapgen config show` | Prints the settings in use, without keys |
+| `cheapgen config path` | Prints where the config files are |
+| `cheapgen config set <key> <value>` | Changes one setting |
+
+See [Providers and keys](providers.md) and [Configuration](configuration.md).
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Done |
+| 1 | Unexpected error |
+| 2 | Bad arguments or configuration |
+| 3 | No provider can take the request |
+| 4 | Needs confirmation: over the cost limit, or the price is unknown |
+| 5 | Unknown outcome: a job may exist. Check the provider before trying again |
+| 6 | The job failed |
+| 7 | Timed out waiting; the job may still finish |

@@ -20,8 +20,8 @@ cheapgen-out/
 Thumbs.db
 
 # Local working notes, kept out of the repo
-AGENTS.md
-CLAUDE.md
-TASKS.md
+/AGENTS.md
+/CLAUDE.md
+/TASKS.md
 docs/features/
 .claude/

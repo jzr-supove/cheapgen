@@ -24,6 +24,9 @@
     "shortDescription": "Cheapest-provider AI video and image generation",
     "developerName": "jzr-supove",
     "category": "Productivity",
-    "websiteURL": "https://github.com/jzr-supove/cheapgen"
+    "websiteURL": "https://github.com/jzr-supove/cheapgen",
+    "brandColor": "#FF7A1A",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }
