@@ -1,6 +1,8 @@
 // Kie adapter. API: https://docs.kie.ai
 //
 // Endpoint paths and field names follow Kie's docs.
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { http, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
 import { postJob, getJson, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, modelId } from './common.js';
@@ -27,6 +29,15 @@ function chargeOf(state, credits) {
   const known = typeof credits === 'number' && Number.isFinite(credits)
     && ((state === 'succeeded' && credits > 0) || (state === 'failed' && credits >= 0));
   return known ? credits * USD_PER_CREDIT : null;
+}
+
+const UPLOAD_EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif',
+  'audio/wav': 'wav', 'audio/mpeg': 'mp3' };
+
+/** The extension for an upload's generated name: from its content type, else the file's own. */
+function uploadExtension(type, filePath) {
+  const own = path.extname(filePath).slice(1).toLowerCase();
+  return UPLOAD_EXTENSIONS[type] ?? (/^[a-z0-9]{1,8}$/.test(own) ? own : 'bin');
 }
 
 /** The address of an uploaded file: Kie answers { code, msg, data: { downloadUrl, ... } }. */
@@ -78,9 +89,16 @@ export default {
     return typeof credits === 'number' ? credits * USD_PER_CREDIT : null;
   },
 
+  /**
+   * Kie stores an upload under the name it is given, and a second upload with the same name
+   * replaces the first (its docs add that the change can lag behind a cache). So every upload
+   * gets a name of its own: two files called photo.png never share an address, and the local
+   * file name isn't sent.
+   */
   async upload(filePath, ctx, contentType) {
     return asRejection(`${uploadLabel(contentType)} to Kie`, async () => {
-      const { blob, name } = fileBlob(filePath, contentType);
+      const { blob, type } = fileBlob(filePath, contentType);
+      const name = `${randomUUID()}.${uploadExtension(type, filePath)}`;
       const form = new FormData();
       form.append('file', blob, name);
       form.append('uploadPath', 'images');

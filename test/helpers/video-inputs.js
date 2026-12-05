@@ -125,7 +125,8 @@ const UPLOAD_URLS = {
  * Records, in order, what every upload call was given: { provider, name, type }. `type` is the
  * content type the provider's own upload states (the Blob type of the multipart file for Kie
  * and WaveSpeed, the "type" form field for Replicate, the JSON content_type for fal and
- * Higgsfield). `name` is the file name where the call carries one (not for Higgsfield).
+ * Higgsfield). `name` is the file name where the call carries one (not for Higgsfield; Kie gets a generated
+ * name, not the local one).
  * Wraps the environment's fake fetch, so call it before the first run.
  */
 export function captureUploads(e) {

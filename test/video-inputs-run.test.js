@@ -15,6 +15,8 @@ import {
 } from './helpers/video-inputs.js';
 
 const ALL = ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield'];
+// Uploads that carry the local file name. Higgsfield's has no name, and Kie gets a generated one.
+const NAMED = ['replicate', 'wavespeed', 'fal'];
 const MODEL = 'seedance-2.0';
 
 function setup(t, providers, uploads, opts = {}) {
@@ -61,7 +63,7 @@ describe('reference-to-video: upload each local file once, in order, then submit
 
       assert.equal(uploadStarts(e.calls).length, 4, 'one upload per local file, none for the two URLs');
       assert.deepEqual(seen.map((u) => u.type), set.uploadedTypes, 'content types: images first, then audio, from the bytes not the names');
-      if (provider !== 'higgsfield') assert.deepEqual(seen.map((u) => u.name), set.uploadedNames, 'the files went up in the order given');
+      if (NAMED.includes(provider)) assert.deepEqual(seen.map((u) => u.name), set.uploadedNames, 'the files went up in the order given');
       if (provider === 'replicate') assert.deepEqual(seen.map((u) => u.blobType), set.uploadedTypes, 'the file part carries the type too');
 
       const { images, audio } = REF_FIELDS[provider];
@@ -118,7 +120,7 @@ describe('first and last frame: both local files are uploaded, first then last',
       assert.equal(r.code, 0, r.stdout + r.stderr);
       assert.equal(uploadStarts(e.calls).length, 2);
       assert.deepEqual(seen.map((u) => u.type), ['image/png', 'image/jpeg']);
-      if (provider !== 'higgsfield') assert.deepEqual(seen.map((u) => u.name), ['frame.png', 'last.jpg']);
+      if (NAMED.includes(provider)) assert.deepEqual(seen.map((u) => u.name), ['frame.png', 'last.jpg']);
       const [firstField, lastField] = FRAME_FIELDS[provider];
       const input = submitted(e, provider);
       assert.equal(input[firstField], ups[0]);
