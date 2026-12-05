@@ -24,6 +24,10 @@ export function supports(catalog, providerId, r) {
     const why = editProblem(r, entry.edit);
     if (why) return no(why);
   } else if (entry.modes && typeof entry.modes[r.mode] !== 'string') return no(`doesn't offer ${r.model} as ${r.mode}`);
+  if (r.mode === 'reference-to-video') {
+    const why = referenceProblem(r, entry, ADAPTERS[providerId]);
+    if (why) return no(why);
+  }
   if (r.resolution && entry.resolutions && !entry.resolutions.includes(r.resolution)) {
     return no(`doesn't offer ${r.model} at ${r.resolution}`);
   }
@@ -42,6 +46,20 @@ export function supports(catalog, providerId, r) {
     return no(`offers ${r.model} only from ${entry.durations.min} to ${entry.durations.max} seconds`);
   }
   return { ok: true, entry };
+}
+
+/** Why a provider can't take these reference inputs, or null when it can. */
+function referenceProblem(r, entry, adapter) {
+  if (!r.refImages?.length && !entry.references?.audioAlone) {
+    return `doesn't say it takes reference audio alone for ${r.model} (add a reference image)`;
+  }
+  const types = adapter?.audioUploadTypes;
+  const refused = types && r.refAudio?.find((a) => a.isLocal && !types.includes(a.type));
+  if (refused) {
+    return `can't take a local ${refused.type.toUpperCase()} file: its upload accepts ${types.map((t) => t.toUpperCase()).join(', ')} `
+      + 'audio only (give the file as a URL instead)';
+  }
+  return null;
 }
 
 /** Why a provider can't take this image edit, or null when it can. */

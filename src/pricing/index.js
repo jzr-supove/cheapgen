@@ -34,6 +34,10 @@ export function matchEntry(entries, providerId, request) {
 
 /** @returns {{ usd: number|null, source: 'bundled', verifiedOn?: string, ageDays?: number, entry?: object, reason?: string }} */
 export function bundledPrice(catalog, providerId, request, now) {
+  // A provider may sell a mode without publishing a price for it.
+  if (catalog.models[request.model]?.providers?.[providerId]?.unpriced?.includes(request.mode)) {
+    return { usd: null, source: null, reason: `no published price for ${request.mode}` };
+  }
   const entry = matchEntry(catalog.prices.entries, providerId, request);
   if (!entry) return { usd: null, source: null, reason: 'no price on record for this request' };
   let usd;

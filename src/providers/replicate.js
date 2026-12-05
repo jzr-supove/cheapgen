@@ -2,10 +2,13 @@
 // Replicate has no balance or price API.
 import { http, describeBody } from '../http.js';
 import { SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields, editImages, modelId } from './common.js';
+import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, modelId } from './common.js';
+import { promptFor } from '../request.js';
 
 const BASE = 'https://api.replicate.com/v1';
 const auth = (ctx) => ({ Authorization: `Bearer ${ctx.key}` });
+
+const VIDEO_INPUTS = { first: 'image', last: 'last_frame_image', refImages: 'reference_images', refAudio: 'reference_audios' };
 
 const STATES = { starting: 'queued', processing: 'running', succeeded: 'succeeded', failed: 'failed', canceled: 'cancelled' };
 
@@ -17,10 +20,12 @@ export default {
   // (a cancelled one may be billed), so `spend` counts it as $0.
   billing: { failedJobCharged: false, validationErrorMayCharge: false, failedJobFree: true },
 
-  buildRequest(r, { entry, imageUrl, imageUrls }) {
+  buildRequest(r, inputs) {
+    const { entry, imageUrls } = inputs;
+    // Replicate names inputs in the prompt as [Image1], [Audio1].
     const input = r.kind === 'image'
       ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, imageUrls) }
-      : { prompt: r.prompt, ...videoFields(r, { entry }), ...(imageUrl ? { image: imageUrl } : {}) };
+      : { prompt: promptFor(r, 'bracket'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
     return { method: 'POST', url: `${BASE}/models/${modelId(r, entry)}/predictions`, body: { input } };
   },
 
@@ -28,9 +33,9 @@ export default {
     return null;
   },
 
-  async upload(filePath, ctx) {
-    return asRejection('the image to Replicate', async () => {
-      const { blob, name, type } = fileBlob(filePath);
+  async upload(filePath, ctx, contentType) {
+    return asRejection(`${uploadLabel(contentType)} to Replicate`, async () => {
+      const { blob, name, type } = fileBlob(filePath, contentType);
       const form = new FormData();
       form.append('content', blob, name);
       form.append('filename', name);

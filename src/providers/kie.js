@@ -3,16 +3,19 @@
 // Endpoint paths and field names follow Kie's docs.
 import { http, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { postJob, getJson, readError, fileBlob, asRejection, videoFields, imageFields, editImages, modelId } from './common.js';
+import { postJob, getJson, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, modelId } from './common.js';
 import { loadKiePriceList, kieUnitPrice, USD_PER_CREDIT } from './kie-price-list.js';
 import { cost } from '../pricing/formulas.js';
-import { pricedRequest } from '../request.js';
+import { pricedRequest, promptFor } from '../request.js';
 
 const BASE = 'https://api.kie.ai';
 const UPLOAD_URL = 'https://kieai.redpandaai.co/api/file-stream-upload';
 export { USD_PER_CREDIT };
 
 const auth = (ctx) => ({ Authorization: `Bearer ${ctx.key}` });
+
+const VIDEO_INPUTS = { first: 'first_frame_url', last: 'last_frame_url', refImages: 'reference_image_urls',
+  refAudio: 'reference_audio_urls' };
 
 const STATES = { waiting: 'queued', queuing: 'queued', generating: 'running', success: 'succeeded', fail: 'failed' };
 
@@ -38,10 +41,12 @@ export default {
   envVar: 'KIE_API_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: false },
 
-  buildRequest(r, { entry, imageUrl, imageUrls }) {
+  buildRequest(r, inputs) {
+    const { entry, imageUrls } = inputs;
+    // Kie documents no way to name an input in the prompt; it gets the plain "@Image1" form.
     const input = r.kind === 'image'
       ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) }
-      : { prompt: r.prompt, ...videoFields(r, { entry }), ...(imageUrl ? { first_frame_url: imageUrl } : {}) };
+      : { prompt: promptFor(r, 'plain'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
     return { method: 'POST', url: `${BASE}/api/v1/jobs/createTask`, body: { model: modelId(r, entry), input } };
   },
 
@@ -73,9 +78,9 @@ export default {
     return typeof credits === 'number' ? credits * USD_PER_CREDIT : null;
   },
 
-  async upload(filePath, ctx) {
-    return asRejection('the image to Kie', async () => {
-      const { blob, name } = fileBlob(filePath);
+  async upload(filePath, ctx, contentType) {
+    return asRejection(`${uploadLabel(contentType)} to Kie`, async () => {
+      const { blob, name } = fileBlob(filePath, contentType);
       const form = new FormData();
       form.append('file', blob, name);
       form.append('uploadPath', 'images');

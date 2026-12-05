@@ -8,6 +8,7 @@ import { rankCandidates, ctxFor } from '../../router.js';
 import { TIMEOUT_MS } from '../../jobs.js';
 import { appendSpend } from '../../spend-log.js';
 import { describeRequest, logParams, variantWarning } from '../../request.js';
+import { IMAGE_MIME, AUDIO_MIME } from '../../media.js';
 import { usd } from '../output.js';
 import { requestFrom, excludeList, providerFlag, maxCostFlag, timeoutFlag } from './shared.js';
 import { finishJob, describeFinished, downloadDirFrom } from './jobs.js';
@@ -129,20 +130,37 @@ export async function run(app) {
  * in the order given, and URLs are passed through.
  */
 async function sendInputs(request, adapter, ctx) {
-  if (request.images) {
-    const imageUrls = [];
-    for (const img of request.images) imageUrls.push(img.isLocal ? await adapter.upload(img.source, ctx) : img.source);
-    return { imageUrls };
+  // One at a time, so the provider receives the files in the order given. A file whose type was
+  // read from its bytes is uploaded as that type, whatever its name says.
+  const send = async (files) => {
+    const urls = [];
+    for (const f of files) urls.push(f.isLocal ? await adapter.upload(f.source, ctx, mimeOf(f)) : f.source);
+    return urls;
+  };
+  if (request.images) return { imageUrls: await send(request.images) };
+  if (request.mode === 'reference-to-video') {
+    const refImageUrls = await send(request.refImages);
+    return { refImageUrls, refAudioUrls: await send(request.refAudio) };
   }
   if (!request.image) return {};
-  return { imageUrl: request.imageIsLocal ? await adapter.upload(request.image, ctx) : request.image };
+  const imageUrl = request.imageIsLocal ? await adapter.upload(request.image, ctx) : request.image;
+  return { imageUrl, ...(request.lastImage ? { lastImageUrl: (await send([request.lastImage]))[0] } : {}) };
 }
+
+/** The content type of an input whose type was read from its bytes. */
+const mimeOf = (file) => AUDIO_MIME[file.type] ?? IMAGE_MIME[file.type];
+
+/** What a dry run shows for each input: its address, or a placeholder for a local file. */
+const shown = (files) => files.map((f) => (f.isLocal ? pendingUpload(f.source) : f.source));
 
 function dryRun(app, request, ranked, { limit, overLimit }) {
   const first = ranked[0];
   const imageUrl = !request.image ? undefined : request.imageIsLocal ? pendingUpload(request.image) : request.image;
-  const imageUrls = request.images?.map((img) => (img.isLocal ? pendingUpload(img.source) : img.source));
-  const built = ADAPTERS[first.provider].buildRequest(request, { entry: first.entry, imageUrl, imageUrls });
+  const built = ADAPTERS[first.provider].buildRequest(request, { entry: first.entry, imageUrl,
+    imageUrls: request.images && shown(request.images),
+    lastImageUrl: request.lastImage && shown([request.lastImage])[0],
+    refImageUrls: request.refImages && shown(request.refImages),
+    refAudioUrls: request.refAudio && shown(request.refAudio) });
   const fallbacks = ranked.slice(1).map((c) => ({ provider: c.provider, estimateUsd: c.usd }));
   const text = [
     `Dry run: nothing was sent.`,

@@ -46,6 +46,24 @@ Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
   only). On an image model, an image to edit; repeat it to combine several, in the order given.
   PNG, JPEG or WebP, up to 30 MB each. Local files are uploaded to the provider that runs the job,
   so tell the user before sending a file they haven't asked you to send.
+- `--last-image FILE|URL`: video only, with `--image`: the last frame. The video runs from the
+  first frame to the last.
+- `--ref-image FILE|URL` and `--ref-audio FILE|URL`: video only, each repeatable: reference
+  images (a character, product or style) and reference audio (a voice or music), which makes it
+  reference-to-video. They can't be combined with `--image` or `--last-image`.
+  - Name them in the prompt by position: `@image1` is the first `--ref-image`, `@audio1` the
+    first `--ref-audio`. cheapgen rewrites the names for the provider that gets the job.
+  - Limits: 9 images and 3 audio files on the `seedance-2.0` models, 30 and 10 on
+    `seedance-2.5`, 10 and 5 on `seedance-2.5-flash` (`cheapgen models --json` has them under
+    `references`). Audio is WAV or MP3, at least 2 seconds, and at most 15 seconds in total on
+    the 2.0 models or 30 on the 2.5 models. The 2.0 models need at least one image with audio.
+  - Frames and reference images are PNG, JPEG or WebP, up to 30 MB, 300 to 6000 pixels a side.
+  - The model rejects reference images that show a real person's face. Tell the user before
+    they pay for a run that is likely to be rejected.
+  - A last frame or references don't change the price. If a provider's price for references is
+    unknown (`usd: null`), rule 2 applies.
+  - The quote lists providers that can't take the inputs under `unavailable`, with the reason
+    (for example, reference audio with no image).
 - Video: `--res 480p|720p|1080p|4k` (default 720p; 4k only on `seedance-2.0` and `seedance-2.5`,
   as a 10-bit H.265/HEVC file that some players can't open), `--duration SECONDS` (default 5),
   `--aspect 16:9|9:16|1:1|4:3|3:4|21:9` (default 16:9), `--audio` / `--no-audio` (default on).

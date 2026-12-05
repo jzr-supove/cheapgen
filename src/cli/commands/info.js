@@ -36,6 +36,8 @@ export async function models(app) {
       id, kind: m.kind, modes: m.modes,
       ...(m.kind === 'video' ? { resolutions: m.resolutions, durations: m.durations } : { sizes: m.sizes ?? [] }),
       aspectRatios: m.aspectRatios,
+      ...(m.references ? { references: { maxImages: m.references.maxImages, maxAudio: m.references.maxAudio,
+        audioAlone: m.references.audioAlone } } : {}),
       ...(m.variants ? { variants: Object.entries(m.variants)
         .map(([vid, v]) => ({ id: vid, provider: v.provider, resolutions: v.resolutions, note: v.note })) } : {}),
       providers: Object.keys(m.providers ?? {}).filter((p) => PROVIDER_IDS.includes(p))

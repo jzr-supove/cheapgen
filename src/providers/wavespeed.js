@@ -2,8 +2,8 @@
 // WaveSpeed refunds jobs that fail on its side, and has balance and price APIs.
 import { http, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields, editImages, endpointPath } from './common.js';
-import { pricedRequest } from '../request.js';
+import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, endpointPath } from './common.js';
+import { pricedRequest, promptFor } from '../request.js';
 
 const BASE = 'https://api.wavespeed.ai/api/v3';
 const auth = (ctx) => ({ Authorization: `Bearer ${ctx.key}` });
@@ -13,10 +13,13 @@ const STATES = { created: 'queued', pending: 'queued', processing: 'running', co
 
 const modelPath = endpointPath;
 
-function body(r, entry, imageUrl, imageUrls) {
+const VIDEO_INPUTS = { first: 'image', last: 'last_image', refImages: 'reference_images', refAudio: 'reference_audios' };
+
+/** WaveSpeed names inputs in the prompt as "@Image 1", "@Audio 1". */
+function body(r, entry, inputs = {}) {
   return r.kind === 'image'
-    ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, imageUrls) }
-    : { prompt: r.prompt, ...videoFields(r, { entry }), ...(imageUrl ? { image: imageUrl } : {}) };
+    ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, inputs.imageUrls) }
+    : { prompt: promptFor(r, 'spaced'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
 }
 
 export default {
@@ -25,16 +28,18 @@ export default {
   envVar: 'WAVESPEED_API_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: false },
 
-  buildRequest(r, { entry, imageUrl, imageUrls }) {
-    return { method: 'POST', url: `${BASE}/${modelPath(r, entry)}`, body: body(r, entry, imageUrl, imageUrls) };
+  buildRequest(r, inputs) {
+    return { method: 'POST', url: `${BASE}/${modelPath(r, inputs.entry)}`, body: body(r, inputs.entry, inputs) };
   },
 
   async livePrice(r, ctx, { entry }) {
     // The price API prices the request as it will be sent. Files that aren't uploaded yet stand
     // in as placeholder addresses: the price depends on how many inputs there are, not on which.
+    // A video's frames, reference images and audio are left out: they don't change the price,
+    // and the price API fails on media it can't fetch.
     const stand = r.images?.map((img, i) => (img.isLocal ? `https://example.com/input-${i + 1}.png` : img.source));
     const res = await http(ctx, { method: 'POST', url: `${BASE}/model/price`, headers: auth(ctx), timeoutMs: 10_000,
-      json: { model_id: modelPath(r, entry), input: body(r.autoDuration ? pricedRequest(r) : r, entry, undefined, stand) } });
+      json: { model_id: modelPath(r, entry), input: body(r.autoDuration ? pricedRequest(r) : r, entry, { imageUrls: stand }) } });
     const data = res.ok && res.json?.code === 200 ? res.json.data : null;
     // discounted_price is what the account pays; price is the list price.
     const price = typeof data?.discounted_price === 'number' ? data.discounted_price : data?.price;
@@ -47,9 +52,9 @@ export default {
     return typeof balance === 'number' ? balance : null;
   },
 
-  async upload(filePath, ctx) {
-    return asRejection('the image to WaveSpeed', async () => {
-      const { blob, name } = fileBlob(filePath);
+  async upload(filePath, ctx, contentType) {
+    return asRejection(`${uploadLabel(contentType)} to WaveSpeed`, async () => {
+      const { blob, name } = fileBlob(filePath, contentType);
       const form = new FormData();
       form.append('file', blob, name);
       const res = await http(ctx, { method: 'POST', url: `${BASE}/media/upload/binary`, headers: auth(ctx), body: form, timeoutMs: 300_000 });

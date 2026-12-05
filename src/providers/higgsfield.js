@@ -9,8 +9,8 @@
 import { randomUUID } from 'node:crypto';
 import { http, NetworkError, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { SUBMIT_TIMEOUT_MS, readError, fileBlob, asRejection, videoFields, imageFields, editImages, endpointPath } from './common.js';
-import { pricedRequest } from '../request.js';
+import { SUBMIT_TIMEOUT_MS, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, endpointPath } from './common.js';
+import { pricedRequest, promptFor } from '../request.js';
 
 const BASE = 'https://api.higgsfield.ai';
 /** Hosts that may receive the key. A status URL from a response is used only on one of these. */
@@ -27,10 +27,27 @@ const RETRY_DEADLINE_MS = 240_000;
 const STATES = { queued: 'queued', in_progress: 'running', completed: 'succeeded', failed: 'failed', nsfw: 'failed',
   canceled: 'cancelled' };
 
-function body(r, entry, imageUrl, imageUrls) {
-  const prompt = typeof r.prompt === 'string' && r.prompt.trim() ? { prompt: r.prompt } : {};
-  if (r.kind === 'image') return { ...prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) };
-  return { ...prompt, ...videoFields(r, { entry }), ...(imageUrl ? { image_url: imageUrl } : {}) };
+const VIDEO_INPUTS = { first: 'image_url', last: 'end_image_url', refImages: 'image_urls', refAudio: 'audio_urls' };
+
+/** Higgsfield documents no way to name an input in the prompt; it gets the plain "@Image1" form. */
+function body(r, entry, inputs = {}) {
+  const text = r.kind === 'image' ? r.prompt : promptFor(r, 'plain');
+  const prompt = typeof text === 'string' && text.trim() ? { prompt: text } : {};
+  if (r.kind === 'image') return { ...prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, inputs.imageUrls) };
+  return { ...prompt, ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
+}
+
+/**
+ * Stand-in addresses for the reference inputs of an estimate: the price doesn't depend on which
+ * files they are, local files aren't uploaded yet, and the user's own addresses needn't be sent
+ * for a price.
+ */
+function estimateInputs(r) {
+  if (r.mode !== 'reference-to-video') return {};
+  return {
+    refImageUrls: r.refImages.map((_, i) => `https://example.com/reference-image-${i + 1}.png`),
+    refAudioUrls: r.refAudio.map((_, i) => `https://example.com/reference-audio-${i + 1}.wav`),
+  };
 }
 
 function isApiUrl(url) {
@@ -78,6 +95,8 @@ export default {
   envVar: 'HIGGSFIELD_API_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: false },
   /** Higgsfield keys are two values joined: the key id and the secret. */
+  /** The audio types the upload endpoint accepts: WAV, not MP3. */
+  audioUploadTypes: ['wav'],
   keyFormat: {
     prompt: 'Higgsfield key (KEY_ID:KEY_SECRET, hidden): ',
     pattern: /^[^:\s]+:[^:\s]+$/,
@@ -85,8 +104,8 @@ export default {
       + '(both from console.higgsfield.ai). Nothing was stored.',
   },
 
-  buildRequest(r, { entry, imageUrl, imageUrls }) {
-    return { method: 'POST', url: `${BASE}/${endpointPath(r, entry)}`, body: body(r, entry, imageUrl, imageUrls) };
+  buildRequest(r, inputs) {
+    return { method: 'POST', url: `${BASE}/${endpointPath(r, inputs.entry)}`, body: body(r, inputs.entry, inputs) };
   },
 
   /**
@@ -97,10 +116,13 @@ export default {
    * the same, and an image-to-video estimate would need an uploaded image. An image edit is
    * estimated as text-to-image for the same reason: the price is the same and input images add
    * nothing. The price doesn't depend on the aspect ratio, so "follow the input" is asked as 1:1.
+   * A reference-to-video request is estimated on its own endpoint, which has no published price.
    */
   async livePrice(r, ctx, { entry }) {
     let req = pricedRequest(r);
-    if (req.mode === 'image-to-video') req = { ...req, mode: 'text-to-video', image: undefined, imageIsLocal: false };
+    if (req.mode === 'image-to-video') {
+      req = { ...req, mode: 'text-to-video', image: undefined, imageIsLocal: false, lastImage: undefined };
+    }
     if (req.mode === 'image-edit') {
       req = { ...req, mode: 'text-to-image', images: undefined, aspectRatio: req.aspectRatio === 'auto' ? '1:1' : req.aspectRatio };
     }
@@ -108,7 +130,7 @@ export default {
     if (entry.modes && typeof entry.modes[req.mode] !== 'string') return null;
     try {
       const res = await http(ctx, { method: 'POST', url: `${BASE}/estimate/${endpointPath(req, entry)}`, headers: auth(ctx),
-        json: body(req, entry), timeoutMs: 10_000, retries: 0 });
+        json: body(req, entry, estimateInputs(req)), timeoutMs: 10_000, retries: 0 });
       const j = res.ok ? res.json : undefined;
       if (j?.type === 'description') {
         const rate = req.kind === 'video' ? rateFromDescription(j.pricing_description, req.resolution) : null;
@@ -127,9 +149,9 @@ export default {
     return null;
   },
 
-  async upload(filePath, ctx) {
-    return asRejection('the image to Higgsfield', async () => {
-      const { blob, type } = fileBlob(filePath);
+  async upload(filePath, ctx, contentType) {
+    return asRejection(`${uploadLabel(contentType)} to Higgsfield`, async () => {
+      const { blob, type } = fileBlob(filePath, contentType);
       const init = await http(ctx, { method: 'POST', url: `${BASE}/files/generate-upload-url`, headers: auth(ctx),
         json: { content_type: type }, timeoutMs: 30_000 });
       const j = init.json;

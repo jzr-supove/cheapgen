@@ -32,6 +32,13 @@ Parameters:
   --image FILE|URL   video models: the first frame (image-to-video)
                      image models: an image to edit; repeat it to combine several
                      (PNG, JPEG or WebP, up to 30 MB each; local files are uploaded)
+  --last-image FILE|URL   video: the last frame, together with --image
+  --ref-image FILE|URL    video: a reference image (a character, product or style); repeat it
+  --ref-audio FILE|URL    video: reference audio (WAV or MP3, 2 to 15 seconds; 30 on the 2.5 models)
+                     References can't be combined with --image. Name them in the prompt as
+                     @image1, @audio1. \`cheapgen models --json\` shows how many a model takes.
+                     Local files are uploaded to the provider that runs the job. The model
+                     rejects reference images that show a real person's face.
   --res 480p|720p|1080p|4k (default 720p)     --size 1K|2K|4K|... (images; default 1K, or the model's smallest)
   --duration SECONDS (default 5)              --aspect 16:9|9:16|1:1|... (default 16:9)
                                               --aspect auto: follow the first input image (the

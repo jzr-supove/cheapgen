@@ -70,6 +70,13 @@ cheapgen run seedream-5.5 --prompt "a red bicycle" --size 1K --aspect 1:1 --wait
 # Image to video, from a local file or a URL
 cheapgen run seedance-2.0-mini --prompt "the boat drifts away" --image boat.png --wait
 
+# A video between a first and a last frame
+cheapgen run seedance-2.0 --prompt "day turns to night" --image day.png --last-image night.png --wait
+
+# A video from reference images and audio, named in the prompt
+cheapgen run seedance-2.0 --prompt "@image1 walks through @image2" --ref-image hero.png --ref-image street.jpg --wait
+cheapgen run seedance-2.0 --prompt "@image1 speaks with the voice of @audio1" --ref-image hero.png --ref-audio voice.wav --wait
+
 # Edit an image, or combine several: repeat --image
 cheapgen run seedream-5.5 --prompt "make it night" --image photo.png --wait
 cheapgen run nano-banana-2.1 --prompt "put the cat on the sofa" --image cat.png --image sofa.jpg --wait
@@ -94,6 +101,34 @@ uploaded to the provider that runs the job, and to no other.
   the cheapest provider for an edit isn't always the cheapest one for a plain image.
 - **Limits.** Providers differ in how many inputs they take and how large each may be. `quote`
   lists the providers that can't take a request, with the reason, and `run` skips them.
+
+### Video from frames and references
+
+A video model takes input files in one of three ways. They can't be mixed in one request.
+
+- **First frame:** `--image`. The video starts from it (image-to-video).
+- **First and last frame:** `--image` with `--last-image`. The video runs from one to the other.
+- **References:** `--ref-image` and `--ref-audio`, each repeatable. The model uses them as
+  characters, products, styles or voices (reference-to-video).
+
+Name a reference in the prompt by its position: `@image1` is the first `--ref-image`, `@audio1`
+the first `--ref-audio`. Providers spell these names differently, and cheapgen rewrites them for
+the provider that gets the job.
+
+| Model | Reference images | Reference audio | Audio with no image |
+|---|---|---|---|
+| seedance-2.0, -fast, -mini | up to 9 | up to 3, 15 seconds in total | no |
+| seedance-2.5 | up to 30 | up to 10, 30 seconds in total | yes, on some providers |
+| seedance-2.5-flash | up to 10 | up to 5, 30 seconds in total | yes, on some providers |
+
+- **Images** are PNG, JPEG or WebP, up to 30 MB, with each side between 300 and 6000 pixels and
+  a width-to-height ratio between 0.4 and 2.5.
+- **Audio** is WAV or MP3, up to 15 MB and at least 2 seconds long.
+- **Files** can be local or URLs. cheapgen checks a local file before it sends anything, and
+  uploads it to the provider that runs the job, and to no other. It doesn't fetch URLs.
+- **Price.** A last frame or references don't change the price: no provider charges for each
+  image or for audio.
+- **Real people.** The model rejects reference images that show a real person's face.
 
 ## Models
 

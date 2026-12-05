@@ -21,6 +21,14 @@ const REQUEST_PROPERTIES = {
   images: { type: 'array', items: { type: 'string' }, description: 'Image models only. Input images to edit or combine: '
     + 'https URLs or absolute local file paths (PNG, JPEG or WebP), in order. Local files are uploaded to the chosen provider. '
     + 'Without an aspect the result follows the first image.' },
+  lastImage: str('Video models only. Last frame of the video, used together with `image` (the first frame): an https URL or an '
+    + 'absolute local file path (PNG, JPEG or WebP).'),
+  refImages: { type: 'array', items: { type: 'string' }, description: 'Video models only. Reference images the video should '
+    + 'follow (characters, products, style): https URLs or absolute local file paths (PNG, JPEG or WebP), in order. Name them in '
+    + 'the prompt as @image1, @image2. Not together with `image` or `lastImage`. The models tool shows how many a model takes.' },
+  refAudio: { type: 'array', items: { type: 'string' }, description: 'Video models only. Reference audio for the video (voice, '
+    + 'music, sound): https URLs or absolute local file paths (WAV or MP3, 2 to 15 seconds, 30 on the 2.5 models), in order. '
+    + 'Name them in the prompt as @audio1. The Seedance 2.0 models also need at least one reference image.' },
   resolution: str('Video resolution: 480p, 720p, 1080p or 4k (only some models; the models tool shows which, and which are a provider\'s upscaled variant that the user must allow first). Default 720p.'),
   size: str('Image size, e.g. 1K, 2K or 4K. Default 1K, or the model\'s smallest.'),
   duration: { type: 'number', description: 'Video length in seconds. Default 5.' },
@@ -138,6 +146,9 @@ function requestArgs(a) {
   opt('--prompt', a.prompt);
   opt('--image', a.image);
   for (const img of a.images ?? []) args.push('--image', img);
+  opt('--last-image', a.lastImage);
+  for (const img of a.refImages ?? []) args.push('--ref-image', img);
+  for (const clip of a.refAudio ?? []) args.push('--ref-audio', clip);
   opt('--res', a.resolution);
   opt('--size', a.size);
   opt('--duration', a.duration);
@@ -150,13 +161,15 @@ function requestArgs(a) {
 
 /**
  * "image" is a video's first frame and "images" are an image model's inputs. Says which one to
- * use when the other was given; null when the fields fit the model (or the model is unknown,
- * which the command reports itself).
+ * use when the other was given, and that a last frame and references are for video models; null
+ * when the fields fit the model (or the model is unknown, which the command reports itself).
  */
 function wrongImageField(ctx, a) {
-  if (a.image === undefined && a.images === undefined) return null;
+  const videoOnly = ['lastImage', 'refImages', 'refAudio'].find((field) => a[field] !== undefined);
+  if (a.image === undefined && a.images === undefined && !videoOnly) return null;
   let kind;
   try { kind = loadCatalog(ctx.io.dataDir).models[a.model]?.kind; } catch { return null; }
+  if (kind === 'image' && videoOnly) return `"${videoOnly}" is for video models, and ${a.model} is an image model`;
   if (kind === 'image' && a.image !== undefined) {
     return `${a.model} is an image model: pass its input images in "images" (a list), not "image"`;
   }

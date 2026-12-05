@@ -3,9 +3,9 @@
 // The balance needs a key with billing:usage:read; without it the balance is unknown.
 import { http, describeBody } from '../http.js';
 import { SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields, editImages, endpointPath } from './common.js';
+import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, endpointPath } from './common.js';
 import { cost } from '../pricing/formulas.js';
-import { pricedRequest } from '../request.js';
+import { pricedRequest, promptFor } from '../request.js';
 
 const QUEUE = 'https://queue.fal.run';
 const API = 'https://api.fal.ai/v1';
@@ -14,6 +14,15 @@ const STORAGE = 'https://rest.fal.ai/storage/upload/initiate?storage_type=fal-cd
 const auth = (ctx) => ({ Authorization: `Key ${ctx.key}` });
 
 const endpointOf = endpointPath;
+
+const VIDEO_INPUTS = { first: 'image_url', last: 'end_image_url', refImages: 'image_urls', refAudio: 'audio_urls' };
+
+/**
+ * The endpoint whose unit price applies. fal has one price per endpoint, and a reference
+ * endpoint's can't tell a request with reference video from one without; with images and audio
+ * only, the rate is the text-to-video one.
+ */
+const pricedEndpoint = (r, entry) => endpointOf(r.mode === 'reference-to-video' ? { ...r, mode: 'text-to-video' } : r, entry);
 
 /** fal's queue status URLs use the app id: the first two segments of the endpoint. */
 const appIdOf = (endpoint) => endpoint.split('/').slice(0, 2).join('/');
@@ -48,10 +57,13 @@ export default {
   envVar: 'FAL_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: true },
 
-  buildRequest(r, { entry, imageUrl, imageUrls }) {
+  buildRequest(r, inputs) {
+    const { entry, imageUrls } = inputs;
+    // fal names inputs in the prompt as @Image1, @Audio1.
     const body = r.kind === 'image'
       ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) }
-      : { prompt: r.prompt, ...videoFields(r, { durationAsString: true, entry }), ...(imageUrl ? { image_url: imageUrl } : {}) };
+      : { prompt: promptFor(r, 'plain'), ...videoFields(r, { durationAsString: true, entry }),
+          ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
     return { method: 'POST', url: `${QUEUE}/${endpointOf(r, entry)}`, body };
   },
 
@@ -77,7 +89,7 @@ export default {
 
   async livePrice(r, ctx, { entry, bundled, frameSizes }) {
     if (!hasLivePrice(bundled?.entry)) return null;
-    const endpoint = endpointOf(r, entry);
+    const endpoint = pricedEndpoint(r, entry);
     const p = (await this.unitPrices([endpoint], ctx)).get(endpoint);
     if (!p) return null;
     const pricing = liveToPricing(p.unit, p.unitPrice, bundled?.entry?.pricing);
@@ -91,9 +103,9 @@ export default {
     return typeof balance === 'number' ? balance : null;
   },
 
-  async upload(filePath, ctx) {
-    return asRejection('the image to fal', async () => {
-      const { blob, name, type } = fileBlob(filePath);
+  async upload(filePath, ctx, contentType) {
+    return asRejection(`${uploadLabel(contentType)} to fal`, async () => {
+      const { blob, name, type } = fileBlob(filePath, contentType);
       const init = await http(ctx, { method: 'POST', url: STORAGE, headers: auth(ctx), timeoutMs: 30_000,
         json: { content_type: type, file_name: name } });
       if (!init.ok || !init.json?.upload_url) throw new Error(`HTTP ${init.status}: ${describeBody(init)}`);

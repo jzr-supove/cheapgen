@@ -120,6 +120,101 @@ export function probeImage(filePath) {
   }
 }
 
+export const AUDIO_MIME = Object.freeze({ wav: 'audio/wav', mp3: 'audio/mpeg' });
+
+/** Length of a WAV file: the data chunk's bytes divided by the format chunk's byte rate. */
+function wavSeconds(fd, fileBytes) {
+  let pos = 12;
+  let byteRate = null;
+  while (pos + 8 <= fileBytes) {
+    const head = readAt(fd, pos, 8);
+    if (head.length < 8) return null;
+    const id = head.toString('latin1', 0, 4);
+    const size = head.readUInt32LE(4);
+    if (id === 'fmt ') {
+      const fmt = readAt(fd, pos + 8, 12);
+      if (fmt.length < 12) return null;
+      byteRate = fmt.readUInt32LE(8);
+    } else if (id === 'data') {
+      if (!(byteRate > 0)) return null;
+      // A recorder that didn't go back to fill in the size leaves 0 or the maximum: use the rest of the file.
+      const rest = fileBytes - (pos + 8);
+      const dataBytes = size === 0 || size > rest ? rest : size;
+      return dataBytes / byteRate;
+    }
+    pos += 8 + size + (size % 2);
+  }
+  return null;
+}
+
+const MP3_BITRATES_V1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+const MP3_BITRATES_V2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+const MP3_SAMPLE_RATES = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+
+/** The fields of an MPEG Layer III frame header, or null when the four bytes aren't one. */
+function mp3Header(buf) {
+  if (buf.length < 4 || buf[0] !== 0xff || (buf[1] & 0xe0) !== 0xe0) return null;
+  const version = (buf[1] >> 3) & 3; // 3: MPEG-1, 2: MPEG-2, 0: MPEG-2.5
+  const layer = (buf[1] >> 1) & 3; // 1: Layer III
+  const bitrateIndex = buf[2] >> 4;
+  const rateIndex = (buf[2] >> 2) & 3;
+  if (version === 1 || layer !== 1 || bitrateIndex === 0 || bitrateIndex === 15 || rateIndex === 3) return null;
+  const mono = (buf[3] >> 6) === 3;
+  return {
+    sampleRate: MP3_SAMPLE_RATES[version][rateIndex],
+    kbps: (version === 3 ? MP3_BITRATES_V1 : MP3_BITRATES_V2)[bitrateIndex],
+    samplesPerFrame: version === 3 ? 1152 : 576,
+    sideInfoBytes: version === 3 ? (mono ? 17 : 32) : (mono ? 9 : 17),
+    hasCrc: (buf[1] & 1) === 0,
+  };
+}
+
+/**
+ * An MP3's first frame and its length. The length comes from the frame count in the first
+ * frame's Xing, Info or VBRI tag; a file without one has no stated length (`seconds: null`).
+ * Null when the file doesn't start with an MPEG Layer III frame (after an ID3v2 tag, if any).
+ */
+function mp3Info(fd) {
+  let start = 0;
+  const tag = readAt(fd, 0, 10);
+  if (tag.length === 10 && tag.toString('latin1', 0, 3) === 'ID3') {
+    const size = ((tag[6] & 0x7f) << 21) | ((tag[7] & 0x7f) << 14) | ((tag[8] & 0x7f) << 7) | (tag[9] & 0x7f);
+    start = 10 + size + (tag[5] & 0x10 ? 10 : 0);
+  }
+  const frame = readAt(fd, start, 200);
+  const h = mp3Header(frame);
+  if (!h) return null;
+  let frames = null;
+  const xingAt = 4 + (h.hasCrc ? 2 : 0) + h.sideInfoBytes;
+  const xing = frame.toString('latin1', xingAt, xingAt + 4);
+  if ((xing === 'Xing' || xing === 'Info') && frame.length >= xingAt + 12 && (frame.readUInt32BE(xingAt + 4) & 1)) {
+    frames = frame.readUInt32BE(xingAt + 8);
+  } else if (frame.toString('latin1', 36, 40) === 'VBRI' && frame.length >= 54) {
+    frames = frame.readUInt32BE(50);
+  }
+  return { seconds: frames > 0 ? (frames * h.samplesPerFrame) / h.sampleRate : null };
+}
+
+/**
+ * @param {string} filePath
+ * @returns {{ type: 'wav'|'mp3', bytes: number, seconds: number|null } | null}  `seconds` is null
+ *          when the file doesn't state its length; null overall when it is neither WAV nor MP3
+ */
+export function probeAudio(filePath) {
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const bytes = fs.fstatSync(fd).size;
+    const head = readAt(fd, 0, 12);
+    if (head.length >= 12 && head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8, 12) === 'WAVE') {
+      return { type: 'wav', bytes, seconds: wavSeconds(fd, bytes) };
+    }
+    const mp3 = mp3Info(fd);
+    return mp3 ? { type: 'mp3', bytes, seconds: mp3.seconds } : null;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 /** The ratio in `ratios` ("16:9", ...) closest to width ÷ height, compared on a log scale. */
 export function nearestRatio(width, height, ratios) {
   if (!(width > 0) || !(height > 0)) return null;

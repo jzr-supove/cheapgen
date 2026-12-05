@@ -42,11 +42,17 @@ export function readError(message, status) {
 
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
 
-/** Reads a local file into a Blob for multipart uploads, with a MIME type from its extension. */
-export function fileBlob(filePath) {
-  const type = MIME[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream';
+/**
+ * Reads a local file into a Blob for uploads. The MIME type is `contentType` when the caller
+ * read the file's type from its bytes, else it comes from the extension.
+ */
+export function fileBlob(filePath, contentType) {
+  const type = contentType ?? MIME[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream';
   return { blob: new Blob([fs.readFileSync(filePath)], { type }), name: path.basename(filePath), type };
 }
+
+/** What an upload is called in an error message: "the image" or "the audio file". */
+export const uploadLabel = (contentType) => (contentType?.startsWith('audio/') ? 'the audio file' : 'the image');
 
 /** Wraps an upload so any failure counts as a clear rejection: no job exists yet. */
 export async function asRejection(what, fn) {
@@ -79,6 +85,23 @@ export function videoFields(r, { durationAsString = false, entry } = {}) {
     else fields.aspect_ratio = req.imageToVideoAspect;
   }
   return fields;
+}
+
+/**
+ * The media fields of a video request under one provider's field names (`names`: first, last,
+ * refImages, refAudio). A reference list with nothing in it is left out, and the entry's
+ * `request.referenceFields` (a task type, where the provider has one) is added to a
+ * reference-to-video request.
+ */
+export function videoMedia(r, entry, names, { imageUrl, lastImageUrl, refImageUrls, refAudioUrls } = {}) {
+  if (r.mode === 'reference-to-video') {
+    return {
+      ...(refImageUrls?.length ? { [names.refImages]: refImageUrls } : {}),
+      ...(refAudioUrls?.length ? { [names.refAudio]: refAudioUrls } : {}),
+      ...(entry?.request?.referenceFields ?? {}),
+    };
+  }
+  return { ...(imageUrl ? { [names.first]: imageUrl } : {}), ...(lastImageUrl ? { [names.last]: lastImageUrl } : {}) };
 }
 
 /**

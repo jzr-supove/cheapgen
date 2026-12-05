@@ -37,19 +37,23 @@ describe('data/models.json', () => {
   test('Higgsfield offers seedance-2.0 as bytedance/seedance-2.0 with explicit modes, no auto duration and no i2v aspect ratio', () => {
     assert.deepEqual(catalog.models['seedance-2.0'].providers.higgsfield, {
       id: 'bytedance/seedance-2.0',
-      modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video' },
+      modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video', 'reference-to-video': 'reference-to-video' },
       autoDuration: false,
       request: { imageToVideoAspect: null },
+      // Higgsfield publishes no price for its reference endpoint.
+      unpriced: ['reference-to-video'],
     });
   });
 
   test('Higgsfield offers seedance-2.5 as bytedance/seedance-2.5 up to 1080p only, with no auto duration and no i2v aspect ratio', () => {
     assert.deepEqual(catalog.models['seedance-2.5'].providers.higgsfield, {
       id: 'bytedance/seedance-2.5',
-      modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video' },
+      modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video', 'reference-to-video': 'reference-to-video' },
       resolutions: ['480p', '720p', '1080p'],
       autoDuration: false,
       request: { imageToVideoAspect: null },
+      references: { audioAlone: true },
+      unpriced: ['reference-to-video'],
     });
   });
 
@@ -157,20 +161,28 @@ describe('data/prices.json', () => {
   });
 
   // Everything a provider claims to offer must be priceable, or `quote` would show "unknown".
+  // The one exception is a mode the catalog marks as having no published price.
   test('every provider/model/mode/resolution-or-size/aspect that supports() accepts has a numeric bundled price', () => {
     let checked = 0;
     const missing = [];
+    const unpriced = [];
+    const oneReference = { refImages: [{ source: 'https://example.com/reference.png', isLocal: false }], refAudio: [] };
     for (const [model, m] of Object.entries(catalog.models)) {
       for (const providerId of Object.keys(ADAPTERS)) {
         const options = m.kind === 'video' ? m.resolutions : m.sizes;
         for (const mode of m.modes) for (const option of options) for (const aspectRatio of m.aspectRatios) {
           const request = m.kind === 'video'
             ? { model, kind: 'video', frameSeries: m.frameSeries ?? model, mode, resolution: option, aspectRatio,
-              duration: 5, audio: true, count: 1 }
+              duration: 5, audio: true, count: 1, ...(mode === 'reference-to-video' ? oneReference : {}) }
             : { model, kind: 'image', frameSeries: m.frameSeries ?? model, mode, size: option, aspectRatio, count: 1 };
           if (!supports(catalog, providerId, request).ok) continue;
           checked += 1;
           const p = bundledPrice(catalog, providerId, request, NOW);
+          if (m.providers[providerId].unpriced?.includes(mode)) {
+            assert.equal(p.usd, null, `${providerId} ${model} ${mode} has no published price`);
+            unpriced.push(`${providerId} ${model} ${mode}`);
+            continue;
+          }
           if (typeof p.usd !== 'number' || !Number.isFinite(p.usd) || p.usd <= 0) {
             missing.push(`${providerId} ${model} ${mode} ${option} ${aspectRatio}: ${p.reason ?? p.usd}`);
           }
@@ -179,6 +191,8 @@ describe('data/prices.json', () => {
     }
     assert.ok(checked > 500, `expected a large matrix, checked ${checked}`);
     assert.deepEqual(missing, []);
+    assert.deepEqual([...new Set(unpriced)].sort(),
+      ['higgsfield seedance-2.0 reference-to-video', 'higgsfield seedance-2.5 reference-to-video']);
   });
 });
 

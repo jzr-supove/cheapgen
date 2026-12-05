@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { usageError } from './errors.js';
 import { frameSize } from './pricing/formulas.js';
-import { probeImage, nearestRatio } from './media.js';
+import { probeImage, probeAudio, nearestRatio } from './media.js';
 import { variantFor } from './catalog.js';
 
 /**
@@ -13,10 +13,13 @@ import { variantFor } from './catalog.js';
  * @property {string} model
  * @property {'video'|'image'} kind
  * @property {string} [frameSeries]
- * @property {'text-to-video'|'image-to-video'|'text-to-image'|'image-edit'} mode
+ * @property {'text-to-video'|'image-to-video'|'reference-to-video'|'text-to-image'|'image-edit'} mode
  * @property {string} [prompt]
  * @property {string} [image]          URL, or absolute local path when imageIsLocal
  * @property {boolean} [imageIsLocal]
+ * @property {InputImage} [lastImage]  image-to-video: the last frame
+ * @property {InputImage[]} [refImages]  reference-to-video: the reference images, in the order given
+ * @property {InputAudio[]} [refAudio]   reference-to-video: the reference audio files, in the order given
  * @property {InputImage[]} [images]   image-edit: the input images, in the order given
  * @property {number|null} [inputPixels]  image-edit: total pixels of the inputs; null when any is a URL
  * @property {string|null} [effectiveAspect]  image-edit with aspect "auto": the model's ratio closest to
@@ -41,8 +44,25 @@ import { variantFor } from './catalog.js';
  * @property {number} [height]
  */
 
+/**
+ * @typedef {object} InputAudio
+ * @property {string} source    URL, or absolute local path when isLocal
+ * @property {boolean} isLocal
+ * @property {'wav'|'mp3'} [type]  local files only, read from the file's bytes
+ * @property {number} [bytes]
+ * @property {number|null} [seconds]  null when the file doesn't state its length
+ */
+
 /** No provider takes a larger input image. */
 export const MAX_INPUT_IMAGE_BYTES = 30_000_000;
+/** What the video models accept as a first frame, last frame or reference image. */
+const FRAME_SIDE = Object.freeze({ min: 300, max: 6000 });
+const FRAME_RATIO = Object.freeze({ min: 0.4, max: 2.5 });
+const MAX_AUDIO_BYTES = 15_000_000;
+const MIN_AUDIO_SECONDS = 2;
+/** Encoders pad a clip by a few hundredths of a second; providers allow about this much. */
+const AUDIO_SLACK_SECONDS = 0.2;
+const REFERENCE_MODE = 'reference-to-video';
 export const AUTO_ASPECT = 'auto';
 
 export const DEFAULTS = Object.freeze({ resolution: '720p', duration: 5, aspectRatio: '16:9', audio: true, size: '1K' });
@@ -76,6 +96,14 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
     throw usageError(`${modelId} takes one --image (the first frame), got ${given.length}`);
   }
 
+  const lastGiven = [flags['last-image'] ?? []].flat();
+  const refImagesGiven = [flags['ref-image'] ?? []].flat();
+  const refAudioGiven = [flags['ref-audio'] ?? []].flat();
+  if (model.kind === 'image') {
+    const flag = lastGiven.length ? '--last-image' : refImagesGiven.length ? '--ref-image' : refAudioGiven.length ? '--ref-audio' : null;
+    if (flag) throw usageError(`${flag} applies to video models; ${modelId} is an image model`);
+  }
+
   let image;
   let imageIsLocal = false;
   if (model.kind !== 'image' && given.length === 1) {
@@ -84,6 +112,9 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
       image = path.resolve(cwd, given[0]);
       if (!fs.existsSync(image)) throw usageError(`--image file not found: ${given[0]}`);
       imageIsLocal = true;
+      // A first frame cheapgen can read is checked against the model's limits; other files pass as they are.
+      const info = readImage(image);
+      if (info) checkFrame(info, given[0], '--image');
     }
   }
 
@@ -162,12 +193,137 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
   if (flags.audio && flags['no-audio']) throw usageError('pass either --audio or --no-audio, not both');
   const audio = flags['no-audio'] ? false : DEFAULTS.audio;
 
+  // The model takes a first frame, a first and last frame, or references: never a mix.
+  const referencing = refImagesGiven.length + refAudioGiven.length > 0;
+  if (lastGiven.length > 1) throw usageError(`${modelId} takes one --last-image, got ${lastGiven.length}`);
+  if (referencing && (given.length || lastGiven.length)) {
+    throw usageError('--ref-image and --ref-audio can\'t be combined with --image or --last-image: the model takes a first '
+      + 'frame, a first and last frame, or references, not a mix');
+  }
+  if (lastGiven.length && !given.length) throw usageError('--last-image needs --image (the first frame)');
+  const lastImage = lastGiven.length ? frameImage(lastGiven[0], cwd, '--last-image') : undefined;
+  const references = referencing ? referenceInputs(modelId, model, refImagesGiven, refAudioGiven, prompt, cwd) : {};
+
   return withMode(model, {
     model: modelId, kind: 'video', frameSeries: model.frameSeries ?? modelId,
-    mode: image ? 'image-to-video' : 'text-to-video',
+    mode: referencing ? REFERENCE_MODE : image ? 'image-to-video' : 'text-to-video',
     prompt, image, imageIsLocal, resolution, aspectRatio, duration, autoDuration, maxDuration: max, audio, count: 1,
+    ...(lastImage ? { lastImage } : {}),
+    ...references,
     ...(variant ? { variant: Object.freeze({ id: variant.id, provider: variant.provider, label: variant.label, note: variant.note }) } : {}),
   });
+}
+
+/** The reference images and audio of a reference-to-video request, checked against the model's limits. */
+function referenceInputs(modelId, model, imagesGiven, audioGiven, prompt, cwd) {
+  const limits = model.references;
+  if (!limits || !model.modes.includes(REFERENCE_MODE)) throw usageError(`${modelId} doesn't take reference images or audio`);
+  if (imagesGiven.length > limits.maxImages) {
+    throw usageError(`${modelId} takes at most ${limits.maxImages} reference images, got ${imagesGiven.length}`);
+  }
+  if (audioGiven.length > limits.maxAudio) {
+    throw usageError(`${modelId} takes at most ${limits.maxAudio} reference audio files, got ${audioGiven.length}`);
+  }
+  if (!imagesGiven.length && !limits.audioAlone) {
+    throw usageError(`${modelId} can't use reference audio alone: add at least one reference image (--ref-image)`);
+  }
+  const refImages = imagesGiven.map((src) => frameImage(src, cwd, '--ref-image'));
+  const maxSeconds = limits.maxAudioSeconds;
+  const refAudio = audioGiven.map((src) => inputAudio(src, cwd, modelId, maxSeconds));
+  const total = refAudio.reduce((sum, a) => sum + (a.seconds ?? 0), 0);
+  if (maxSeconds && total > maxSeconds + AUDIO_SLACK_SECONDS) {
+    throw usageError(`the --ref-audio files add up to ${total.toFixed(1)} seconds. ${modelId} takes at most ${maxSeconds} `
+      + 'seconds of reference audio in total.');
+  }
+  for (const name of promptNames(prompt)) {
+    const have = name.kind === 'image' ? refImages.length : refAudio.length;
+    if (name.number < 1 || name.number > have) {
+      const what = name.kind === 'image' ? 'reference image' : 'reference audio file';
+      throw usageError(`the prompt names @${name.kind}${name.number}, but ${have === 0 ? `no ${what} was` : `only ${have} ${what}${have === 1 ? ' was' : 's were'}`} given`);
+    }
+  }
+  return { refImages: Object.freeze(refImages), refAudio: Object.freeze(refAudio) };
+}
+
+// An input named in the prompt: "@image1", "@Image 1" or "[Image1]" (the spellings fal,
+// WaveSpeed and Replicate document), and the same for audio.
+const PROMPT_NAME = /(?<![\w@])@(image|audio) ?(\d+)(?!\w)|\[(image|audio) ?(\d+)\]/gi;
+const PROMPT_NAME_STYLES = Object.freeze({
+  plain: (kind, n) => `@${kind}${n}`,
+  spaced: (kind, n) => `@${kind} ${n}`,
+  bracket: (kind, n) => `[${kind}${n}]`,
+});
+const capitalized = (kind) => kind[0].toUpperCase() + kind.slice(1).toLowerCase();
+
+/** The inputs a prompt names, as `{ kind: 'image'|'audio', number }`. */
+export function promptNames(prompt) {
+  if (typeof prompt !== 'string') return [];
+  return [...prompt.matchAll(PROMPT_NAME)].map((m) => ({ kind: (m[1] ?? m[3]).toLowerCase(), number: Number(m[2] ?? m[4]) }));
+}
+
+/**
+ * The prompt with each named input written the way one provider documents it: `plain`
+ * ("@Image1"), `spaced` ("@Image 1") or `bracket` ("[Image1]"). Only a reference-to-video
+ * request has names; any other prompt is returned as it is.
+ */
+export function promptFor(request, style) {
+  if (request.mode !== REFERENCE_MODE || typeof request.prompt !== 'string') return request.prompt;
+  const write = PROMPT_NAME_STYLES[style];
+  return request.prompt.replace(PROMPT_NAME, (_, k1, n1, k2, n2) => write(capitalized(k1 ?? k2), Number(n1 ?? n2)));
+}
+
+/** What a local image file is, or null when it isn't a PNG, JPEG or WebP that can be read. */
+function readImage(file) {
+  try { return probeImage(file); } catch { return null; }
+}
+
+/** Refuses an image the video models don't accept as a frame or a reference. */
+function checkFrame(info, src, flag) {
+  if (info.bytes > MAX_INPUT_IMAGE_BYTES) {
+    throw usageError(`${flag} ${src} is ${(info.bytes / 1e6).toFixed(1)} MB. Input images can be at most `
+      + `${MAX_INPUT_IMAGE_BYTES / 1e6} MB.`);
+  }
+  const size = `${info.width}×${info.height}`;
+  if (Math.min(info.width, info.height) < FRAME_SIDE.min || Math.max(info.width, info.height) > FRAME_SIDE.max) {
+    throw usageError(`${flag} ${src} is ${size} pixels. Each side must be between ${FRAME_SIDE.min} and ${FRAME_SIDE.max} pixels.`);
+  }
+  const ratio = info.width / info.height;
+  if (ratio < FRAME_RATIO.min || ratio > FRAME_RATIO.max) {
+    throw usageError(`${flag} ${src} is ${size} pixels. Its width divided by its height must be between `
+      + `${FRAME_RATIO.min} and ${FRAME_RATIO.max}.`);
+  }
+}
+
+/** A last frame or reference image: a URL is passed through unread; a local file is measured and checked. */
+function frameImage(src, cwd, flag) {
+  if (isUrl(src)) return Object.freeze({ source: src, isLocal: false });
+  const file = path.resolve(cwd, src);
+  if (!fs.existsSync(file)) throw usageError(`${flag} file not found: ${src}`);
+  const info = readImage(file);
+  if (!info) throw usageError(`${flag} ${src} isn't a PNG, JPEG or WebP image. It must be one of those three.`);
+  checkFrame(info, src, flag);
+  return Object.freeze({ source: file, isLocal: true, ...info });
+}
+
+/** A reference audio file: a URL is passed through unread; a local file is measured and checked. */
+function inputAudio(src, cwd, modelId, maxSeconds) {
+  if (isUrl(src)) return Object.freeze({ source: src, isLocal: false });
+  const file = path.resolve(cwd, src);
+  if (!fs.existsSync(file)) throw usageError(`--ref-audio file not found: ${src}`);
+  let info = null;
+  try { info = probeAudio(file); } catch { info = null; }
+  if (!info) throw usageError(`--ref-audio ${src} isn't a WAV or MP3 file. Reference audio must be one of those two.`);
+  if (info.bytes > MAX_AUDIO_BYTES) {
+    throw usageError(`--ref-audio ${src} is ${(info.bytes / 1e6).toFixed(1)} MB. Reference audio can be at most `
+      + `${MAX_AUDIO_BYTES / 1e6} MB.`);
+  }
+  // An MP3 that doesn't state its length is passed on unchecked.
+  if (info.seconds !== null && maxSeconds
+    && (info.seconds < MIN_AUDIO_SECONDS - AUDIO_SLACK_SECONDS || info.seconds > maxSeconds + AUDIO_SLACK_SECONDS)) {
+    throw usageError(`--ref-audio ${src} is ${info.seconds.toFixed(1)} seconds long. ${modelId} takes reference audio of `
+      + `${MIN_AUDIO_SECONDS} to ${maxSeconds} seconds.`);
+  }
+  return Object.freeze({ source: file, isLocal: true, ...info });
 }
 
 /** The warning shown when a request is for a provider's variant of the model. */
@@ -219,7 +375,19 @@ export function logParams(request) {
     aspectRatio: request.aspectRatio,
     audio: request.audio,
     ...(request.image ? { image: true } : {}),
+    ...(request.lastImage ? { lastImage: true } : {}),
+    ...(request.mode === REFERENCE_MODE ? { refImages: request.refImages.length, refAudio: request.refAudio.length } : {}),
   };
+}
+
+/** What a video request was given besides the prompt, e.g. "first + last frame" or "2 images, 1 audio". */
+function describeInputs(r) {
+  if (r.lastImage) return ['first + last frame'];
+  if (r.mode !== REFERENCE_MODE) return [];
+  const images = r.refImages.length;
+  const counts = [...(images ? [`${images} image${images === 1 ? '' : 's'}`] : []),
+    ...(r.refAudio.length ? [`${r.refAudio.length} audio`] : [])];
+  return [counts.join(', ')];
 }
 
 /** A one-line description, e.g. "seedance-2.0-mini · text-to-video · 480p · 5s · 16:9 · audio on". */
@@ -228,6 +396,6 @@ export function describeRequest(r) {
     const inputs = r.images ? [`${r.images.length} image${r.images.length === 1 ? '' : 's'}`] : [];
     return [r.model, r.mode, ...inputs, r.size, r.aspectRatio].join(' · ');
   }
-  return [r.model, r.mode, r.resolution, r.autoDuration ? `auto (up to ${r.maxDuration}s)` : `${r.duration}s`,
+  return [r.model, r.mode, ...describeInputs(r), r.resolution, r.autoDuration ? `auto (up to ${r.maxDuration}s)` : `${r.duration}s`,
     r.aspectRatio, r.audio ? 'audio on' : 'audio off'].join(' · ');
 }
