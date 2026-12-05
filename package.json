@@ -1,6 +1,6 @@
 {
   "name": "cheapgen",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Send each AI video or image generation request to the cheapest connected provider (Kie, Replicate, WaveSpeed, fal, Higgsfield).",
   "keywords": ["ai", "video", "image", "generation", "cli", "seedance", "seedream", "kie", "replicate", "wavespeed", "fal", "higgsfield", "claude-code", "mcp", "mcp-server",
     "agent-skills", "codex", "github-copilot", "cursor"],
