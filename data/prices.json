@@ -72,10 +72,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.054
+        "usd": 0.048
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/text-to-video/llms.txt",
-      "verifiedOn": "2026-11-21",
+      "verifiedOn": "2026-12-05",
       "notes": "Discounted price shown on WaveSpeed's page; list price $0.06."
     },
     {
@@ -87,10 +87,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.108
+        "usd": 0.096
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/text-to-video/llms.txt",
-      "verifiedOn": "2026-11-21",
+      "verifiedOn": "2026-12-05",
       "notes": "Discounted price shown on WaveSpeed's page; list price $0.12."
     },
     {
@@ -196,10 +196,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.09
+        "usd": 0.08
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
-      "verifiedOn": "2026-11-21",
+      "verifiedOn": "2026-12-05",
       "notes": "Discounted price shown on WaveSpeed's page; list price $0.1."
     },
     {
@@ -211,10 +211,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.18
+        "usd": 0.16
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
-      "verifiedOn": "2026-11-21",
+      "verifiedOn": "2026-12-05",
       "notes": "Discounted price shown on WaveSpeed's page; list price $0.2."
     },
     {
@@ -1032,17 +1032,21 @@
         "type": "tiered",
         "tiers": [
           {
-            "maxPixels": 2610000,
+            "maxPixels": 2601123,
             "usd": 0.03
           },
           {
             "maxPixels": 4624220,
-            "usd": 0.0405
+            "usd": 0.0525
+          },
+          {
+            "maxPixels": 8294400,
+            "usd": 0.1185
           }
         ]
       },
       "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5.5/text-to-image/llms.txt",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-12-05"
     },
     {
       "provider": "kie",

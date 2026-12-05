@@ -304,6 +304,24 @@ describe('spot checks against the researched prices', () => {
   test('Replicate flux-2-pro 2K is $0.075', () => {
     approx(price('replicate', 'flux-2-pro', { size: '2K' }), 0.075);
   });
+
+  test('WaveSpeed seedance-2.0-mini is $0.048 and $0.096 per second, seedance-2.0-fast $0.08 and $0.16', () => {
+    for (const mode of ['text-to-video', 'image-to-video']) {
+      for (const [model, lo, hi] of [['seedance-2.0-mini', 0.048, 0.096], ['seedance-2.0-fast', 0.08, 0.16]]) {
+        approx(price('wavespeed', model, { mode, resolution: '480p', aspectRatio: '16:9' }), lo);
+        approx(price('wavespeed', model, { mode, resolution: '720p', aspectRatio: '16:9' }), hi);
+        approx(price('wavespeed', model, { mode, resolution: '720p', aspectRatio: '9:16', duration: 5 }), hi * 5);
+      }
+    }
+  });
+
+  test('fal seedream-5.5 is $0.03 at 1K and 1.5K and $0.0525 at 2K, for every aspect ratio', () => {
+    for (const aspectRatio of catalog.models['seedream-5.5'].aspectRatios) {
+      approx(price('fal', 'seedream-5.5', { size: '1K', aspectRatio }), 0.03);
+      approx(price('fal', 'seedream-5.5', { size: '1.5K', aspectRatio }), 0.03);
+      approx(price('fal', 'seedream-5.5', { size: '2K', aspectRatio }), 0.0525);
+    }
+  });
 });
 
 describe('the real CLI on the real data', () => {

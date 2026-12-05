@@ -13,7 +13,7 @@ $ cheapgen quote seedance-2.0-mini --res 480p --duration 4
 seedance-2.0-mini · text-to-video · 480p · 4s · 16:9 · audio on
   kie        $0.0760  live 2026-11-22     ← run would use this
   replicate  $0.160   bundled 2026-11-21
-  wavespeed  $0.216   bundled 2026-11-21  (not connected)
+  wavespeed  $0.192   bundled 2026-12-05  (not connected)
   fal        $0.281   bundled 2026-11-21  (not connected)
 ```
 
