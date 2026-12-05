@@ -304,7 +304,8 @@
   "seedream-5.5": {
     "kind": "image",
     "modes": [
-      "text-to-image"
+      "text-to-image",
+      "image-edit"
     ],
     "sizes": [
       "1K",
@@ -321,6 +322,40 @@
       "2:3",
       "21:9"
     ],
+    "edit": {
+      "maxImages": 10,
+      "providers": {
+        "kie": {
+          "id": "seedream/5-5-image-to-image",
+          "field": "image_urls",
+          "maxImages": 10,
+          "maxFileMB": 10,
+          "follow": {
+            "aspect": "auto"
+          }
+        },
+        "wavespeed": {
+          "id": "bytedance/seedream-v5.5/edit",
+          "field": "images",
+          "maxImages": 10,
+          "follow": {
+            "aspect": null
+          }
+        },
+        "fal": {
+          "id": "bytedance/seedream/v5.5/edit",
+          "field": "image_urls",
+          "maxImages": 10,
+          "follow": {
+            "size": {
+              "1K": "auto_1K",
+              "1.5K": "auto_1.5K",
+              "2K": "auto_2K"
+            }
+          }
+        }
+      }
+    },
     "providers": {
       "kie": {
         "id": "seedream/5-5-text-to-image",
@@ -364,7 +399,8 @@
   "seedream-5-pro": {
     "kind": "image",
     "modes": [
-      "text-to-image"
+      "text-to-image",
+      "image-edit"
     ],
     "sizes": [
       "1K",
@@ -380,6 +416,50 @@
       "2:3",
       "21:9"
     ],
+    "edit": {
+      "maxImages": 10,
+      "providers": {
+        "kie": {
+          "id": "seedream/5-pro-image-to-image",
+          "field": "image_urls",
+          "maxImages": 10
+        },
+        "replicate": {
+          "field": "image_input",
+          "maxImages": 10,
+          "follow": {
+            "aspect": "match_input_image"
+          }
+        },
+        "wavespeed": {
+          "id": "bytedance/seedream-v5.0-pro/edit",
+          "field": "images",
+          "maxImages": 10,
+          "follow": {
+            "aspect": null
+          }
+        },
+        "fal": {
+          "id": "bytedance/seedream/v5/pro/edit",
+          "field": "image_urls",
+          "maxImages": 10,
+          "follow": {
+            "size": {
+              "1K": "auto_1K",
+              "2K": "auto_2K"
+            }
+          }
+        },
+        "higgsfield": {
+          "id": "bytedance/seedream/v5.0/pro/edit",
+          "field": "image_urls",
+          "maxImages": 10,
+          "follow": {
+            "aspect": "auto"
+          }
+        }
+      }
+    },
     "providers": {
       "kie": {
         "id": "seedream/5-pro-text-to-image",
@@ -449,7 +529,8 @@
   "seedream-5-lite": {
     "kind": "image",
     "modes": [
-      "text-to-image"
+      "text-to-image",
+      "image-edit"
     ],
     "sizes": [
       "2K",
@@ -466,6 +547,40 @@
       "2:3",
       "21:9"
     ],
+    "edit": {
+      "maxImages": 14,
+      "providers": {
+        "kie": {
+          "id": "seedream/5-lite-image-to-image",
+          "field": "image_urls",
+          "maxImages": 14
+        },
+        "replicate": {
+          "field": "image_input",
+          "maxImages": 14,
+          "follow": {
+            "aspect": "match_input_image"
+          }
+        },
+        "wavespeed": {
+          "id": "bytedance/seedream-v5.0-lite/edit",
+          "field": "images",
+          "maxImages": 10
+        },
+        "fal": {
+          "id": "bytedance/seedream/v5/lite/edit",
+          "field": "image_urls",
+          "maxImages": 10,
+          "follow": {
+            "size": {
+              "2K": "auto_2K",
+              "3K": "auto_3K",
+              "4K": "auto_4K"
+            }
+          }
+        }
+      }
+    },
     "providers": {
       "kie": {
         "id": "seedream/5-lite-text-to-image",
@@ -523,7 +638,8 @@
   "nano-banana-2.1": {
     "kind": "image",
     "modes": [
-      "text-to-image"
+      "text-to-image",
+      "image-edit"
     ],
     "sizes": [
       "1K",
@@ -540,6 +656,41 @@
       "2:3",
       "21:9"
     ],
+    "edit": {
+      "maxImages": 14,
+      "providers": {
+        "kie": {
+          "field": "image_input",
+          "maxImages": 10,
+          "follow": {
+            "aspect": "auto"
+          }
+        },
+        "replicate": {
+          "field": "image_input",
+          "maxImages": 14,
+          "follow": {
+            "aspect": "match_input_image"
+          }
+        },
+        "wavespeed": {
+          "id": "google/nano-banana-2.1/edit",
+          "field": "images",
+          "maxImages": 14,
+          "follow": {
+            "aspect": null
+          }
+        },
+        "fal": {
+          "id": "google/nano-banana-2.1/edit",
+          "field": "image_urls",
+          "maxImages": 10,
+          "follow": {
+            "aspect": "auto"
+          }
+        }
+      }
+    },
     "providers": {
       "kie": {
         "id": "nano-banana-2-1",
@@ -589,7 +740,8 @@
   "nano-banana-pro": {
     "kind": "image",
     "modes": [
-      "text-to-image"
+      "text-to-image",
+      "image-edit"
     ],
     "sizes": [
       "1K",
@@ -606,6 +758,41 @@
       "2:3",
       "21:9"
     ],
+    "edit": {
+      "maxImages": 14,
+      "providers": {
+        "kie": {
+          "field": "image_input",
+          "maxImages": 8,
+          "follow": {
+            "aspect": "auto"
+          }
+        },
+        "replicate": {
+          "field": "image_input",
+          "maxImages": 14,
+          "follow": {
+            "aspect": "match_input_image"
+          }
+        },
+        "wavespeed": {
+          "id": "google/nano-banana-pro/edit",
+          "field": "images",
+          "maxImages": 14,
+          "follow": {
+            "aspect": null
+          }
+        },
+        "fal": {
+          "id": "fal-ai/nano-banana-pro/edit",
+          "field": "image_urls",
+          "maxImages": 14,
+          "follow": {
+            "aspect": "auto"
+          }
+        }
+      }
+    },
     "providers": {
       "kie": {
         "id": "nano-banana-pro",
@@ -655,7 +842,8 @@
   "flux-2-pro": {
     "kind": "image",
     "modes": [
-      "text-to-image"
+      "text-to-image",
+      "image-edit"
     ],
     "sizes": [
       "1K",
@@ -670,6 +858,38 @@
       "3:2",
       "2:3"
     ],
+    "edit": {
+      "maxImages": 8,
+      "providers": {
+        "kie": {
+          "id": "flux-2/pro-image-to-image",
+          "field": "input_urls",
+          "maxImages": 8,
+          "maxFileMB": 10,
+          "follow": {
+            "aspect": "auto"
+          }
+        },
+        "replicate": {
+          "field": "input_images",
+          "maxImages": 8,
+          "maxTotalMP": 9,
+          "follow": {
+            "aspect": "match_input_image"
+          }
+        },
+        "wavespeed": {
+          "id": "wavespeed-ai/flux-2-pro/edit",
+          "field": "images",
+          "maxImages": 3
+        },
+        "fal": {
+          "id": "fal-ai/flux-2-pro/edit",
+          "field": "image_urls",
+          "maxImages": 8
+        }
+      }
+    },
     "providers": {
       "kie": {
         "id": "flux-2/pro-text-to-image",

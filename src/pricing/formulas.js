@@ -19,6 +19,31 @@ export function frameSize(request, frameSizes) {
  */
 export function cost(pricing, request, frameSizes) {
   const count = request.count ?? 1;
+  return baseCost(pricing, request, frameSizes, count) + inputFee(pricing.inputFee, request) * count;
+}
+
+/**
+ * What the input images of an edit add to one output: a fee per image (after any free ones),
+ * or a fee per megapixel of input.
+ */
+function inputFee(fee, request) {
+  const images = request.images;
+  if (!fee || !images?.length) return 0;
+  let usd = 0;
+  if (fee.usdPerImage) usd += Math.max(0, images.length - (fee.free ?? 0)) * fee.usdPerImage;
+  if (fee.usdPerMp) {
+    const mp = fee.mpDefinition ?? 1e6;
+    usd += images.reduce((sum, i) => sum + Math.ceil(needPixels(i) / mp - 1e-12), 0) * fee.usdPerMp;
+  }
+  return usd;
+}
+
+function needPixels(image) {
+  if (!(image.width > 0) || !(image.height > 0)) throw new Error('the size of an input image given as a URL is unknown');
+  return image.width * image.height;
+}
+
+function baseCost(pricing, request, frameSizes, count) {
   switch (pricing.type) {
     case 'perSecond':
       return pricing.usd * need(request.duration, 'duration') * count;
@@ -34,6 +59,7 @@ export function cost(pricing, request, frameSizes) {
       const mpUnit = pricing.mpDefinition ?? 1e6;
       const round = pricing.roundUp === false ? (x) => x : (x) => Math.ceil(x - 1e-12);
       const outputMp = round((w * h) / mpUnit);
+      if (pricing.usdPerInputMp && request.images?.length) request.images.forEach(needPixels);
       const inputMp = request.inputPixels ? round(request.inputPixels / mpUnit) : 0;
       const perImage = (pricing.usdPerRun ?? 0) + outputMp * (pricing.usdPerOutputMp ?? 0)
         + inputMp * (pricing.usdPerInputMp ?? 0);

@@ -42,12 +42,20 @@ Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
 ## Parameters
 
 - `--prompt TEXT`: what to generate. Quote it for the shell; prefer single quotes.
-- `--image FILE|URL`: first frame, which makes it image-to-video. Local files are uploaded.
+- `--image FILE|URL`: on a video model, the first frame, which makes it image-to-video (one
+  only). On an image model, an image to edit; repeat it to combine several, in the order given.
+  PNG, JPEG or WebP, up to 30 MB each. Local files are uploaded to the provider that runs the job,
+  so tell the user before sending a file they haven't asked you to send.
 - Video: `--res 480p|720p|1080p|4k` (default 720p; 4k only on `seedance-2.0` and `seedance-2.5`,
   as a 10-bit H.265/HEVC file that some players can't open), `--duration SECONDS` (default 5),
   `--aspect 16:9|9:16|1:1|4:3|3:4|21:9` (default 16:9), `--audio` / `--no-audio` (default on).
 - Image: `--size` (default 1K, or the model's smallest; `cheapgen models` lists each model's
-  sizes, such as 1.5K or 3K), `--aspect`.
+  sizes, such as 1.5K or 3K), `--aspect`. With `--image` the result follows the first input's
+  shape (`--aspect auto`, the default when editing); set a ratio to change it.
+- Editing: input images can add to the price and providers differ in how many they take. The
+  quote already includes this. In `--json` it lists providers that can't take the request under
+  `unavailable` (`provider`, `reason`); if a reason says the provider needs `--aspect`, adding
+  one brings it back.
 - Don't use `--duration auto`: the cost is only known afterwards. If the user insists, it needs
   `--allow-auto-duration`, and the quote shows the maximum cost.
 

@@ -19,7 +19,8 @@ seedance-2.0-mini · text-to-video · 480p · 4s · 16:9 · audio on
 
 > **Early version.** Kie, WaveSpeed and Replicate have been tried with real image, text-to-video and
 > image-to-video runs. fal has only been tried for prices, balance and errors; its generation
-> requests were built from its docs. The MCP server and the plugins are checked by tests and, for
+> requests were built from its docs. Image editing was built from each provider's docs and hasn't
+> been tried with a real run yet. The MCP server and the plugins are checked by tests and, for
 > Claude Code and Codex, by the apps' own plugin tools, but haven't yet been used in every app.
 
 ## Install
@@ -69,12 +70,30 @@ cheapgen run seedream-5.5 --prompt "a red bicycle" --size 1K --aspect 1:1 --wait
 # Image to video, from a local file or a URL
 cheapgen run seedance-2.0-mini --prompt "the boat drifts away" --image boat.png --wait
 
+# Edit an image, or combine several: repeat --image
+cheapgen run seedream-5.5 --prompt "make it night" --image photo.png --wait
+cheapgen run nano-banana-2.1 --prompt "put the cat on the sofa" --image cat.png --image sofa.jpg --wait
+
 # Start now, collect later
 cheapgen run seedance-2.0-fast --prompt "a lighthouse at night"
 cheapgen wait kie:task_123
 ```
 
 `cheapgen --help` lists every option. Add `--json` to any command for scripts.
+
+### Editing images
+
+Every image model takes input images: give `--image` once to edit a picture, or several times to
+combine pictures. Inputs are PNG, JPEG or WebP files of up to 30 MB each, or URLs. A local file is
+uploaded to the provider that runs the job, and to no other.
+
+- **Shape.** The result follows the first input's shape unless you set `--aspect`. Some providers
+  can't follow an image given as a URL; `quote` says so, and `--aspect 1:1` (or any other ratio)
+  brings them back.
+- **Price.** Some providers charge for each input image and some don't. The quote includes it, so
+  the cheapest provider for an edit isn't always the cheapest one for a plain image.
+- **Limits.** Providers differ in how many inputs they take and how large each may be. `quote`
+  lists the providers that can't take a request, with the reason, and `run` skips them.
 
 ## Models
 

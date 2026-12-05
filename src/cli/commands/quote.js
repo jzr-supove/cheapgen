@@ -25,9 +25,18 @@ export async function quote(app) {
   }
 
   const quotes = [];
+  // Providers that carry the model but can't take this request, with the reason.
+  const unavailable = [];
   for (const id of PROVIDER_IDS) {
-    if (!supports(app.catalog, id, request).ok) continue;
     const connected = Boolean(app.keys[id]);
+    const s = supports(app.catalog, id, request);
+    if (!s.ok) {
+      const listed = Boolean(app.catalog.models[request.model].providers?.[id]);
+      if (listed && (connected || app.config.showUnconnected)) {
+        unavailable.push({ provider: id, reason: s.reason.replace(`${id} `, '') });
+      }
+      continue;
+    }
     if (!connected && !app.config.showUnconnected) continue;
     const p = await priceOf(app, id, request);
     quotes.push({ provider: id, usd: p.usd, source: p.source, verifiedOn: p.verifiedOn ?? null, ageDays: p.ageDays ?? null,
@@ -46,9 +55,10 @@ export async function quote(app) {
       .filter(Boolean).join(' '),
   ]);
   const text = [describeRequest(request), quotes.length ? table(rows) : '  no provider offers this request',
+    ...unavailable.map((u) => `  ${u.provider} can't take this request: it ${u.reason}`),
     ...(note && !chosen ? [`  ${note}`] : [])].join('\n');
 
   app.out.result({ model: request.model, mode: request.mode, params: logParams(request), quotes, chosen, warnings,
-    ...(note ? { note } : {}) }, text);
+    ...(unavailable.length ? { unavailable } : {}), ...(note ? { note } : {}) }, text);
   return EXIT.OK;
 }

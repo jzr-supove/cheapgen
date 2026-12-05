@@ -57,9 +57,7 @@ export async function run(app) {
 
     let accepted;
     try {
-      const imageUrl = !request.image ? undefined
-        : request.imageIsLocal ? await adapter.upload(request.image, ctx) : request.image;
-      accepted = await adapter.submit(request, ctx, { entry: c.entry, imageUrl });
+      accepted = await adapter.submit(request, ctx, { entry: c.entry, ...(await sendInputs(request, adapter, ctx)) });
     } catch (err) {
       if (err instanceof SubmitRejected) {
         lastRejection = { provider: c.provider, message: err.message };
@@ -124,10 +122,25 @@ export async function run(app) {
     + `${lastRejection.provider}, said: ${lastRejection.message}`, { provider: lastRejection.provider });
 }
 
+/**
+ * The addresses of the request's input files on this provider: local files are uploaded to it,
+ * in the order given, and URLs are passed through.
+ */
+async function sendInputs(request, adapter, ctx) {
+  if (request.images) {
+    const imageUrls = [];
+    for (const img of request.images) imageUrls.push(img.isLocal ? await adapter.upload(img.source, ctx) : img.source);
+    return { imageUrls };
+  }
+  if (!request.image) return {};
+  return { imageUrl: request.imageIsLocal ? await adapter.upload(request.image, ctx) : request.image };
+}
+
 function dryRun(app, request, ranked, { limit, overLimit }) {
   const first = ranked[0];
   const imageUrl = !request.image ? undefined : request.imageIsLocal ? pendingUpload(request.image) : request.image;
-  const built = ADAPTERS[first.provider].buildRequest(request, { entry: first.entry, imageUrl });
+  const imageUrls = request.images?.map((img) => (img.isLocal ? pendingUpload(img.source) : img.source));
+  const built = ADAPTERS[first.provider].buildRequest(request, { entry: first.entry, imageUrl, imageUrls });
   const fallbacks = ranked.slice(1).map((c) => ({ provider: c.provider, estimateUsd: c.usd }));
   const text = [
     `Dry run: nothing was sent.`,

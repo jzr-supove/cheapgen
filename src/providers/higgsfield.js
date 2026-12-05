@@ -9,7 +9,7 @@
 import { randomUUID } from 'node:crypto';
 import { http, NetworkError, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { SUBMIT_TIMEOUT_MS, readError, fileBlob, asRejection, videoFields, imageFields, endpointPath } from './common.js';
+import { SUBMIT_TIMEOUT_MS, readError, fileBlob, asRejection, videoFields, imageFields, editImages, endpointPath } from './common.js';
 import { pricedRequest } from '../request.js';
 
 const BASE = 'https://api.higgsfield.ai';
@@ -27,9 +27,9 @@ const RETRY_DEADLINE_MS = 240_000;
 const STATES = { queued: 'queued', in_progress: 'running', completed: 'succeeded', failed: 'failed', nsfw: 'failed',
   canceled: 'cancelled' };
 
-function body(r, entry, imageUrl) {
+function body(r, entry, imageUrl, imageUrls) {
   const prompt = typeof r.prompt === 'string' && r.prompt.trim() ? { prompt: r.prompt } : {};
-  if (r.kind === 'image') return { ...prompt, ...imageFields(r, entry, 'resolution') };
+  if (r.kind === 'image') return { ...prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) };
   return { ...prompt, ...videoFields(r, { entry }), ...(imageUrl ? { image_url: imageUrl } : {}) };
 }
 
@@ -85,8 +85,8 @@ export default {
       + '(both from console.higgsfield.ai). Nothing was stored.',
   },
 
-  buildRequest(r, { entry, imageUrl }) {
-    return { method: 'POST', url: `${BASE}/${endpointPath(r, entry)}`, body: body(r, entry, imageUrl) };
+  buildRequest(r, { entry, imageUrl, imageUrls }) {
+    return { method: 'POST', url: `${BASE}/${endpointPath(r, entry)}`, body: body(r, entry, imageUrl, imageUrls) };
   },
 
   /**
@@ -94,11 +94,16 @@ export default {
    * ({type: "estimate", usd}, discounts included); Seedance models get only the standard
    * per-second rates as text ({type: "description"}), priced here as rate × duration.
    * Image-to-video is estimated as text-to-video with the same settings: Higgsfield prices both
-   * the same, and an image-to-video estimate would need an uploaded image.
+   * the same, and an image-to-video estimate would need an uploaded image. An image edit is
+   * estimated as text-to-image for the same reason: the price is the same and input images add
+   * nothing. The price doesn't depend on the aspect ratio, so "follow the input" is asked as 1:1.
    */
   async livePrice(r, ctx, { entry }) {
     let req = pricedRequest(r);
     if (req.mode === 'image-to-video') req = { ...req, mode: 'text-to-video', image: undefined, imageIsLocal: false };
+    if (req.mode === 'image-edit') {
+      req = { ...req, mode: 'text-to-image', images: undefined, aspectRatio: req.aspectRatio === 'auto' ? '1:1' : req.aspectRatio };
+    }
     if (!(typeof req.prompt === 'string' && req.prompt.trim())) req = { ...req, prompt: ESTIMATE_PROMPT };
     if (entry.modes && typeof entry.modes[req.mode] !== 'string') return null;
     try {
@@ -141,8 +146,8 @@ export default {
     });
   },
 
-  async submit(r, ctx, { entry, imageUrl }) {
-    const { url, body: json } = this.buildRequest(r, { entry, imageUrl });
+  async submit(r, ctx, inputs) {
+    const { url, body: json } = this.buildRequest(r, inputs);
     const idempotencyKey = randomUUID();
     const headers = { ...auth(ctx), 'Idempotency-Key': idempotencyKey };
     const now = () => (ctx.now ? ctx.now().getTime() : Date.now());

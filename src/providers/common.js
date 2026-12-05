@@ -84,23 +84,41 @@ export function videoFields(r, { durationAsString = false, entry } = {}) {
 /**
  * Image size and aspect fields from the entry's `request` block. Without one,
  * the adapter's default size field is used and the canonical size is sent as is.
+ *
+ * An edit with aspect "auto" uses the provider's own way of following the input image
+ * (`edit.follow`): a value for the aspect field, no aspect field at all (`aspect: null`), or a
+ * size preset per canonical size. A provider with none gets the ratio worked out from the image.
  */
 export function imageFields(r, entry, defaultSizeField) {
   const req = entry?.request ?? {};
   const size = req.size ?? { field: defaultSizeField };
+  const auto = r.aspectRatio === 'auto';
+  const follow = auto ? entry?.edit?.follow : undefined;
+  let aspect = auto ? r.effectiveAspect : r.aspectRatio;
+  if (follow) aspect = Object.hasOwn(follow, 'aspect') ? follow.aspect : null;
   let value;
-  if (size.pixels) {
+  if (follow?.size) {
+    value = follow.size[r.size] ?? r.size;
+  } else if (size.pixels) {
     if (!Array.isArray(r.pixels)) throw new Error(`no pixel size for ${r.model} ${r.size} ${r.aspectRatio}`);
     const [width, height] = r.pixels;
     value = size.pixels === 'object' ? { width, height } : `${width}*${height}`;
   } else {
     value = size.values?.[r.size] ?? r.size;
   }
-  return { ...(req.aspect === false ? {} : { aspect_ratio: r.aspectRatio }), [size.field]: value };
+  return { ...(req.aspect === false || !aspect ? {} : { aspect_ratio: aspect }), [size.field]: value };
 }
 
-/** "<id>/<suffix>", or the id alone when the entry maps the mode to "". */
+/** The input images of an edit, under the provider's field name; nothing for other modes. */
+export const editImages = (r, entry, imageUrls) =>
+  (r.mode === 'image-edit' ? { [entry.edit.field]: imageUrls ?? [] } : {});
+
+/** The provider's model id: its edit id for an edit when it has a separate one. */
+export const modelId = (r, entry) => (r.mode === 'image-edit' ? entry.edit?.id ?? entry.id : entry.id);
+
+/** "<id>/<suffix>", or the id alone when the entry maps the mode to "". An edit has its own path. */
 export function endpointPath(r, entry) {
+  if (r.mode === 'image-edit' && entry.edit?.id) return entry.edit.id;
   const suffix = entry.modes?.[r.mode] ?? r.mode;
   return suffix ? `${entry.id}/${suffix}` : entry.id;
 }

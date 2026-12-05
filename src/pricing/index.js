@@ -2,6 +2,7 @@
 // API and a key, else a cached live price younger than 24 hours, else the bundled table.
 import { cost } from './formulas.js';
 import { pricedRequest } from '../request.js';
+import { entryFor } from '../catalog.js';
 
 export const STALE_AFTER_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -46,7 +47,9 @@ export function bundledPrice(catalog, providerId, request, now) {
 
 export function cacheKey(providerId, r) {
   return [providerId, r.model, r.mode, r.resolution ?? r.size, r.aspectRatio,
-    r.autoDuration ? 'auto' : r.duration, r.audio, r.count, r.image ? 'img' : ''].join('|');
+    r.autoDuration ? 'auto' : r.duration, r.audio, r.count, r.image ? 'img' : '',
+    ...(r.images ? [`in${r.images.length}`, r.inputPixels ?? '?', r.effectiveAspect ?? '?',
+      r.images.map((i) => (i.isLocal ? `${i.width}x${i.height}` : 'url')).join(',')] : [])].join('|');
 }
 
 /**
@@ -66,7 +69,7 @@ export async function priceFor({ adapter, request, catalog, ctx, cache, now }) {
     const key = cacheKey(adapter.id, request);
     let live = null;
     try {
-      live = await adapter.livePrice(request, ctx, { entry: catalog.models[request.model].providers[adapter.id],
+      live = await adapter.livePrice(request, ctx, { entry: entryFor(catalog, adapter.id, request),
         bundled, frameSizes: catalog.frameSizes });
     } catch { live = null; }
     if (live && typeof live.usd === 'number' && Number.isFinite(live.usd)) {

@@ -3,7 +3,7 @@
 // The balance needs a key with billing:usage:read; without it the balance is unknown.
 import { http, describeBody } from '../http.js';
 import { SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields, endpointPath } from './common.js';
+import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields, editImages, endpointPath } from './common.js';
 import { cost } from '../pricing/formulas.js';
 import { pricedRequest } from '../request.js';
 
@@ -29,7 +29,10 @@ export const hasLivePrice = (priceEntry) => priceEntry?.live?.falUnitPrice !== f
 export function liveToPricing(unit, unitPrice, bundledPricing) {
   const u = String(unit ?? '').toLowerCase();
   if (/^(second|seconds|sec)$/.test(u)) return { type: 'perSecond', usd: unitPrice };
-  if (/^(image|images)$/.test(u)) return { type: 'perImage', usd: unitPrice };
+  if (/^(image|images)$/.test(u)) {
+    // The unit price is the output image; an input-image fee on record still applies.
+    return { type: 'perImage', usd: unitPrice, ...(bundledPricing?.inputFee ? { inputFee: bundledPricing.inputFee } : {}) };
+  }
   if (/token/.test(u) && bundledPricing?.type === 'perToken') {
     // fal's units look like "1000 tokens" or "1m tokens" (fal.ai/pricing.md).
     const per1k = /\b(1m|1 ?million|1,?000,?000)\b/.test(u) ? unitPrice / 1000
@@ -45,9 +48,9 @@ export default {
   envVar: 'FAL_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: true },
 
-  buildRequest(r, { entry, imageUrl }) {
+  buildRequest(r, { entry, imageUrl, imageUrls }) {
     const body = r.kind === 'image'
-      ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution') }
+      ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) }
       : { prompt: r.prompt, ...videoFields(r, { durationAsString: true, entry }), ...(imageUrl ? { image_url: imageUrl } : {}) };
     return { method: 'POST', url: `${QUEUE}/${endpointOf(r, entry)}`, body };
   },
@@ -101,8 +104,9 @@ export default {
     });
   },
 
-  async submit(r, ctx, { entry, imageUrl }) {
-    const { url, body } = this.buildRequest(r, { entry, imageUrl });
+  async submit(r, ctx, inputs) {
+    const { entry } = inputs;
+    const { url, body } = this.buildRequest(r, inputs);
     const res = await postJob(ctx, { url, headers: auth(ctx), json: body });
     const j = res.json;
     if (!j?.request_id) throw new SubmitUnknown(`no request id in the response: ${describeBody(res)}`);

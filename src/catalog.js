@@ -16,6 +16,20 @@ function readJson(file) {
 }
 
 /**
+ * A provider's entry for a model, as the request needs it: for an image edit the provider's edit
+ * block (endpoint, image field, limits) is attached as `edit`. Null when the provider doesn't
+ * list the model.
+ */
+export function entryFor(catalog, providerId, request) {
+  const model = catalog.models[request.model];
+  const entry = model?.providers?.[providerId];
+  if (!entry) return null;
+  if (request.mode !== 'image-edit') return entry;
+  const edit = model.edit?.providers?.[providerId];
+  return edit ? { ...entry, edit } : entry;
+}
+
+/**
  * @param {string} [dataDir]
  * @returns {{ models: object, prices: { schemaVersion: number, entries: object[] }, frameSizes: object }}
  */

@@ -2,7 +2,7 @@
 // WaveSpeed refunds jobs that fail on its side, and has balance and price APIs.
 import { http, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields, endpointPath } from './common.js';
+import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields, editImages, endpointPath } from './common.js';
 import { pricedRequest } from '../request.js';
 
 const BASE = 'https://api.wavespeed.ai/api/v3';
@@ -13,9 +13,9 @@ const STATES = { created: 'queued', pending: 'queued', processing: 'running', co
 
 const modelPath = endpointPath;
 
-function body(r, entry, imageUrl) {
+function body(r, entry, imageUrl, imageUrls) {
   return r.kind === 'image'
-    ? { prompt: r.prompt, ...imageFields(r, entry, 'size') }
+    ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, imageUrls) }
     : { prompt: r.prompt, ...videoFields(r, { entry }), ...(imageUrl ? { image: imageUrl } : {}) };
 }
 
@@ -25,14 +25,16 @@ export default {
   envVar: 'WAVESPEED_API_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: false },
 
-  buildRequest(r, { entry, imageUrl }) {
-    return { method: 'POST', url: `${BASE}/${modelPath(r, entry)}`, body: body(r, entry, imageUrl) };
+  buildRequest(r, { entry, imageUrl, imageUrls }) {
+    return { method: 'POST', url: `${BASE}/${modelPath(r, entry)}`, body: body(r, entry, imageUrl, imageUrls) };
   },
 
   async livePrice(r, ctx, { entry }) {
-    const priced = pricedRequest(r);
+    // The price API prices the request as it will be sent. Files that aren't uploaded yet stand
+    // in as placeholder addresses: the price depends on how many inputs there are, not on which.
+    const stand = r.images?.map((img, i) => (img.isLocal ? `https://example.com/input-${i + 1}.png` : img.source));
     const res = await http(ctx, { method: 'POST', url: `${BASE}/model/price`, headers: auth(ctx), timeoutMs: 10_000,
-      json: { model_id: modelPath(priced, entry), input: body(priced, entry) } });
+      json: { model_id: modelPath(r, entry), input: body(r.autoDuration ? pricedRequest(r) : r, entry, undefined, stand) } });
     const data = res.ok && res.json?.code === 200 ? res.json.data : null;
     // discounted_price is what the account pays; price is the list price.
     const price = typeof data?.discounted_price === 'number' ? data.discounted_price : data?.price;
@@ -56,8 +58,8 @@ export default {
     });
   },
 
-  async submit(r, ctx, { entry, imageUrl }) {
-    const { url, body: json } = this.buildRequest(r, { entry, imageUrl });
+  async submit(r, ctx, inputs) {
+    const { url, body: json } = this.buildRequest(r, inputs);
     // Insufficient credits is code 1407, with HTTP 400 (rejected by postJob) or inside a 200 envelope.
     const res = await postJob(ctx, { url, headers: auth(ctx), json });
     const j = res.json;

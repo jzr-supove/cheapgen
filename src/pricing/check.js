@@ -27,10 +27,13 @@ function requestFor(catalog, e, cwd) {
   if (model.kind === 'video') {
     flags.res = first(e.when?.resolution) ?? (model.resolutions.includes(DEFAULTS.resolution) ? DEFAULTS.resolution : model.resolutions[0]);
     if (e.mode === 'image-to-video') flags.image = 'https://example.com/first-frame.png';
-  } else if (e.when?.size) {
-    flags.size = first(e.when.size);
+  } else {
+    if (e.when?.size) flags.size = first(e.when.size);
+    if (e.mode === 'image-edit') flags.image = ['https://example.com/input.png'];
   }
-  if (!model.aspectRatios.includes(DEFAULTS.aspectRatio)) flags.aspect = model.aspectRatios[0];
+  if (!model.aspectRatios.includes(DEFAULTS.aspectRatio) || e.mode === 'image-edit') {
+    flags.aspect = model.aspectRatios.includes(DEFAULTS.aspectRatio) ? DEFAULTS.aspectRatio : model.aspectRatios[0];
+  }
   return buildCanonicalRequest(e.model, flags, catalog, { cwd, requirePrompt: false });
 }
 

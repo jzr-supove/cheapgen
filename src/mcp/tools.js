@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { main } from '../cli/main.js';
+import { loadCatalog } from '../catalog.js';
 import { RpcError } from './errors.js';
 
 export const QUOTE_TTL_MS = 10 * 60_000;
@@ -16,7 +17,10 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 const REQUEST_PROPERTIES = {
   model: str('Model id from the `models` tool, e.g. seedance-2.0-mini or seedream-5.5.'),
   prompt: str('What to generate. Needed before the quote can be used with `run`.'),
-  image: str('First frame for image-to-video: an https URL or an absolute local file path.'),
+  image: str('Video models only. First frame for image-to-video: an https URL or an absolute local file path.'),
+  images: { type: 'array', items: { type: 'string' }, description: 'Image models only. Input images to edit or combine: '
+    + 'https URLs or absolute local file paths (PNG, JPEG or WebP), in order. Local files are uploaded to the chosen provider. '
+    + 'Without an aspect the result follows the first image.' },
   resolution: str('Video resolution: 480p, 720p, 1080p or 4k (only some models). Default 720p.'),
   size: str('Image size, e.g. 1K, 2K or 4K. Default 1K, or the model\'s smallest.'),
   duration: { type: 'number', description: 'Video length in seconds. Default 5.' },
@@ -133,6 +137,7 @@ function requestArgs(a) {
   const opt = (flag, v) => { if (v !== undefined) args.push(flag, String(v)); };
   opt('--prompt', a.prompt);
   opt('--image', a.image);
+  for (const img of a.images ?? []) args.push('--image', img);
   opt('--res', a.resolution);
   opt('--size', a.size);
   opt('--duration', a.duration);
@@ -141,6 +146,24 @@ function requestArgs(a) {
   opt('--provider', a.provider);
   for (const id of a.exclude ?? []) args.push('--exclude', id);
   return args;
+}
+
+/**
+ * "image" is a video's first frame and "images" are an image model's inputs. Says which one to
+ * use when the other was given; null when the fields fit the model (or the model is unknown,
+ * which the command reports itself).
+ */
+function wrongImageField(ctx, a) {
+  if (a.image === undefined && a.images === undefined) return null;
+  let kind;
+  try { kind = loadCatalog(ctx.io.dataDir).models[a.model]?.kind; } catch { return null; }
+  if (kind === 'image' && a.image !== undefined) {
+    return `${a.model} is an image model: pass its input images in "images" (a list), not "image"`;
+  }
+  if (kind === 'video' && a.images !== undefined) {
+    return `${a.model} is a video model: pass its first frame in "image" (one value), not "images"`;
+  }
+  return null;
 }
 
 /** True when `dir` is `parent` or inside it. */
@@ -208,6 +231,8 @@ const HANDLERS = {
   },
 
   async quote(ctx, a) {
+    const wrong = wrongImageField(ctx, a);
+    if (wrong) return failure('usage', `quote: ${wrong}`);
     const args = requestArgs(a);
     const r = await cli(ctx.io, ['quote', ...args]);
     if (r.code !== 0) return fromCli(r);

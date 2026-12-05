@@ -951,12 +951,19 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.018
+        "usd": 0.018,
+        "inputFee": {
+          "usdPerImage": 0.0072,
+          "kieDescription": "seedream 5.5, input image, Image to image / layer decomposition",
+          "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-text-to-image",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "seedream 5.5, Text to image, 1K"
+        "kieDescription": "seedream 5.5, Text to image, 1K",
+        "kieEditDescription": "seedream 5.5, Image to image, 1K"
       }
     },
     {
@@ -968,12 +975,19 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.018
+        "usd": 0.018,
+        "inputFee": {
+          "usdPerImage": 0.0072,
+          "kieDescription": "seedream 5.5, input image, Image to image / layer decomposition",
+          "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-text-to-image",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "seedream 5.5, Text to image, 1.5K"
+        "kieDescription": "seedream 5.5, Text to image, 1.5K",
+        "kieEditDescription": "seedream 5.5, Image to image, 1.5K"
       }
     },
     {
@@ -985,12 +999,19 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.0315
+        "usd": 0.0315,
+        "inputFee": {
+          "usdPerImage": 0.0072,
+          "kieDescription": "seedream 5.5, input image, Image to image / layer decomposition",
+          "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-text-to-image",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "seedream 5.5, Text to image, 2K"
+        "kieDescription": "seedream 5.5, Text to image, 2K",
+        "kieEditDescription": "seedream 5.5, Image to image, 2K"
       }
     },
     {
@@ -1002,7 +1023,12 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.019
+        "usd": 0.019,
+        "inputFee": {
+          "usdPerImage": 0.0076,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1017,7 +1043,12 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.019
+        "usd": 0.019,
+        "inputFee": {
+          "usdPerImage": 0.0076,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1032,7 +1063,12 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.03325
+        "usd": 0.03325,
+        "inputFee": {
+          "usdPerImage": 0.0076,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1058,7 +1094,12 @@
             "maxPixels": 8294400,
             "usd": 0.1185
           }
-        ]
+        ],
+        "inputFee": {
+          "usdPerImage": 0.012,
+          "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5.5/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5.5/text-to-image/llms.txt",
       "verifiedOn": "2026-12-05"
@@ -1072,12 +1113,20 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.035
+        "usd": 0.035,
+        "inputFee": {
+          "usdPerImage": 0.0025,
+          "free": 1,
+          "kieDescription": "seedream 5 Pro, input image, First image free",
+          "sourceUrl": "https://kie.ai/seedream-5-0-pro?model=seedream%2F5-pro-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://kie.ai/seedream-5-0-pro?model=seedream%2F5-pro-text-to-image",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "seedream 5 Pro, text-to-image, 1K"
+        "kieDescription": "seedream 5 Pro, text-to-image, 1K",
+        "kieEditDescription": "seedream 5 Pro, image-to-image, 1K"
       }
     },
     {
@@ -1089,12 +1138,20 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.07
+        "usd": 0.07,
+        "inputFee": {
+          "usdPerImage": 0.0025,
+          "free": 1,
+          "kieDescription": "seedream 5 Pro, input image, First image free",
+          "sourceUrl": "https://kie.ai/seedream-5-0-pro?model=seedream%2F5-pro-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://kie.ai/seedream-5-0-pro?model=seedream%2F5-pro-text-to-image",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "seedream 5 Pro, text-to-image, 2K"
+        "kieDescription": "seedream 5 Pro, text-to-image, 2K",
+        "kieEditDescription": "seedream 5 Pro, image-to-image, 2K"
       }
     },
     {
@@ -1134,7 +1191,13 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.0405
+        "usd": 0.0405,
+        "inputFee": {
+          "usdPerImage": 0.0027,
+          "free": 1,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-pro/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-pro/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1149,7 +1212,13 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.081
+        "usd": 0.081,
+        "inputFee": {
+          "usdPerImage": 0.0027,
+          "free": 1,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-pro/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-pro/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1171,7 +1240,13 @@
             "maxPixels": 4194304,
             "usd": 0.135
           }
-        ]
+        ],
+        "inputFee": {
+          "usdPerImage": 0.0045,
+          "free": 1,
+          "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5/pro/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5/pro/text-to-image/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1219,7 +1294,8 @@
       "sourceUrl": "https://kie.ai/seedream5-0-lite?model=seedream%2F5-lite-text-to-image",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "seedream 5.0 Lite, text-to-image"
+        "kieDescription": "seedream 5.0 Lite, text-to-image",
+        "kieEditDescription": "seedream 5.0 Lite, image-to-image"
       }
     },
     {
@@ -1272,7 +1348,8 @@
       "sourceUrl": "https://kie.ai/nano-banana-2-1",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "nano-banana-2-1, 1K"
+        "kieDescription": "nano-banana-2-1, 1K",
+        "kieEditDescription": "nano-banana-2-1, 1K"
       }
     },
     {
@@ -1289,7 +1366,8 @@
       "sourceUrl": "https://kie.ai/nano-banana-2-1",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "nano-banana-2-1, 2K"
+        "kieDescription": "nano-banana-2-1, 2K",
+        "kieEditDescription": "nano-banana-2-1, 2K"
       }
     },
     {
@@ -1306,7 +1384,8 @@
       "sourceUrl": "https://kie.ai/nano-banana-2-1",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "nano-banana-2-1, 4K"
+        "kieDescription": "nano-banana-2-1, 4K",
+        "kieEditDescription": "nano-banana-2-1, 4K"
       }
     },
     {
@@ -1360,7 +1439,12 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.036
+        "usd": 0.036,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/text-to-image/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1375,7 +1459,12 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.054
+        "usd": 0.054,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/text-to-image/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1390,7 +1479,12 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.1215
+        "usd": 0.1215,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/text-to-image/llms.txt",
       "verifiedOn": "2026-11-21",
@@ -1461,7 +1555,8 @@
       "sourceUrl": "https://kie.ai/nano-banana-pro",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "Google nano banana pro, 1/2K"
+        "kieDescription": "Google nano banana pro, 1/2K",
+        "kieEditDescription": "Google nano banana pro, 1/2K"
       }
     },
     {
@@ -1478,7 +1573,8 @@
       "sourceUrl": "https://kie.ai/nano-banana-pro",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "Google nano banana pro, 1/2K"
+        "kieDescription": "Google nano banana pro, 1/2K",
+        "kieEditDescription": "Google nano banana pro, 1/2K"
       }
     },
     {
@@ -1495,7 +1591,8 @@
       "sourceUrl": "https://kie.ai/nano-banana-pro",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "Google nano banana pro, 4K"
+        "kieDescription": "Google nano banana pro, 4K",
+        "kieEditDescription": "Google nano banana pro, 4K"
       }
     },
     {
@@ -1644,7 +1741,8 @@
       "sourceUrl": "https://kie.ai/flux-2?model=flux-2%2Fpro-text-to-image",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "Black Forest Labs flux-2 pro, text-to-image, 1.0s-1K"
+        "kieDescription": "Black Forest Labs flux-2 pro, text-to-image, 1.0s-1K",
+        "kieEditDescription": "Black Forest Labs flux-2 pro, image to image, 1.0s-1K"
       }
     },
     {
@@ -1661,7 +1759,8 @@
       "sourceUrl": "https://kie.ai/flux-2?model=flux-2%2Fpro-text-to-image",
       "verifiedOn": "2026-11-21",
       "live": {
-        "kieDescription": "Black Forest Labs flux-2 pro, text-to-image, 1.0s-2K"
+        "kieDescription": "Black Forest Labs flux-2 pro, text-to-image, 1.0s-2K",
+        "kieEditDescription": "Black Forest Labs flux-2 pro, image to image, 1.0s-2K"
       }
     },
     {
@@ -1673,7 +1772,13 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.03
+        "usd": 0.03,
+        "inputFee": {
+          "usdPerMp": 0.015,
+          "mpDefinition": 1000000,
+          "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
       "verifiedOn": "2026-11-21",
@@ -1688,7 +1793,13 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.075
+        "usd": 0.075,
+        "inputFee": {
+          "usdPerMp": 0.015,
+          "mpDefinition": 1000000,
+          "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
+          "verifiedOn": "2026-12-05"
+        }
       },
       "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
       "verifiedOn": "2026-11-21",
@@ -1705,6 +1816,19 @@
       },
       "sourceUrl": "https://wavespeed.ai/models/wavespeed-ai/flux-2-pro/text-to-image/llms.txt",
       "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "flux-2-pro",
+      "mode": "image-edit",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.06
+      },
+      "sourceUrl": "https://wavespeed.ai/models/wavespeed-ai/flux-2-pro/edit/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Editing is a flat price per image, whatever the size or the number of input images."
     },
     {
       "provider": "fal",

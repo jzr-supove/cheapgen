@@ -2,7 +2,7 @@
 // Replicate has no balance or price API.
 import { http, describeBody } from '../http.js';
 import { SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields } from './common.js';
+import { postJob, getJson, fileBlob, asRejection, videoFields, imageFields, editImages, modelId } from './common.js';
 
 const BASE = 'https://api.replicate.com/v1';
 const auth = (ctx) => ({ Authorization: `Bearer ${ctx.key}` });
@@ -17,11 +17,11 @@ export default {
   // (a cancelled one may be billed), so `spend` counts it as $0.
   billing: { failedJobCharged: false, validationErrorMayCharge: false, failedJobFree: true },
 
-  buildRequest(r, { entry, imageUrl }) {
+  buildRequest(r, { entry, imageUrl, imageUrls }) {
     const input = r.kind === 'image'
-      ? { prompt: r.prompt, ...imageFields(r, entry, 'size') }
+      ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, imageUrls) }
       : { prompt: r.prompt, ...videoFields(r, { entry }), ...(imageUrl ? { image: imageUrl } : {}) };
-    return { method: 'POST', url: `${BASE}/models/${entry.id}/predictions`, body: { input } };
+    return { method: 'POST', url: `${BASE}/models/${modelId(r, entry)}/predictions`, body: { input } };
   },
 
   async balance() {
@@ -41,8 +41,8 @@ export default {
     });
   },
 
-  async submit(r, ctx, { entry, imageUrl }) {
-    const { url, body } = this.buildRequest(r, { entry, imageUrl });
+  async submit(r, ctx, inputs) {
+    const { url, body } = this.buildRequest(r, inputs);
     const res = await postJob(ctx, { url, headers: auth(ctx), json: body });
     if (!res.json?.id) throw new SubmitUnknown(`no prediction id in the response: ${describeBody(res)}`);
     return { nativeId: String(res.json.id) };

@@ -4,25 +4,31 @@ import replicate from './replicate.js';
 import wavespeed from './wavespeed.js';
 import fal from './fal.js';
 import higgsfield from './higgsfield.js';
+import { entryFor } from '../catalog.js';
 
 export const ADAPTERS = Object.freeze({ kie, replicate, wavespeed, fal, higgsfield });
 
 /**
  * Does `providerId` offer this request, according to data/models.json? A provider-level
  * `modes`, `resolutions`, `durations`, `sizes` or `aspectRatios` entry narrows the model's options, and
- * `autoDuration: false` means the provider can't let the model pick the length.
+ * `autoDuration: false` means the provider can't let the model pick the length. An image edit
+ * also has to fit the provider's edit block: its input count, file size and total-pixel limits,
+ * and a way to follow the input image when no aspect ratio was given.
  * @returns {{ ok: true, entry: object } | { ok: false, reason: string }}
  */
 export function supports(catalog, providerId, r) {
-  const entry = catalog.models[r.model]?.providers?.[providerId];
+  const entry = entryFor(catalog, providerId, r);
   const no = (reason) => ({ ok: false, reason: `${providerId} ${reason}` });
   if (!entry) return no(`doesn't offer ${r.model}`);
-  if (entry.modes && typeof entry.modes[r.mode] !== 'string') return no(`doesn't offer ${r.model} as ${r.mode}`);
+  if (r.mode === 'image-edit') {
+    const why = editProblem(r, entry.edit);
+    if (why) return no(why);
+  } else if (entry.modes && typeof entry.modes[r.mode] !== 'string') return no(`doesn't offer ${r.model} as ${r.mode}`);
   if (r.resolution && entry.resolutions && !entry.resolutions.includes(r.resolution)) {
     return no(`doesn't offer ${r.model} at ${r.resolution}`);
   }
   if (r.size && entry.sizes && !entry.sizes.includes(r.size)) return no(`doesn't offer ${r.model} at size ${r.size}`);
-  if (entry.aspectRatios && !entry.aspectRatios.includes(r.aspectRatio)) {
+  if (entry.aspectRatios && r.aspectRatio !== 'auto' && !entry.aspectRatios.includes(r.aspectRatio)) {
     return no(`doesn't offer ${r.model} at ${r.aspectRatio}`);
   }
   if (entry.autoDuration === false && r.autoDuration) return no(`doesn't offer ${r.model} with --duration auto`);
@@ -30,4 +36,21 @@ export function supports(catalog, providerId, r) {
     return no(`offers ${r.model} only from ${entry.durations.min} to ${entry.durations.max} seconds`);
   }
   return { ok: true, entry };
+}
+
+/** Why a provider can't take this image edit, or null when it can. */
+function editProblem(r, edit) {
+  if (!edit) return `doesn't offer ${r.model} with input images`;
+  const images = r.images ?? [];
+  if (images.length > edit.maxImages) return `takes at most ${edit.maxImages} input images for ${r.model}`;
+  if (edit.maxFileMB && images.some((i) => i.bytes > edit.maxFileMB * 1e6)) {
+    return `takes input images up to ${edit.maxFileMB} MB each for ${r.model}`;
+  }
+  if (edit.maxTotalMP && typeof r.inputPixels === 'number' && r.inputPixels > edit.maxTotalMP * 1e6) {
+    return `takes at most ${edit.maxTotalMP} megapixels of input images in total for ${r.model}`;
+  }
+  if (r.aspectRatio === 'auto' && !edit.follow && !r.effectiveAspect) {
+    return `needs --aspect for ${r.model}: it can't follow an input image given as a URL`;
+  }
+  return null;
 }

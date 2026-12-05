@@ -3,7 +3,7 @@
 // Endpoint paths and field names follow Kie's docs.
 import { http, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { postJob, getJson, readError, fileBlob, asRejection, videoFields, imageFields } from './common.js';
+import { postJob, getJson, readError, fileBlob, asRejection, videoFields, imageFields, editImages, modelId } from './common.js';
 import { loadKiePriceList, kieUnitPrice, USD_PER_CREDIT } from './kie-price-list.js';
 import { cost } from '../pricing/formulas.js';
 import { pricedRequest } from '../request.js';
@@ -38,22 +38,33 @@ export default {
   envVar: 'KIE_API_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: false },
 
-  buildRequest(r, { entry, imageUrl }) {
+  buildRequest(r, { entry, imageUrl, imageUrls }) {
     const input = r.kind === 'image'
-      ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution') }
+      ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) }
       : { prompt: r.prompt, ...videoFields(r, { entry }), ...(imageUrl ? { first_frame_url: imageUrl } : {}) };
-    return { method: 'POST', url: `${BASE}/api/v1/jobs/createTask`, body: { model: entry.id, input } };
+    return { method: 'POST', url: `${BASE}/api/v1/jobs/createTask`, body: { model: modelId(r, entry), input } };
   },
 
-  /** Price from Kie's public list, matched on the entry's `live.kieDescription`. */
+  /**
+   * Price from Kie's public list, matched on the entry's `live.kieDescription`. An edit has its
+   * own rows: `live.kieEditDescription` for the output, and the input fee's `kieDescription`.
+   */
   async livePrice(r, ctx, { bundled, frameSizes }) {
     const entry = bundled?.entry;
-    const description = entry?.live?.kieDescription;
+    const editing = r.mode === 'image-edit';
+    const description = editing ? entry?.live?.kieEditDescription : entry?.live?.kieDescription;
     if (!description) return null;
     const rows = await loadKiePriceList(ctx);
     const unitUsd = rows ? kieUnitPrice(rows, description, entry.pricing.type) : null;
     if (unitUsd === null) return null;
-    return { usd: cost({ ...entry.pricing, usd: unitUsd }, pricedRequest(r), frameSizes), unit: entry.pricing.type };
+    const pricing = { ...entry.pricing, usd: unitUsd };
+    const fee = entry.pricing.inputFee;
+    if (editing && fee?.kieDescription) {
+      const feeUsd = kieUnitPrice(rows, fee.kieDescription, 'perImage');
+      if (feeUsd === null) return null;
+      pricing.inputFee = { ...fee, usdPerImage: feeUsd };
+    }
+    return { usd: cost(pricing, pricedRequest(r), frameSizes), unit: entry.pricing.type };
   },
 
   async balance(ctx) {
@@ -75,8 +86,8 @@ export default {
     });
   },
 
-  async submit(r, ctx, { entry, imageUrl }) {
-    const { url, body } = this.buildRequest(r, { entry, imageUrl });
+  async submit(r, ctx, inputs) {
+    const { url, body } = this.buildRequest(r, inputs);
     const res = await postJob(ctx, { url, headers: auth(ctx), json: body });
     const j = res.json;
     if (!j || typeof j.code !== 'number') throw new SubmitUnknown(`unexpected response: ${describeBody(res)}`);

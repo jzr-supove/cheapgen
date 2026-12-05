@@ -12,7 +12,7 @@ import { COMMANDS, HELP } from './commands/index.js';
 
 const OPTIONS = {
   prompt: { type: 'string' },
-  image: { type: 'string' },
+  image: { type: 'string', multiple: true },
   res: { type: 'string' },
   size: { type: 'string' },
   duration: { type: 'string' },
