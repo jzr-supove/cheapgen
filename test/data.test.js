@@ -40,8 +40,6 @@ describe('data/models.json', () => {
       modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video', 'reference-to-video': 'reference-to-video' },
       autoDuration: false,
       request: { imageToVideoAspect: null },
-      // Higgsfield publishes no price for its reference endpoint.
-      unpriced: ['reference-to-video'],
     });
   });
 
@@ -53,7 +51,6 @@ describe('data/models.json', () => {
       autoDuration: false,
       request: { imageToVideoAspect: null },
       references: { audioAlone: true },
-      unpriced: ['reference-to-video'],
     });
   });
 
@@ -161,11 +158,9 @@ describe('data/prices.json', () => {
   });
 
   // Everything a provider claims to offer must be priceable, or `quote` would show "unknown".
-  // The one exception is a mode the catalog marks as having no published price.
   test('every provider/model/mode/resolution-or-size/aspect that supports() accepts has a numeric bundled price', () => {
     let checked = 0;
     const missing = [];
-    const unpriced = [];
     const oneReference = { refImages: [{ source: 'https://example.com/reference.png', isLocal: false }], refAudio: [] };
     for (const [model, m] of Object.entries(catalog.models)) {
       for (const providerId of Object.keys(ADAPTERS)) {
@@ -178,11 +173,6 @@ describe('data/prices.json', () => {
           if (!supports(catalog, providerId, request).ok) continue;
           checked += 1;
           const p = bundledPrice(catalog, providerId, request, NOW);
-          if (m.providers[providerId].unpriced?.includes(mode)) {
-            assert.equal(p.usd, null, `${providerId} ${model} ${mode} has no published price`);
-            unpriced.push(`${providerId} ${model} ${mode}`);
-            continue;
-          }
           if (typeof p.usd !== 'number' || !Number.isFinite(p.usd) || p.usd <= 0) {
             missing.push(`${providerId} ${model} ${mode} ${option} ${aspectRatio}: ${p.reason ?? p.usd}`);
           }
@@ -191,8 +181,14 @@ describe('data/prices.json', () => {
     }
     assert.ok(checked > 500, `expected a large matrix, checked ${checked}`);
     assert.deepEqual(missing, []);
-    assert.deepEqual([...new Set(unpriced)].sort(),
-      ['higgsfield seedance-2.0 reference-to-video', 'higgsfield seedance-2.5 reference-to-video']);
+  });
+
+  test('no provider entry in the catalog is marked unpriced', () => {
+    for (const [model, m] of Object.entries(catalog.models)) {
+      for (const [providerId, entry] of Object.entries(m.providers)) {
+        assert.ok(!('unpriced' in entry), `${providerId} ${model} has an unpriced field`);
+      }
+    }
   });
 });
 

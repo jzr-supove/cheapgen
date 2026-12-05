@@ -1,0 +1,5 @@
+{
+  "_recorded": "real response from POST /estimate/bytedance/seedance-2.0/reference-to-video, 2026-12-05 (480p, 4 seconds, reference inputs given as example.com addresses); nothing replaced",
+  "type": "description",
+  "pricing_description": "Standard self-serve rates in USD per second of generated video.\n\n- Without video input: 480p: $0.0804; 720p: $0.1735; 1080p: $0.4293; 4K: $0.8907.\n- With video input: 480p: $0.0991; 720p: $0.2128; 1080p: $0.5183; 4K: $1.0669.\n\nTotal price = selected rate × output duration in seconds. Input video duration is not added to the billed duration. Image or audio references alone use the rate without video input."
+}

@@ -214,10 +214,7 @@
         "autoDuration": false,
         "request": {
           "imageToVideoAspect": null
-        },
-        "unpriced": [
-          "reference-to-video"
-        ]
+        }
       }
     }
   },
@@ -404,10 +401,7 @@
         },
         "references": {
           "audioAlone": true
-        },
-        "unpriced": [
-          "reference-to-video"
-        ]
+        }
       }
     }
   },

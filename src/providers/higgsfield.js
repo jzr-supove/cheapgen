@@ -66,14 +66,24 @@ const correlationOf = (res) => res?.headers?.get?.('x-correlation-id') || null;
 
 /**
  * The per-second rate for `resolution` from the description answer that Seedance models get
- * instead of an amount: "Standard self-serve rates in USD per video second: 480p: $0.0804; ...
- * Total price = selected rate × output duration in seconds." Null unless the text still says both
- * things this relies on, so changed wording falls back to the bundled price.
+ * instead of an amount. It comes in two forms:
+ * - one list: "Standard self-serve rates in USD per video second: 480p: $0.0804; ... Total price
+ *   = selected rate × output duration in seconds."
+ * - two lists, from the reference endpoint: "... rates in USD per second of generated video.
+ *   - Without video input: 480p: $0.0804; ... - With video input: 480p: $0.0991; ... Total price
+ *   = selected rate × output duration in seconds." cheapgen sends no input video, so only the
+ *   "Without video input" list is read.
+ * Null unless the text still says the things this relies on, so changed wording falls back to
+ * the bundled price.
  */
 function rateFromDescription(text, resolution) {
   if (typeof text !== 'string' || typeof resolution !== 'string') return null;
-  if (!/\bUSD per video second\b/i.test(text) || !/rate\s*[×x*]\s*output duration in seconds/i.test(text)) return null;
-  for (const [, label, value] of text.matchAll(/([0-9][0-9.]*[a-z]+)\s*:\s*\$\s*([0-9][0-9.eE+-]*)/gi)) {
+  if (!/rate\s*[×x*]\s*output duration in seconds/i.test(text)) return null;
+  let rates;
+  if (/\bUSD per video second\b/i.test(text)) rates = text;
+  else if (/\bUSD per second of generated video\b/i.test(text)) rates = text.match(/^.*\bWithout video input\s*:(.*)$/im)?.[1];
+  if (!rates) return null;
+  for (const [, label, value] of rates.matchAll(/([0-9][0-9.]*[a-z]+)\s*:\s*\$\s*([0-9][0-9.eE+-]*)/gi)) {
     if (label.toLowerCase() !== resolution.toLowerCase()) continue;
     const rate = Number(value.replace(/\.$/, ''));
     return Number.isFinite(rate) && rate >= 0 ? rate : null;
@@ -116,7 +126,8 @@ export default {
    * the same, and an image-to-video estimate would need an uploaded image. An image edit is
    * estimated as text-to-image for the same reason: the price is the same and input images add
    * nothing. The price doesn't depend on the aspect ratio, so "follow the input" is asked as 1:1.
-   * A reference-to-video request is estimated on its own endpoint, which has no published price.
+   * A reference-to-video request is estimated on its own endpoint, with stand-in addresses for
+   * the inputs; its answer lists rates with and without an input video.
    */
   async livePrice(r, ctx, { entry }) {
     let req = pricedRequest(r);

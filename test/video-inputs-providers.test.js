@@ -292,19 +292,24 @@ describe('reference images and audio do not change the price', () => {
 
 describe('Higgsfield\'s reference-to-video price', () => {
   for (const model of ['seedance-2.0', 'seedance-2.5']) {
-    test(`${model}: unknown in the bundled data, never chosen while another provider has a price`, async (t) => {
+    test(`${model}: with no live answer it is quoted at the bundled text-to-video rate, and sorts by that price`, async (t) => {
       const e = envFor(t, ['kie', 'higgsfield']);
-      const plain = await quote(e, model, '--res', '720p');
+      const plain = await quote(e, model, '--res', '720p', '--duration', '5');
       assert.equal(typeof quoteBy(plain).higgsfield.usd, 'number', 'its text-to-video price is known and unchanged');
 
-      const r = await quote(e, model, '--res', '720p', ...refImageFlags(IMAGES[0]));
+      const r = await quote(e, model, '--res', '720p', '--duration', '5', ...refImageFlags(IMAGES[0]));
       assert.equal(r.code, 0, r.stdout + r.stderr);
+      assert.equal(r.json.mode, 'reference-to-video');
       const hf = quoteBy(r).higgsfield;
       assert.ok(hf, 'Higgsfield is listed');
-      assert.equal(hf.usd, null);
-      assert.equal(hf.chosen, false);
-      assert.equal(r.json.chosen, 'kie');
-      assert.equal(r.json.quotes.at(-1).provider, 'higgsfield', 'an unknown price sorts last');
+      assert.equal(hf.source, 'bundled');
+      approx(hf.usd, quoteBy(plain).higgsfield.usd);
+      if (model === 'seedance-2.0') approx(hf.usd, 0.1735 * 5);
+      const prices = r.json.quotes.map((q) => q.usd);
+      assert.ok(prices.every((u) => typeof u === 'number'), 'every row has a price');
+      assert.deepEqual(prices, [...prices].sort((x, y) => x - y), 'rows are sorted by price');
+      // Rows of providers with no key are listed too; the run goes to the cheapest connected one.
+      assert.equal(r.json.chosen, r.json.quotes.find((q) => q.connected).provider);
     });
   }
 
