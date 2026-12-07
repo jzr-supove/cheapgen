@@ -5,7 +5,8 @@
 # - Larger changes, and every WaveSpeed or Higgsfield change (their price APIs answer with the
 #   checking account's own price), go into one pull request from the price-refresh branch. Close
 #   it by hand when it is no longer needed; the next run with held changes opens a new one.
-# - Rows that went missing at a provider open or update the price-check issue.
+# - Rows that went missing at a provider, or a provider that gave no price at all (usually a
+#   missing, expired or under-permitted key), open or update the price-check issue.
 #
 # Kie and Replicate need no key. Add WAVESPEED_API_KEY, FAL_API_KEY and HIGGSFIELD_API_KEY (as
 # KEY_ID:KEY_SECRET) as repository secrets to check those providers too. The lookups spend no
@@ -102,6 +103,7 @@ jobs:
         if: >-
           (steps.refresh.outputs.held != '0' && steps.pr.outcome == 'failure')
           || (steps.refresh.outputs.held == '0' && steps.refresh.outputs.missing != '0')
+          || steps.refresh.outputs.silent != ''
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ steps.refresh.outputs.title }}

@@ -257,3 +257,46 @@ describe('prices --check: exit code and human output', () => {
     assert.ok(r.stdout.includes('seedream-5-pro'));
   });
 });
+
+describe('prices --check: WaveSpeed image-edit rows', () => {
+  // Regression: the check passed the plain provider entry, without the edit block that
+  // entryFor() attaches, so pricing an edit threw and the row read "the live source didn't answer".
+  test('flux-2-pro image-edit is priced on the edit endpoint and compared', async (t) => {
+    const { SNAPSHOT_DATA_DIR } = await import('./helpers/snapshot.js');
+    const { listRoute } = await import('./helpers/kie-price-list.js');
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('wavespeed'), routes: [
+      listRoute([]),
+      { method: 'POST', url: 'https://api.wavespeed.ai/api/v3/model/price', json: { code: 200, data: { price: 0.06 } } },
+    ] });
+    const r = await e.run(['prices', 'flux-2-pro', '--check', '--json']);
+    assert.equal(r.code, 0, r.stderr);
+    const edit = r.json.results.find((x) => x.provider === 'wavespeed' && x.mode === 'image-edit');
+    assert.equal(edit.status, 'same', edit.reason);
+    const asked = e.calls.filter((c) => c.url === 'https://api.wavespeed.ai/api/v3/model/price').map((c) => c.body.model_id);
+    assert.ok(asked.includes('wavespeed-ai/flux-2-pro/edit'), JSON.stringify(asked));
+  });
+});
+
+describe('prices --check: why fal gave no price', () => {
+  const FAL_URL = /^https:\/\/api\.fal\.ai\/v1\/models\/pricing/;
+  const falReason = async (t, route) => {
+    const e = make(t, { keys: ['fal'], routes: [{ method: 'GET', url: FAL_URL, ...route }] });
+    const r = await e.run(CHECK);
+    assert.equal(r.code, 0, r.stderr);
+    const x = result(r, 'fal', 'seedance-2.0-mini', WHEN_480);
+    assert.equal(x.status, 'unavailable');
+    return x.reason;
+  };
+
+  test('an HTTP error names the status, so a key without the permission is obvious', async (t) => {
+    assert.match(await falReason(t, { status: 403, json: { detail: 'Forbidden' } }), /fal's pricing API answered HTTP 403/);
+  });
+
+  test('no answer at all says so', async (t) => {
+    assert.match(await falReason(t, { error: new TypeError('fetch failed') }), /fal's pricing API didn't answer/);
+  });
+
+  test('an answer without this endpoint keeps the plain reason', async (t) => {
+    assert.match(await falReason(t, { status: 200, json: { prices: [] } }), /no usable price from fal's pricing API/);
+  });
+});

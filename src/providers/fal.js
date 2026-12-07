@@ -73,18 +73,35 @@ export default {
    * endpoints at once and don't retry.
    */
   async unitPrices(endpoints, ctx) {
+    return (await this.priceLookup(endpoints, ctx)).prices;
+  },
+
+  /**
+   * `unitPrices`, plus why a request gave nothing: `failure` is null, `'no answer'` or
+   * `'HTTP <status>'` (a 403 is usually a key without the permission to read prices).
+   * @returns {Promise<{ prices: Map<string, { unit: string, unitPrice: number }>, failure: string | null }>}
+   */
+  async priceLookup(endpoints, ctx) {
     const prices = new Map();
+    let failure = null;
     const wanted = [...new Set(endpoints)];
     for (let i = 0; i < wanted.length; i += MAX_ENDPOINTS) {
       const query = wanted.slice(i, i + MAX_ENDPOINTS).map((e) => `endpoint_id=${encodeURIComponent(e)}`).join('&');
-      const res = await http(ctx, { url: `${API}/models/pricing?${query}`, headers: auth(ctx), timeoutMs: 10_000, retries: 0 });
+      let res;
+      try {
+        res = await http(ctx, { url: `${API}/models/pricing?${query}`, headers: auth(ctx), timeoutMs: 10_000, retries: 0 });
+      } catch {
+        failure = 'no answer';
+        continue;
+      }
+      if (!res.ok) failure = `HTTP ${res.status}`;
       for (const p of (res.ok && res.json?.prices) || []) {
         if (typeof p?.unit_price === 'number' && (!p.currency || p.currency === 'USD')) {
           prices.set(p.endpoint_id, { unit: p.unit, unitPrice: p.unit_price });
         }
       }
     }
-    return prices;
+    return { prices, failure };
   },
 
   async livePrice(r, ctx, { entry, bundled, frameSizes }) {

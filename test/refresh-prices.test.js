@@ -63,10 +63,10 @@ describe('applyCheck: result shape', () => {
   test('returns safe, full, applied, held, reverified, missing and unavailable', async () => {
     const e = entry({ model: 'shape' });
     const out = await apply([e], [result(e, 'same', 0.04)]);
-    assert.deepEqual(Object.keys(out).sort(), ['applied', 'full', 'held', 'missing', 'reverified', 'safe', 'unavailable']);
+    assert.deepEqual(Object.keys(out).sort(), ['applied', 'full', 'held', 'missing', 'reverified', 'safe', 'silent', 'unavailable']);
     assert.equal(out.safe.schemaVersion, 1);
     assert.ok(Array.isArray(out.safe.entries) && Array.isArray(out.full.entries));
-    for (const k of ['applied', 'held', 'missing', 'unavailable']) assert.ok(Array.isArray(out[k]), k);
+    for (const k of ['applied', 'held', 'missing', 'unavailable', 'silent']) assert.ok(Array.isArray(out[k]), k);
   });
 
   test('nothing to do: safe and full equal the input, and every list is empty', async () => {
@@ -674,5 +674,39 @@ describe('applyCheck: account-priced providers go to review', () => {
     const { e, r } = moved(0.04, 0.042, { model: 'acct-opt', provider: 'wavespeed' });
     const out = await apply([e], [r], { reviewProviders: [] });
     assert.equal(out.safe.entries[0].pricing.usd, 0.042);
+  });
+});
+
+describe('a provider that answered for no price at all', () => {
+  test('applyCheck lists it in `silent`: every checked row unavailable, none same, changed or missing', async () => {
+    const f1 = entry({ model: 's1', provider: 'fal' });
+    const f2 = entry({ model: 's2', provider: 'fal' });
+    const f3 = entry({ model: 's3', provider: 'fal' });
+    const w1 = entry({ model: 's4', provider: 'wavespeed' });
+    const w2 = entry({ model: 's5', provider: 'wavespeed' });
+    const r1 = entry({ model: 's6', provider: 'replicate' });
+    const out = await apply([f1, f2, f3, w1, w2, r1], [
+      result(f1, 'unavailable', null, { reason: 'x' }), result(f2, 'unavailable', null, { reason: 'x' }),
+      result(f3, 'unchecked', null, { reason: 'needs a key' }),
+      result(w1, 'unavailable', null, { reason: 'x' }), result(w2, 'same', 0.04),
+      result(r1, 'unchecked', null, { reason: 'no tier' })]);
+    assert.deepEqual(out.silent, ['fal']);
+  });
+
+  test('the command prints silent=<providers> and the report and title name them', () => {
+    const f = entry({ model: 'q1', provider: 'fal', verifiedOn: utcDate(1) });
+    const k = entry({ model: 'q2', provider: 'kie', verifiedOn: utcDate(1) });
+    const out = cli({ prices: table(f, k), checkJson: checkNow(result(f, 'unavailable', null, { reason: 'fal answered HTTP 403' }),
+      result(k, 'same', 0.04)) });
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stdout, /^silent=fal$/m);
+    assert.match(out.outputs.title, /fal/);
+    assert.match(out.reportOut, /no price from fal/i);
+  });
+
+  test('silent is empty when every provider answered for something', () => {
+    const k = entry({ model: 'q3', provider: 'kie', verifiedOn: utcDate(1) });
+    const out = cli({ prices: table(k), checkJson: checkNow(result(k, 'same', 0.04)) });
+    assert.match(out.stdout, /^silent=$/m);
   });
 });

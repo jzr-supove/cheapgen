@@ -6,6 +6,7 @@ import { loadKiePriceList, kieUnitPrice } from '../providers/kie-price-list.js';
 import { liveToPricing, hasLivePrice } from '../providers/fal.js';
 import { loadReplicatePricing, replicateUnitPrice } from '../providers/replicate-pricing.js';
 import { buildCanonicalRequest, DEFAULTS } from '../request.js';
+import { entryFor } from '../catalog.js';
 
 export const SAME_WITHIN = 0.005;
 const STATUSES = ['same', 'changed', 'missing', 'unavailable', 'unchecked'];
@@ -74,17 +75,27 @@ export async function checkPrices(app, entries) {
 const falComparable = (app, e) => e.provider === 'fal' && unitPriceOf(e.pricing) !== null && hasLivePrice(e)
   && Boolean(app.catalog.models[e.model]?.providers.fal);
 
-const falEndpoint = (app, e) => endpointPath(requestFor(app.catalog, e, app.io.cwd), app.catalog.models[e.model].providers.fal);
+const falEndpoint = (app, e) => {
+  const request = requestFor(app.catalog, e, app.io.cwd);
+  return endpointPath(request, entryFor(app.catalog, 'fal', request));
+};
 
-/** Every fal price the check needs, in one request; empty when fal doesn't answer. */
+/** Every fal price the check needs, in one request, and why fal gave none (null when it answered). */
 async function loadFalPrices(app, entries, base) {
   const wanted = entries.filter((e) => falComparable(app, e));
-  if (!app.keys.fal || wanted.length === 0) return new Map();
+  if (!app.keys.fal || wanted.length === 0) return { prices: new Map(), failure: null };
   try {
-    return await ADAPTERS.fal.unitPrices(wanted.map((e) => falEndpoint(app, e)), { ...base, key: app.keys.fal });
+    return await ADAPTERS.fal.priceLookup(wanted.map((e) => falEndpoint(app, e)), { ...base, key: app.keys.fal });
   } catch {
-    return new Map();
+    return { prices: new Map(), failure: 'no answer' };
   }
+}
+
+/** Why fal's pricing API gave no price for an entry. */
+function falUnavailable(failure) {
+  if (failure === 'no answer') return 'fal\'s pricing API didn\'t answer';
+  if (failure) return `fal's pricing API answered ${failure}`;
+  return 'no usable price from fal\'s pricing API';
 }
 
 async function checkOne(app, e, base, out, compare, falPrices) {
@@ -112,7 +123,8 @@ async function checkOne(app, e, base, out, compare, falPrices) {
   if (!key) return out('unchecked', { reason: 'needs a key' });
   const ctx = { ...base, key };
   const request = requestFor(app.catalog, e, app.io.cwd);
-  const entry = app.catalog.models[e.model].providers[e.provider];
+  // An image edit needs the provider's edit block (endpoint, image field), which entryFor attaches.
+  const entry = entryFor(app.catalog, e.provider, request);
   if (!entry) return out('unchecked', { reason: `${e.provider} doesn't list ${e.model}` });
 
   // Both price one whole request: WaveSpeed's price API and Higgsfield's estimate endpoint.
@@ -127,8 +139,8 @@ async function checkOne(app, e, base, out, compare, falPrices) {
 
   if (e.provider === 'fal') {
     if (!hasLivePrice(e)) return out('unchecked', { reason: 'fal\'s pricing API gives only the base price' });
-    const p = falPrices.get(endpointPath(request, entry));
-    if (!p) return out('unavailable', { reason: 'no usable price from fal\'s pricing API' });
+    const p = falPrices.prices.get(endpointPath(request, entry));
+    if (!p) return out('unavailable', { reason: falUnavailable(falPrices.failure) });
     const pricing = liveToPricing(p.unit, p.unitPrice, e.pricing);
     if (!pricing || pricing.type !== e.pricing.type) {
       return out('unchecked', { reason: `fal prices this per ${p.unit}, which doesn't match a ${e.pricing.type} price` });

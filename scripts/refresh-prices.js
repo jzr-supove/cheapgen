@@ -8,7 +8,7 @@
 //   again), only when it differs.
 // - <full-out.json> gets the full table: the safe one plus the larger changes, for review.
 // - <report.md> gets the report, which is also appended to $GITHUB_STEP_SUMMARY when set.
-// - Prints `committed=`, `held=`, `missing=` and `title=` lines for $GITHUB_OUTPUT.
+// - Prints `committed=`, `held=`, `missing=`, `silent=` and `title=` lines for $GITHUB_OUTPUT.
 // Exits 1 and writes nothing when an input isn't usable, so a broken check fails the job.
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -45,13 +45,15 @@ const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Da
  * @param {{ results: object[] }} check   `prices --check --json` output
  * @param {{ today: string, maxChange?: number, reverifyAfterDays?: number, reviewProviders?: string[] }} opts
  * @returns {{ safe: object, full: object, applied: object[], held: object[], reverified: number,
- *             missing: object[], unavailable: object[] }}
+ *             missing: object[], unavailable: object[], silent: string[] }}
+ *   `silent`: providers that gave no price at all (every row checked there was unavailable), which
+ *   usually means a broken or under-permitted key.
  */
 export function applyCheck(prices, check, { today, maxChange = 0.5, reverifyAfterDays = 7, reviewProviders = ACCOUNT_PRICED }) {
   const byId = new Map(check.results.map((r) => [identity(r), r]));
   const safe = structuredClone(prices);
   const full = structuredClone(prices);
-  const out = { safe, full, applied: [], held: [], reverified: 0, missing: [], unavailable: [] };
+  const out = { safe, full, applied: [], held: [], reverified: 0, missing: [], unavailable: [], silent: [] };
 
   prices.entries.forEach((e, i) => {
     const r = byId.get(identity(e));
@@ -84,6 +86,9 @@ export function applyCheck(prices, check, { today, maxChange = 0.5, reverifyAfte
       out.held.push(change);
     }
   });
+  const answered = new Set(check.results.filter((r) => ['same', 'changed', 'missing'].includes(r.status)).map((r) => r.provider));
+  const failed = new Set(check.results.filter((r) => r.status === 'unavailable').map((r) => r.provider));
+  out.silent = [...failed].filter((p) => !answered.has(p)).sort();
   return out;
 }
 
@@ -95,7 +100,7 @@ const changeTable = (rows) => ['| Provider | Model | Options | Was | Now | Unit 
  * @returns {{ title: string, body: string }}
  */
 export function buildReport(result, check, { today, maxChange = 0.5 }) {
-  const { applied, held, missing, unavailable, reverified } = result;
+  const { applied, held, missing, unavailable, reverified, silent = [] } = result;
   const pct = `${Math.round(maxChange * 100)}%`;
   const lines = [
     `Price refresh, ${today}.`,
@@ -106,6 +111,10 @@ export function buildReport(result, check, { today, maxChange = 0.5 }) {
     `- missing: ${missing.length}`,
     `- unavailable: ${unavailable.length}`,
   ];
+  if (silent.length) {
+    lines.push('', `**No price from ${silent.map(clean).join(', ')}.** Every price checked there was unavailable. `
+      + 'Check that provider\'s repository secret: it may be missing, expired, or lack the permission to read prices.');
+  }
   if (applied.length) lines.push('', '### Applied', '', ...changeTable(applied));
   if (held.length) {
     lines.push('', '### Held for review', '',
@@ -128,7 +137,8 @@ export function buildReport(result, check, { today, maxChange = 0.5 }) {
     for (const [key, n] of unchecked) lines.push(`- ${key} (${n})`);
   }
   lines.push('', 'Prices are estimates; each provider\'s bill is authoritative.');
-  const title = clean(`Price refresh ${today}: ${applied.length} applied, ${held.length} held, ${missing.length} missing`);
+  const title = clean(`Price refresh ${today}: ${applied.length} applied, ${held.length} held, ${missing.length} missing`
+    + (silent.length ? `, no price from ${silent.join(', ')}` : ''));
   return { title, body: `${lines.join('\n')}\n` };
 }
 
@@ -182,7 +192,8 @@ function cli(argv) {
   fs.writeFileSync(fullFile, format(result.full));
   fs.writeFileSync(reportFile, report.body);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.body);
-  process.stdout.write(`committed=${committed}\nheld=${result.held.length}\nmissing=${result.missing.length}\ntitle=${report.title}\n`);
+  process.stdout.write(`committed=${committed}\nheld=${result.held.length}\nmissing=${result.missing.length}\n`
+    + `silent=${result.silent.map(clean).join(',')}\ntitle=${report.title}\n`);
   return 0;
 }
 
