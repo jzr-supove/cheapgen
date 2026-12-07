@@ -1,0 +1,29 @@
+# Runs the test suite on every push and pull request. The tests make no network calls and need no
+# keys. Commits pushed by the price-refresh workflow don't start it (GitHub doesn't run workflows
+# for pushes made with its own token); that workflow runs the tests itself before pushing.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - run: npm test

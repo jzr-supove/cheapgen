@@ -4,6 +4,10 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/cheapgen"><img src="https://img.shields.io/npm/v/cheapgen?label=npm&color=FF7A1A" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/cheapgen"><img src="https://img.shields.io/npm/dm/cheapgen?label=downloads&color=FF7A1A" alt="npm downloads a month"></a>
+  <a href="https://github.com/jzr-supove/cheapgen/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jzr-supove/cheapgen/test.yml?branch=main&label=tests" alt="Tests"></a>
+  <a href="https://github.com/jzr-supove/cheapgen/actions/workflows/price-refresh.yml"><img src="https://img.shields.io/github/actions/workflow/status/jzr-supove/cheapgen/price-refresh.yml?branch=main&label=prices%20checked%20daily" alt="Prices checked daily"></a>
+  <a href="https://github.com/jzr-supove/cheapgen/stargazers"><img src="https://img.shields.io/github/stars/jzr-supove/cheapgen?color=FF7A1A" alt="GitHub stars"></a>
   <a href="https://github.com/jzr-supove/cheapgen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF7A1A" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/node-22%2B-FF7A1A" alt="Node.js 22 or newer">
   <img src="https://img.shields.io/badge/dependencies-0-FF7A1A" alt="No dependencies">
@@ -12,18 +16,12 @@
 Several API providers sell the same AI video and image models at different prices. `cheapgen`
 prices your request on each provider you have a key for and sends it to the cheapest one.
 
-```console
-$ cheapgen quote seedance-2.0 --res 720p --duration 5
-seedance-2.0 · text-to-video · 720p · 5s · 16:9 · audio on
-  higgsfield  $0.867  live 2026-12-05     ← run would use this
-  replicate   $0.900  bundled 2026-11-21
-  kie         $1.025  live 2026-12-05
-  wavespeed   $1.080  live 2026-12-05
-  fal         $1.512  bundled 2026-11-21
-```
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/quote.svg" alt="cheapgen quote seedance-2.5 at 720p for 5 seconds lists five providers, cheapest first, and marks the one a run would use" width="100%">
+</p>
 
-The same model and the same request: $0.87 on the cheapest provider that day, $1.51 on the
-dearest.
+Same model, same request, five prices. Which provider is cheapest depends on the model and the
+resolution, so cheapgen checks every time.
 
 It works with [Kie](https://kie.ai), [Replicate](https://replicate.com),
 [WaveSpeed](https://wavespeed.ai), [fal](https://fal.ai) and the
@@ -39,7 +37,7 @@ Claude Code, Codex, GitHub Copilot or Cursor.
   <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/routing.svg" alt="Your request is priced on every provider and sent to the cheapest. If that provider refuses it, the next cheapest is tried. If it is unclear whether a job was created, cheapgen stops." width="100%">
 </p>
 
-## Quick start
+## Installation
 
 You need [Node.js](https://nodejs.org) 22 or newer. There are no other dependencies.
 
@@ -48,7 +46,34 @@ npm install -g cheapgen
 
 # Add a key from at least one provider: kie, replicate, wavespeed, fal or higgsfield
 cheapgen config set-key kie
+```
 
+`set-key` asks for the key and hides what you type. Environment variables work too. A Higgsfield
+key has two parts. [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md)
+has the details.
+
+## Use with AI agents
+
+A coding agent can quote and run generations for you. It quotes first and asks before spending
+anything.
+
+```sh
+# The skill, for the agents on your computer
+cheapgen skill install
+
+# Or the plugin for Claude Code, inside a session (no install needed)
+/plugin marketplace add jzr-supove/cheapgen
+/plugin install cheapgen@cheapgen
+```
+
+There are plugins for Codex, GitHub Copilot, Cursor, Antigravity and Gemini CLI too, and an MCP
+server (`cheapgen mcp`) for apps that use MCP tools.
+[Use with AI agents](https://github.com/jzr-supove/cheapgen/blob/main/docs/agents.md) covers all
+three.
+
+## Usage
+
+```sh
 # What would it cost, and where? Sends nothing to generate.
 cheapgen quote seedance-2.0-mini --res 480p --duration 4
 
@@ -56,9 +81,23 @@ cheapgen quote seedance-2.0-mini --res 480p --duration 4
 cheapgen run seedance-2.0-mini --prompt "a paper boat on a pond" --res 480p --duration 4 --wait
 ```
 
-`set-key` asks for the key and hides what you type. Environment variables work too. A Higgsfield
-key has two parts. [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md)
-has the details.
+## Who is cheapest
+
+Each model and option on each provider, cheapest highlighted. No provider is cheapest for
+everything, so connecting more than one pays off.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/cheapest-video.svg" alt="Price of a 5-second clip for each Seedance video model and resolution on each provider, cheapest highlighted" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/cheapest-images.svg" alt="Price of one image for each image model and size on each provider, cheapest highlighted" width="100%">
+</p>
+
+- **Kept current.** These come from cheapgen's price table, which is checked against every
+  provider each day. The images are redrawn whenever a price changes.
+- **Your price may differ.** Some providers give account discounts, and inputs such as a first
+  frame or reference images change some prices. `cheapgen quote` prices your exact request.
 
 ## What it can do
 
@@ -106,8 +145,8 @@ Start from `cheapgen run <model> --prompt "..."` and add:
 
 `cheapgen models` shows the same list, with the providers you have a key for marked.
 
-- **4K video** (`--res 4k`) costs about $1 to $1.10 a second at the cheapest provider. The file is
-  10-bit H.265/HEVC, which some players can't open; VLC and mpv can.
+- **4K video** (`--res 4k`) is the dearest option; [Who is cheapest](#who-is-cheapest) has today's
+  prices. The file is 10-bit H.265/HEVC, which some players can't open; VLC and mpv can.
 - **Upscaled 1080p and 4K.** WaveSpeed also sells these for the mini, fast and flash models,
   upscaled from 720p. They are off by default; see
   [Configuration](https://github.com/jzr-supove/cheapgen/blob/main/docs/configuration.md#upscaled-resolutions).
@@ -127,8 +166,8 @@ Start from `cheapgen run <model> --prompt "..."` and add:
 
 Every price is an estimate and is shown with its source and date. Kie, WaveSpeed, fal and
 Higgsfield prices are read live when possible. Otherwise cheapgen uses its price table, which is
-checked against the providers' live prices daily and downloaded at most once a day, so you get current prices
-without upgrading
+checked against the providers' live prices daily and downloaded at most once a day, so you get
+current prices without upgrading
 ([turn it off](https://github.com/jzr-supove/cheapgen/blob/main/docs/configuration.md#price-updates)).
 Your provider's bill is authoritative.
 
@@ -150,25 +189,6 @@ docs. On Replicate the reference request was accepted, but the model refused the
 [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md#what-has-been-tried-with-real-runs)
 has the full notes.
 
-## Use with AI agents
-
-A coding agent can quote and run generations for you. It quotes first and asks before spending
-anything.
-
-```sh
-# The skill, for the agents on your computer
-cheapgen skill install
-
-# Or the plugin for Claude Code, inside a session (no install needed)
-/plugin marketplace add jzr-supove/cheapgen
-/plugin install cheapgen@cheapgen
-```
-
-There are plugins for Codex, GitHub Copilot, Cursor, Antigravity and Gemini CLI too, and an MCP
-server (`cheapgen mcp`) for apps that use MCP tools.
-[Use with AI agents](https://github.com/jzr-supove/cheapgen/blob/main/docs/agents.md) covers all
-three.
-
 ## Guides
 
 - [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md): keys, prices, balances, what has been tried
@@ -182,6 +202,7 @@ three.
 
 ```sh
 npm test
+node scripts/readme-images.js   # redraw the price images after editing data/prices.json
 ```
 
 Tests make no network calls and spend no credits.

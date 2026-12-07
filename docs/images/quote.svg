@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 288" width="960" height="288" role="img" aria-labelledby="quote-title quote-desc">
+  <title id="quote-title">cheapgen quote seedance-2.5 --res 720p --duration 5</title>
+  <desc id="quote-desc">seedance-2.5 · text-to-video · 720p · 5s · 16:9 · audio on.   replicate   $1.156  bundled 2026-12-07  ← run would use this.   higgsfield  $1.323  bundled 2026-12-07.   kie         $1.575  bundled 2026-12-07.   wavespeed   $1.620  bundled 2026-12-07.   fal         $2.311  bundled 2026-11-21. A run would use replicate.</desc>
+  <rect width="960" height="288" rx="16" fill="#16110D"/>
+  <rect x="16" y="16" width="928" height="256" rx="10" fill="#1F1813" stroke="#3A2C21"/>
+  <circle cx="40" cy="38" r="6" fill="#3A2C21"/><circle cx="60" cy="38" r="6" fill="#3A2C21"/><circle cx="80" cy="38" r="6" fill="#3A2C21"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="16" fill="#FBF1E6">
+    <text x="40" y="78"><tspan fill="#FF7A1A">$</tspan> cheapgen quote seedance-2.5 --res 720p --duration 5</text>
+    <text x="40" y="104" fill="#B8A696">seedance-2.5 · text-to-video · 720p · 5s · 16:9 · audio on</text>
+    <text x="40" y="130" xml:space="preserve">  <tspan fill="#FF7A1A" font-weight="700">replicate</tspan>   <tspan fill="#FF7A1A" font-weight="700">$1.156</tspan>  <tspan fill="#8A7767">bundled 2026-12-07</tspan><tspan fill="#FFB273">  ← run would use this</tspan></text>
+    <text x="40" y="156" xml:space="preserve">  <tspan fill="#FBF1E6">higgsfield</tspan>  <tspan fill="#FBF1E6">$1.323</tspan>  <tspan fill="#8A7767">bundled 2026-12-07</tspan><tspan fill="#FFB273"></tspan></text>
+    <text x="40" y="182" xml:space="preserve">  <tspan fill="#FBF1E6">kie</tspan>         <tspan fill="#FBF1E6">$1.575</tspan>  <tspan fill="#8A7767">bundled 2026-12-07</tspan><tspan fill="#FFB273"></tspan></text>
+    <text x="40" y="208" xml:space="preserve">  <tspan fill="#FBF1E6">wavespeed</tspan>   <tspan fill="#FBF1E6">$1.620</tspan>  <tspan fill="#8A7767">bundled 2026-12-07</tspan><tspan fill="#FFB273"></tspan></text>
+    <text x="40" y="234" xml:space="preserve">  <tspan fill="#FBF1E6">fal</tspan>         <tspan fill="#FBF1E6">$2.311</tspan>  <tspan fill="#8A7767">bundled 2026-11-21</tspan><tspan fill="#FFB273"></tspan></text>
+  </g>
+</svg>

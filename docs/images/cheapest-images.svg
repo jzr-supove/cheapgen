@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 648" width="960" height="648" role="img" aria-labelledby="images-title images-desc">
+  <title id="images-title">Images: price of one image</title>
+  <desc id="images-desc">Images: price of one image, 16:9, text-to-image, as of 2026-12-07. Cheapest: Kie 15, Replicate 0, WaveSpeed 1, fal 0, Higgsfield 0 of 16.</desc>
+  <rect width="960" height="648" rx="16" fill="#16110D"/>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
+    <text x="40" y="46" font-size="18" font-weight="700" fill="#FBF1E6">Images: price of one image</text>
+    <text x="920" y="46" text-anchor="end" fill="#B8A696">16:9, text-to-image</text>
+    <text x="40" y="88" font-weight="600" fill="#B8A696">Model</text>
+    <text x="250" y="88" font-weight="600" fill="#B8A696">Size</text>
+    <text x="370" y="88" text-anchor="middle" font-weight="600" fill="#B8A696">Kie</text>
+    <text x="486" y="88" text-anchor="middle" font-weight="600" fill="#B8A696">Replicate</text>
+    <text x="602" y="88" text-anchor="middle" font-weight="600" fill="#B8A696">WaveSpeed</text>
+    <text x="718" y="88" text-anchor="middle" font-weight="600" fill="#B8A696">fal</text>
+    <text x="834" y="88" text-anchor="middle" font-weight="600" fill="#B8A696">Higgsfield</text>
+    <line x1="32" x2="928" y1="98" y2="98" stroke="#3A2C21"/>
+    <text x="40" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">seedream-5.5</text>
+    <text x="250" y="123" fill="#B8A696">1K</text>
+    <rect x="320" y="106" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.018</text>
+    <text x="486" y="123" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="602" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.019</text>
+    <text x="718" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.030</text>
+    <text x="834" y="123" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="153" fill="#B8A696">1.5K</text>
+    <rect x="320" y="136" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="153" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.018</text>
+    <text x="486" y="153" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="602" y="153" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.019</text>
+    <text x="718" y="153" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.030</text>
+    <text x="834" y="153" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="183" fill="#B8A696">2K</text>
+    <rect x="320" y="166" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="183" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.032</text>
+    <text x="486" y="183" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="602" y="183" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.033</text>
+    <text x="718" y="183" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.052</text>
+    <text x="834" y="183" text-anchor="middle" fill="#8A7767">—</text>
+    <line x1="32" x2="928" y1="192" y2="192" stroke="#3A2C21"/>
+    <text x="40" y="213" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">seedream-5-pro</text>
+    <text x="250" y="213" fill="#B8A696">1K</text>
+    <rect x="320" y="196" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.035</text>
+    <text x="486" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.045</text>
+    <text x="602" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.041</text>
+    <text x="718" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.068</text>
+    <text x="834" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.054</text>
+    <text x="250" y="243" fill="#B8A696">2K</text>
+    <rect x="320" y="226" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="243" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.070</text>
+    <text x="486" y="243" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.090</text>
+    <text x="602" y="243" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.081</text>
+    <text x="718" y="243" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.135</text>
+    <text x="834" y="243" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.108</text>
+    <line x1="32" x2="928" y1="252" y2="252" stroke="#3A2C21"/>
+    <text x="40" y="273" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">seedream-5-lite</text>
+    <text x="250" y="273" fill="#B8A696">2K</text>
+    <rect x="320" y="256" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.028</text>
+    <text x="486" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="602" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="718" y="273" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="834" y="273" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="303" fill="#B8A696">3K</text>
+    <rect x="320" y="286" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="303" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.028</text>
+    <text x="486" y="303" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="602" y="303" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="718" y="303" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="834" y="303" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="333" fill="#B8A696">4K</text>
+    <rect x="320" y="316" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="333" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.028</text>
+    <text x="486" y="333" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="602" y="333" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="718" y="333" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="834" y="333" text-anchor="middle" fill="#8A7767">—</text>
+    <line x1="32" x2="928" y1="342" y2="342" stroke="#3A2C21"/>
+    <text x="40" y="363" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">nano-banana-2.1</text>
+    <text x="250" y="363" fill="#B8A696">1K</text>
+    <rect x="320" y="346" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="363" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.020</text>
+    <text x="486" y="363" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.034</text>
+    <text x="602" y="363" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.036</text>
+    <text x="718" y="363" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.040</text>
+    <text x="834" y="363" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="393" fill="#B8A696">2K</text>
+    <rect x="320" y="376" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="393" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.030</text>
+    <text x="486" y="393" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.050</text>
+    <text x="602" y="393" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.054</text>
+    <text x="718" y="393" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.059</text>
+    <text x="834" y="393" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="423" fill="#B8A696">4K</text>
+    <rect x="320" y="406" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="423" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.045</text>
+    <text x="486" y="423" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.113</text>
+    <text x="602" y="423" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.121</text>
+    <text x="718" y="423" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.134</text>
+    <text x="834" y="423" text-anchor="middle" fill="#8A7767">—</text>
+    <line x1="32" x2="928" y1="432" y2="432" stroke="#3A2C21"/>
+    <text x="40" y="453" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">nano-banana-pro</text>
+    <text x="250" y="453" fill="#B8A696">1K</text>
+    <rect x="320" y="436" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="453" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.090</text>
+    <text x="486" y="453" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.150</text>
+    <text x="602" y="453" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.126</text>
+    <text x="718" y="453" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.150</text>
+    <text x="834" y="453" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="483" fill="#B8A696">2K</text>
+    <rect x="320" y="466" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="483" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.090</text>
+    <text x="486" y="483" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.150</text>
+    <text x="602" y="483" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.126</text>
+    <text x="718" y="483" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.150</text>
+    <text x="834" y="483" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="513" fill="#B8A696">4K</text>
+    <rect x="320" y="496" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="513" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.120</text>
+    <text x="486" y="513" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.300</text>
+    <text x="602" y="513" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.216</text>
+    <text x="718" y="513" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.300</text>
+    <text x="834" y="513" text-anchor="middle" fill="#8A7767">—</text>
+    <line x1="32" x2="928" y1="522" y2="522" stroke="#3A2C21"/>
+    <text x="40" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">flux-2-pro</text>
+    <text x="250" y="543" fill="#B8A696">1K</text>
+    <rect x="320" y="526" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="370" y="543" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.025</text>
+    <text x="486" y="543" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.030</text>
+    <text x="602" y="543" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.030</text>
+    <text x="718" y="543" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.030</text>
+    <text x="834" y="543" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="250" y="573" fill="#B8A696">2K</text>
+    <text x="370" y="573" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.035</text>
+    <text x="486" y="573" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.075</text>
+    <rect x="552" y="556" width="100" height="26" rx="6" fill="#2E1D10" stroke="#FF7A1A"/>
+    <text x="602" y="573" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.030</text>
+    <text x="718" y="573" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.060</text>
+    <text x="834" y="573" text-anchor="middle" fill="#8A7767">—</text>
+    <text x="40" y="622" fill="#8A7767">Cheapest highlighted. — means not offered. From the daily-checked price table, as of 2026-12-07. Your account's price may differ.</text>
+  </g>
+</svg>
