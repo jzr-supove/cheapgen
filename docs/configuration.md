@@ -58,7 +58,8 @@ Quotes then mark it `(upscaled 720p)`, and WaveSpeed is the only provider for th
 cheapgen's price table, `data/prices.json`, is checked against the providers' live prices each
 day and updated on GitHub. When you quote, run or list prices, cheapgen downloads that table at
 most once a day and uses each price that is newer than the copy installed with cheapgen. So you
-get current prices without upgrading.
+get current prices without upgrading. A price's date is when it last changed, so an old date on
+a table downloaded in the last 14 days doesn't trigger the "may be out of date" warning.
 
 - **What is sent.** One plain request for
   `https://raw.githubusercontent.com/jzr-supove/cheapgen/main/data/prices.json`. It carries no

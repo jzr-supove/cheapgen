@@ -88,8 +88,16 @@ export async function priceFor({ adapter, request, catalog, ctx, cache, now }) {
   return result({ usd: bundled.usd, source: 'bundled', verifiedOn: bundled.verifiedOn, ageDays: bundled.ageDays });
 }
 
-/** Warnings for bundled prices older than 14 days. */
-export function staleWarnings(quotes) {
+/**
+ * Warnings for bundled prices older than 14 days. None when the table was downloaded from GitHub
+ * within 14 days (`tableFetchedAt`): the daily job only re-dates a price when it changes, so an
+ * old date there means "unchanged since", not "not checked since".
+ */
+export function staleWarnings(quotes, { tableFetchedAt = null, now = null } = {}) {
+  if (tableFetchedAt && now) {
+    const age = now.getTime() - Date.parse(tableFetchedAt);
+    if (age >= 0 && age <= STALE_AFTER_DAYS * DAY_MS) return [];
+  }
   const byDate = new Map();
   for (const q of quotes) {
     if (q.source === 'bundled' && q.ageDays > STALE_AFTER_DAYS) {

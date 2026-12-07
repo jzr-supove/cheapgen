@@ -1,11 +1,10 @@
 // scripts/refresh-prices.js turns `prices --check --json` output into an updated price table.
-//   applyCheck(prices, check, { today, maxChange = 0.5, reverifyAfterDays = 7 })
-//     -> { safe, full, applied, held, reverified, missing, unavailable }
+//   applyCheck(prices, check, { today, maxChange = 0.5, reviewProviders })
+//     -> { safe, full, applied, held, missing, unavailable, silent }
 //   node scripts/refresh-prices.js <check.json> <prices.json> <full-out.json> <report.md>
 // The pure function is tested in memory; the command with child processes and temp dirs (no network).
 //
 // The spec doesn't fix the fields of the items in `applied`, `held`, `missing` and `unavailable`, or
-// whether `reverified` is a count or a list, so those are checked through helpers that accept both.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -60,10 +59,10 @@ const moved = (bundled, live, { model = 'mv', type = 'perSecond', ...rest } = {}
 // ---------------------------------------------------------------------------------------------
 
 describe('applyCheck: result shape', () => {
-  test('returns safe, full, applied, held, reverified, missing and unavailable', async () => {
+  test('returns safe, full, applied, held, missing, unavailable and silent', async () => {
     const e = entry({ model: 'shape' });
     const out = await apply([e], [result(e, 'same', 0.04)]);
-    assert.deepEqual(Object.keys(out).sort(), ['applied', 'full', 'held', 'missing', 'reverified', 'safe', 'silent', 'unavailable']);
+    assert.deepEqual(Object.keys(out).sort(), ['applied', 'full', 'held', 'missing', 'safe', 'silent', 'unavailable']);
     assert.equal(out.safe.schemaVersion, 1);
     assert.ok(Array.isArray(out.safe.entries) && Array.isArray(out.full.entries));
     for (const k of ['applied', 'held', 'missing', 'unavailable', 'silent']) assert.ok(Array.isArray(out[k]), k);
@@ -76,7 +75,6 @@ describe('applyCheck: result shape', () => {
     assert.deepEqual(out.safe, input);
     assert.deepEqual(out.full, input);
     assert.equal(out.applied.length + out.held.length + out.missing.length + out.unavailable.length, 0);
-    assert.equal(count(out.reverified), 0);
   });
 });
 
@@ -201,43 +199,15 @@ describe('applyCheck: the maxChange boundary', () => {
   });
 });
 
-describe('applyCheck: same (reverify)', () => {
-  const sameEntry = (model, verifiedOn) => entry({ model, verifiedOn });
-  const run = (verifiedOnByModel, options, today = TODAY) => {
-    const entries = Object.entries(verifiedOnByModel).map(([model, v]) => sameEntry(model, v));
-    return applyCheck(table(...entries), check(...entries.map((e) => result(e, 'same', 0.0401))), { today, ...options });
-  };
-
-  test('3 days old is left alone, 10 days old gets today; both safe and full; the price stays', async () => {
-    const out = await run({ recent: '2026-12-05', old: '2026-11-28' });
-    for (const t of [out.safe, out.full]) {
-      assert.equal(byModel(t, 'recent')[0].verifiedOn, '2026-12-05');
-      assert.equal(byModel(t, 'old')[0].verifiedOn, TODAY);
-      assert.deepEqual(byModel(t, 'old')[0].pricing, { type: 'perSecond', usd: 0.04 }, 'the table price, not the live 0.0401');
-    }
-    assert.equal(count(out.reverified), 1);
-    assert.equal(out.applied.length, 0);
-  });
-
-  test('exactly 7 days old is bumped, 6 days old is not', async () => {
-    const out = await run({ seven: '2026-12-01', six: '2026-12-02' });
-    assert.equal(byModel(out.safe, 'seven')[0].verifiedOn, TODAY);
-    assert.equal(byModel(out.safe, 'six')[0].verifiedOn, '2026-12-02');
-    assert.equal(count(out.reverified), 1);
-  });
-
-  test('the age is counted in calendar days across a month boundary', async () => {
-    const out = await run({ seven: '2026-11-26', six: '2026-11-27' }, {}, '2026-12-03');
-    assert.equal(byModel(out.safe, 'seven')[0].verifiedOn, '2026-12-03');
-    assert.equal(byModel(out.safe, 'six')[0].verifiedOn, '2026-11-27');
-  });
-
-  test('reverifyAfterDays is an option', async () => {
-    const out = await run({ recent: '2026-12-05' }, { reverifyAfterDays: 2 });
-    assert.equal(byModel(out.safe, 'recent')[0].verifiedOn, TODAY);
-    const never = await run({ old: '2026-11-28' }, { reverifyAfterDays: 30 });
-    assert.equal(byModel(never.safe, 'old')[0].verifiedOn, '2026-11-28');
-    assert.equal(count(never.reverified), 0);
+describe('applyCheck: same', () => {
+  // A price gets a new date only when it changes: an unchanged price never makes a commit.
+  test('an unchanged price keeps its date, however old, in safe and full', async () => {
+    const recent = entry({ model: 'recent', verifiedOn: '2026-12-05' });
+    const old = entry({ model: 'old', verifiedOn: '2025-01-01' });
+    const out = await apply([recent, old], [result(recent, 'same', 0.0401), result(old, 'same', 0.04)]);
+    assert.deepEqual(out.safe.entries, [recent, old]);
+    assert.deepEqual(out.full.entries, [recent, old]);
+    assert.equal(out.applied.length + out.held.length, 0);
   });
 });
 
@@ -253,7 +223,6 @@ describe('applyCheck: missing, unavailable and unchecked', () => {
     const out = await run();
     assert.deepEqual(out.safe.entries, Object.values(rows));
     assert.deepEqual(out.full.entries, Object.values(rows));
-    assert.equal(count(out.reverified), 0);
   });
 
   test('missing and unavailable are listed, unchecked is not', async () => {
@@ -339,7 +308,6 @@ describe('applyCheck: purity and formatting', () => {
     const expected = clone(input);
     expected.entries[0].pricing.usd = 0.045;
     expected.entries[0].verifiedOn = TODAY;
-    expected.entries[2].verifiedOn = TODAY;     // p3 was verified on 2026-11-01 and is the same
     assert.equal(fmt(out.safe), fmt(expected), 'byte for byte, as JSON.stringify(x, null, 2) + newline');
   });
 });
@@ -436,14 +404,13 @@ describe('command: files and outputs', () => {
     assert.ok(out.reportOut !== null && out.reportOut.length > 0);
   });
 
-  test('a `same` entry verified 10 days ago is bumped (committed=true), one verified 3 days ago is not', () => {
-    const old = entry({ model: 'c4-old', verifiedOn: utcDate(10) });
-    const recent = entry({ model: 'c4-recent', verifiedOn: utcDate(3) });
-    const { out, today } = onOneDay((today) => ({ today,
-      out: cli({ prices: table(old, recent), checkJson: checkNow(result(old, 'same', 0.04), result(recent, 'same', 0.04)) }) }));
+  test('unchanged prices, even old ones, leave prices.json byte for byte: committed=false', () => {
+    const old = entry({ model: 'c4-old', verifiedOn: utcDate(30) });
+    const input = fmt(table(old));
+    const out = cli({ pricesText: input, checkJson: checkNow(result(old, 'same', 0.04)) });
     assert.equal(out.status, 0, out.stderr);
-    assert.equal(out.pricesOut, fmt(table({ ...old, verifiedOn: today }, recent)));
-    assert.match(out.stdout, /^committed=true$/m);
+    assert.equal(out.pricesOut, input);
+    assert.match(out.stdout, /^committed=false$/m);
   });
 
   test('missing=<n> counts missing entries; unavailable ones are not counted', () => {
@@ -664,10 +631,11 @@ describe('applyCheck: account-priced providers go to review', () => {
     });
   }
 
-  test('an unchanged wavespeed price is still re-dated', async () => {
+  test('an unchanged wavespeed price keeps its date and is not held', async () => {
     const e = entry({ model: 'acct-same', provider: 'wavespeed', verifiedOn: '2026-11-20' });
     const out = await apply([e], [result(e, 'same', 0.04)]);
-    assert.equal(out.safe.entries[0].verifiedOn, TODAY);
+    assert.equal(out.safe.entries[0].verifiedOn, '2026-11-20');
+    assert.equal(out.held.length, 0);
   });
 
   test('reviewProviders is an option: an empty list applies a small wavespeed change', async () => {

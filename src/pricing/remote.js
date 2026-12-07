@@ -127,15 +127,16 @@ const within = (at, ms, now) => typeof at === 'string' && ageOf(at, now) >= 0 &&
  * The latest remote price table: from the cache when it is younger than a day, else downloaded.
  * After a failed download, the cached table of any age, and no new attempt for an hour.
  * @param {{ fetch, sleep, now, homedir }} io
- * @returns {Promise<object|null>} null when there is no usable table
+ * @returns {Promise<{ prices: object, fetchedAt: string } | null>} null when there is no usable table
  */
 export async function loadPriceUpdates(io) {
   const now = io.now();
   const file = cacheFile(io.homedir);
   const cache = readCache(file);
   const cached = usableTable(cache?.prices) ? cache.prices : null;
-  if (cached && within(cache.fetchedAt, UPDATE_TTL_MS, now)) return cached;
-  if (within(cache?.failedAt, RETRY_AFTER_MS, now) || within(failures.get(file), RETRY_AFTER_MS, now)) return cached;
+  const fromCache = cached ? { prices: cached, fetchedAt: cache.fetchedAt } : null;
+  if (cached && within(cache.fetchedAt, UPDATE_TTL_MS, now)) return fromCache;
+  if (within(cache?.failedAt, RETRY_AFTER_MS, now) || within(failures.get(file), RETRY_AFTER_MS, now)) return fromCache;
 
   let table = null;
   try {
@@ -146,18 +147,23 @@ export async function loadPriceUpdates(io) {
   if (table) {
     failures.delete(file);
     writeCache(file, { fetchedAt: now.toISOString(), prices: table });
-    return table;
+    return { prices: table, fetchedAt: now.toISOString() };
   }
   failures.set(file, now.toISOString());
   writeCache(file, { ...(cached ? { fetchedAt: cache.fetchedAt, prices: cached } : {}), failedAt: now.toISOString() });
-  return cached;
+  return fromCache;
 }
 
-/** Merges the latest remote prices into the app's catalog, when updates are on. Never throws. */
+/**
+ * Merges the latest remote prices into the app's catalog, when updates are on, and sets
+ * `app.priceTableFetchedAt` to when that table was downloaded. Never throws.
+ */
 export async function applyPriceUpdates(app) {
   if (!priceUpdatesEnabled(app.io.env, app.config)) return;
   try {
     const remote = await loadPriceUpdates(app.io);
-    if (remote) app.catalog.prices = mergePriceUpdates(app.catalog.prices, remote, app.io.now());
+    if (!remote) return;
+    app.catalog.prices = mergePriceUpdates(app.catalog.prices, remote.prices, app.io.now());
+    app.priceTableFetchedAt = remote.fetchedAt;
   } catch { /* the installed table stays in use */ }
 }

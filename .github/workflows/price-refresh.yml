@@ -1,7 +1,8 @@
 # Daily price refresh: checks every price in data/prices.json against the provider's live source
 # and keeps the table current. Installed copies of cheapgen read this file from main once a day.
 #
-# - Changes within 50%, and dates of prices that were checked again, are committed to main.
+# - Price changes within 50% are committed to main. An unchanged price keeps its date, so a day
+#   without changes makes no commit.
 # - Larger changes, and every WaveSpeed or Higgsfield change (their price APIs answer with the
 #   checking account's own price), go into one pull request from the price-refresh branch. Close
 #   it by hand when it is no longer needed; the next run with held changes opens a new one.
@@ -71,7 +72,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/prices.json
           git commit -m "Refresh prices from the providers ($(date -u +%F))" \
-            -m "Changes within 50% and dates of prices checked again, from the daily price-refresh workflow."
+            -m "Price changes within 50%, from the daily price-refresh workflow."
           # Someone may have pushed to main during the run: replay this commit on top.
           git pull --rebase origin main
           git push origin HEAD:main

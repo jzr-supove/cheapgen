@@ -44,7 +44,7 @@ export async function quote(app) {
       ...(request.variant ? { variant: request.variant.id } : {}) });
   }
   quotes.sort((a, b) => compareQuotes(a, b, { prefer: app.config.prefer }));
-  const warnings = staleWarnings(quotes);
+  const warnings = staleWarnings(quotes, { tableFetchedAt: app.priceTableFetchedAt, now: app.io.now() });
   if (request.variant) warnings.push(variantWarning(request));
   if (request.autoDuration) warnings.push(`auto duration: prices assume the maximum of ${request.maxDuration} seconds`);
   for (const w of warnings) app.out.warn(w);

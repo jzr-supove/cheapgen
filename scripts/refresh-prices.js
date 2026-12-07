@@ -4,8 +4,8 @@
 //
 //   node scripts/refresh-prices.js <check.json> <prices.json> <full-out.json> <report.md>
 //
-// - <prices.json> is rewritten with the safe table (changes within 50%, dates of prices checked
-//   again), only when it differs.
+// - <prices.json> is rewritten with the safe table (price changes within 50%), only when it
+//   differs. An unchanged price keeps its date, so a day without changes makes no commit.
 // - <full-out.json> gets the full table: the safe one plus the larger changes, for review.
 // - <report.md> gets the report, which is also appended to $GITHUB_STEP_SUMMARY when set.
 // - Prints `committed=`, `held=`, `missing=`, `silent=` and `title=` lines for $GITHUB_OUTPUT.
@@ -13,8 +13,6 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { identity } from '../src/pricing/remote.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The report may be posted publicly: never name the variables that hold keys.
 const KEY_VARS = /\b(KIE_API_KEY|REPLICATE_API_TOKEN|WAVESPEED_API_KEY|FAL_KEY|HIGGSFIELD_API_KEY|HF_API_KEY_ID|HF_API_KEY_SECRET)\b/g;
@@ -38,22 +36,22 @@ function relativeChange(from, to) {
 export const ACCOUNT_PRICED = ['wavespeed', 'higgsfield'];
 
 const UNIT_FIELD = { perSecond: 'usd', perImage: 'usd', perToken: 'usdPer1kTokens' };
-const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 
 /**
  * @param {{ entries: object[] }} prices  the price table (not changed)
  * @param {{ results: object[] }} check   `prices --check --json` output
- * @param {{ today: string, maxChange?: number, reverifyAfterDays?: number, reviewProviders?: string[] }} opts
- * @returns {{ safe: object, full: object, applied: object[], held: object[], reverified: number,
+ * @param {{ today: string, maxChange?: number, reviewProviders?: string[] }} opts
+ * @returns {{ safe: object, full: object, applied: object[], held: object[],
  *             missing: object[], unavailable: object[], silent: string[] }}
+ *   A price gets `verifiedOn = today` only when it changes.
  *   `silent`: providers that gave no price at all (every row checked there was unavailable), which
  *   usually means a broken or under-permitted key.
  */
-export function applyCheck(prices, check, { today, maxChange = 0.5, reverifyAfterDays = 7, reviewProviders = ACCOUNT_PRICED }) {
+export function applyCheck(prices, check, { today, maxChange = 0.5, reviewProviders = ACCOUNT_PRICED }) {
   const byId = new Map(check.results.map((r) => [identity(r), r]));
   const safe = structuredClone(prices);
   const full = structuredClone(prices);
-  const out = { safe, full, applied: [], held: [], reverified: 0, missing: [], unavailable: [], silent: [] };
+  const out = { safe, full, applied: [], held: [], missing: [], unavailable: [], silent: [] };
 
   prices.entries.forEach((e, i) => {
     const r = byId.get(identity(e));
@@ -61,14 +59,6 @@ export function applyCheck(prices, check, { today, maxChange = 0.5, reverifyAfte
     const row = { provider: e.provider, model: e.model, mode: e.mode, when: e.when, unit: r.unit, reason: r.reason ?? null };
     if (r.status === 'missing' || r.status === 'unavailable') {
       out[r.status].push(row);
-      return;
-    }
-    if (r.status === 'same') {
-      if (daysBetween(e.verifiedOn, today) >= reverifyAfterDays) {
-        safe.entries[i].verifiedOn = today;
-        full.entries[i].verifiedOn = today;
-        out.reverified += 1;
-      }
       return;
     }
     const field = UNIT_FIELD[e.pricing?.type];
@@ -100,14 +90,13 @@ const changeTable = (rows) => ['| Provider | Model | Options | Was | Now | Unit 
  * @returns {{ title: string, body: string }}
  */
 export function buildReport(result, check, { today, maxChange = 0.5 }) {
-  const { applied, held, missing, unavailable, reverified, silent = [] } = result;
+  const { applied, held, missing, unavailable, silent = [] } = result;
   const pct = `${Math.round(maxChange * 100)}%`;
   const lines = [
     `Price refresh, ${today}.`,
     '',
     `- applied: ${applied.length}`,
     `- held for review: ${held.length}`,
-    `- checked again, date updated: ${reverified}`,
     `- missing: ${missing.length}`,
     `- unavailable: ${unavailable.length}`,
   ];

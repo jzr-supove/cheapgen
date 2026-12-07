@@ -851,3 +851,47 @@ describe('a failed download is remembered for the hour even when the cache canno
     assert.equal(remoteCalls(e).length, 2);
   });
 });
+
+describe('the stale-price warning when updates are on', () => {
+  // The daily job only re-dates a price when it changes, so an unchanged price grows old. The
+  // warning means "this install's table may be old": quiet when the table came from GitHub within
+  // 14 days, back when it didn't.
+  const LATER = '2026-12-31T00:00:00Z';     // every fixture date is over 14 days old by then
+
+  test('a table downloaded today: old but unchanged prices give no warning', async (t) => {
+    const e = make(t, { now: LATER });
+    const r = await quote(e);
+    assert.equal(r.code, 0, r.stderr);
+    assert.deepEqual(r.json.warnings ?? [], []);
+    assert.equal(remoteCalls(e).length, 1);
+  });
+
+  test('a cached table 10 days old: still no warning', async (t) => {
+    const e = make(t, { now: '2026-12-21T00:00:00Z', remote: [{ status: 200, json: NEWER }, { error: new TypeError('fetch failed') }] });
+    await quote(e);
+    e.setNow(LATER);
+    const r = await quote(e);
+    assert.deepEqual(r.json.warnings ?? [], []);
+  });
+
+  test('a cached table 20 days old and no answer now: the warning is back', async (t) => {
+    const e = make(t, { now: '2026-12-11T00:00:00Z', remote: [{ status: 200, json: NEWER }, { error: new TypeError('fetch failed') }] });
+    await quote(e);
+    e.setNow(LATER);
+    const r = await quote(e);
+    assert.ok((r.json.warnings ?? []).length > 0, 'expected a stale-price warning');
+  });
+
+  test('no table from GitHub at all: the warning is back', async (t) => {
+    const e = make(t, { now: LATER, remote: { error: new TypeError('fetch failed') } });
+    const r = await quote(e);
+    assert.ok((r.json.warnings ?? []).length > 0, 'expected a stale-price warning');
+  });
+
+  test('updates off: the warning as before', async (t) => {
+    const e = make(t, { now: LATER, env: { CHEAPGEN_PRICE_UPDATES: '0' } });
+    const r = await quote(e);
+    assert.ok((r.json.warnings ?? []).length > 0, 'expected a stale-price warning');
+    assert.equal(remoteCalls(e).length, 0);
+  });
+});

@@ -56,7 +56,7 @@ Every price is an estimate and is shown with its source and date.
 
 - **Live prices.** Kie, WaveSpeed, fal and Higgsfield prices are read live when possible.
 - **The price table.** When there is no live price, cheapgen uses its price table,
-  `data/prices.json`. Each price has a source link and the date it was checked. `cheapgen prices`
+  `data/prices.json`. Each price has a source link and the date it was last set. `cheapgen prices`
   shows how old they are.
 - **Daily updates.** The table is checked against the providers' live prices each day, Replicate
   included, and cheapgen downloads the latest copy at most once a day. See
