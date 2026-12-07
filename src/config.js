@@ -32,6 +32,7 @@ export const DEFAULTS = Object.freeze({
   allowVariants: false,
   retryFailedJobs: false,
   showUnconnected: true,
+  priceUpdates: true,
   models: {},
 });
 
@@ -100,7 +101,7 @@ function check(layer, file, warnings) {
   if (layer.maxCostPerRun !== undefined && !(typeof layer.maxCostPerRun === 'number' && layer.maxCostPerRun >= 0)) {
     throw usageError(`"maxCostPerRun" in ${file} must be a number of US dollars`);
   }
-  for (const k of ['allowVariants', 'retryFailedJobs', 'showUnconnected']) {
+  for (const k of ['allowVariants', 'retryFailedJobs', 'showUnconnected', 'priceUpdates']) {
     if (layer[k] !== undefined && typeof layer[k] !== 'boolean') throw usageError(`"${k}" in ${file} must be true or false`);
   }
   if (layer.models !== undefined && !isPlainObject(layer.models)) throw usageError(`"models" in ${file} must be an object`);

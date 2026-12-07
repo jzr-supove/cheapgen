@@ -85,13 +85,17 @@ Input files are covered in [Editing images](image-editing.md) and
 ## Prices
 
 ```sh
-cheapgen prices                    # every bundled price and the date it was checked
+cheapgen prices                    # every price in the table and the date it was checked
 cheapgen prices seedance-2.0       # one model
-cheapgen prices --check            # compare the bundled prices with the providers' live prices
+cheapgen prices --check            # compare the table with the providers' live prices
 ```
 
 `--check` only looks prices up. It spends no credits. It reports each price as the same, changed,
-missing, unavailable or unchecked. Replicate has no price API, so its prices stay unchecked.
+missing, unavailable or unchecked. Replicate prices are read from its model pages. Prices billed
+by a formula, such as FLUX 2 Pro's per megapixel, stay unchecked.
+
+The table includes the [daily price updates](configuration.md#price-updates) unless they are
+turned off.
 
 ## Spend
 

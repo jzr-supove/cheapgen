@@ -126,8 +126,11 @@ Start from `cheapgen run <model> --prompt "..."` and add:
   contains prompts or keys.
 
 Every price is an estimate and is shown with its source and date. Kie, WaveSpeed, fal and
-Higgsfield prices are read live when possible; otherwise cheapgen uses the prices bundled in
-`data/prices.json`. Your provider's bill is authoritative.
+Higgsfield prices are read live when possible. Otherwise cheapgen uses its price table, which is
+checked against the providers' live prices daily and downloaded at most once a day, so you get current prices
+without upgrading
+([turn it off](https://github.com/jzr-supove/cheapgen/blob/main/docs/configuration.md#price-updates)).
+Your provider's bill is authoritative.
 
 ## What has been tried
 

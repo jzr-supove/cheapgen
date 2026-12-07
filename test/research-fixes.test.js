@@ -7,14 +7,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ADAPTERS, supports } from '../src/providers/index.js';
-import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { loadCatalog } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { buildCanonicalRequest } from '../src/request.js';
 import { createFakeFetch } from './helpers/fake-fetch.js';
 import { fixture } from './helpers/providers.js';
 import { PROMPT } from './helpers/harness.js';
 
 const ctxWith = (fetch) => ({ key: 'test-key-ZZZZ9999', fetch, now: () => new Date('2026-11-21T12:00:00Z'), sleep: async () => {} });
-const catalog = loadCatalog(DEFAULT_DATA_DIR);
+const catalog = loadCatalog(SNAPSHOT_DATA_DIR);
 
 function tempImage(t, name = 'frame.png') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cheapgen-img-'));

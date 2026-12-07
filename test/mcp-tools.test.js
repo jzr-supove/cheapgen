@@ -4,7 +4,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { keysFor, quoteArgs, runArgs } from './helpers/harness.js';
 import { routesFor } from './helpers/providers.js';
 import { startMcp, TOOL_NAMES } from './helpers/mcp.js';
@@ -156,7 +156,7 @@ describe('unknown arguments are rejected', () => {
 
 describe('quote', () => {
   test('returns the CLI quote plus a quoteId and an expiry, with a text copy, and makes no network call without keys', async (t) => {
-    const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR });
+    const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR });
     await h.useLegacy();
     const r = await h.call('quote', MINI);
     assert.notEqual(r.isError, true, JSON.stringify(r));
@@ -178,7 +178,7 @@ describe('quote', () => {
   });
 
   test('two quotes get different ids', async (t) => {
-    const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR });
+    const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR });
     await h.useLegacy();
     const a = await h.quote(MINI);
     const b = await h.quote(MINI);
@@ -186,7 +186,7 @@ describe('quote', () => {
   });
 
   test('every parameter reaches the CLI (a 4k request on real data matches the CLI)', async (t) => {
-    const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR });
+    const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR });
     h.useModern();
     const r = await h.call('quote', { model: 'seedance-2.0', prompt: 'x', resolution: '4k', duration: 4, aspect: '9:16', audio: false, exclude: ['fal'] });
     assert.notEqual(r.isError, true, JSON.stringify(r));
@@ -197,7 +197,7 @@ describe('quote', () => {
   });
 
   test('a CLI error comes back as isError with the CLI error code', async (t) => {
-    const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR });
+    const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR });
     await h.useLegacy();
     const r = await h.call('quote', { model: 'no-such-model' });
     assert.equal(r.isError, true);
@@ -208,7 +208,7 @@ describe('quote', () => {
   });
 
   test('an unsupported resolution is a usage error too', async (t) => {
-    const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR });
+    const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR });
     await h.useLegacy();
     const r = await h.call('quote', { model: 'seedance-2.0-mini', resolution: '4k' });
     assert.equal(r.isError, true);
@@ -216,7 +216,7 @@ describe('quote', () => {
   });
 
   test('a stateless client gets the same result with the modern envelope', async (t) => {
-    const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR });
+    const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR });
     h.useModern();
     const r = await h.call('quote', MINI);
     assert.equal(r.resultType, 'complete');
@@ -228,7 +228,7 @@ describe('read-only tools match the CLI', () => {
   const setup = (t, extra = {}) => startMcp(t, { env: keysFor('kie'), routes: routesFor({ kie: { states: ['generating'] } }), ...extra });
 
   test('models, with and without a search', async (t) => {
-    const h = await setup(t, { dataDir: DEFAULT_DATA_DIR });
+    const h = await setup(t, { dataDir: SNAPSHOT_DATA_DIR });
     await h.useLegacy();
     const all = await h.call('models', {});
     assert.notEqual(all.isError, true);

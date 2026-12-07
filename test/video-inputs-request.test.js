@@ -5,7 +5,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createEnvironment, PROMPT } from './helpers/harness.js';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import {
   envFor, quote, unavailableIds, VIDEO_MODELS, FAMILY_2_0, IMG, AUD, imgs, auds, COMMANDS, refuse, accept,
 } from './helpers/video-files.js';
@@ -142,7 +142,7 @@ describe('models --json', () => {
   };
 
   test('each video model lists reference-to-video and its reference limits', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(['models', '--json']);
     assert.equal(r.code, 0, r.stderr);
     const byId = Object.fromEntries(r.json.models.map((m) => [m.id, m]));
@@ -153,7 +153,7 @@ describe('models --json', () => {
   });
 
   test('the video models keep their other modes', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(['models', '--json']);
     for (const m of r.json.models.filter((x) => VIDEO_MODELS.includes(x.id))) {
       assert.ok(m.modes.includes('text-to-video') && m.modes.includes('image-to-video'), m.id);
@@ -161,7 +161,7 @@ describe('models --json', () => {
   });
 
   test('image models have no references entry and no reference mode', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(['models', '--json']);
     const images = r.json.models.filter((m) => !VIDEO_MODELS.includes(m.id));
     assert.ok(images.length > 0);

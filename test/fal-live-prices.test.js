@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { loadCatalog } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { ADAPTERS } from '../src/providers/index.js';
 import { buildCanonicalRequest } from '../src/request.js';
 import { bundledPrice } from '../src/pricing/index.js';
@@ -16,7 +17,7 @@ import { LIST_URL } from './helpers/kie-price-list.js';
 
 const PRICING_URL = /^https:\/\/api\.fal\.ai\/v1\/models\/pricing/;
 const NOW = new Date('2026-11-23T12:00:00Z');
-const catalog = loadCatalog(DEFAULT_DATA_DIR);
+const catalog = loadCatalog(SNAPSHOT_DATA_DIR);
 const unitOf = (p) => (p.type === 'perImage' ? p.usd : p.usdPer1kTokens);
 const endpointsOf = (url) => new URL(url).searchParams.getAll('endpoint_id');
 const pricingCalls = (calls) => calls.filter((c) => PRICING_URL.test(c.url));
@@ -69,7 +70,7 @@ describe('quote on the real catalog with a fal key', () => {
   const kieDown = { method: 'POST', url: LIST_URL, status: 503, json: {} };
   const billing = { method: 'GET', url: /^https:\/\/api\.fal\.ai\/v1\/account\/billing/, status: 403, json: {} };
   const make = (t, table) =>
-    createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('fal'), routes: [kieDown, billing, falRoute(table)] });
+    createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('fal'), routes: [kieDown, billing, falRoute(table)] });
   const falQuote = (r) => r.json.quotes.find((q) => q.provider === 'fal');
 
   test('nano-banana-pro: 4K keeps the bundled $0.30, 1K uses fal\'s live price', async (t) => {
@@ -85,7 +86,7 @@ describe('quote on the real catalog with a fal key', () => {
 
   test('seedance-2.5: 1080p keeps its bundled price, 720p uses a live one', async (t) => {
     const endpoint = 'bytedance/seedance-2.5/text-to-video';
-    const offline = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, routes: [kieDown] });
+    const offline = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, routes: [kieDown] });
     const expected = falQuote(await offline.run(['quote', 'seedance-2.5', '--res', '1080p', '--json']));
     assert.equal(expected.source, 'bundled');
 
@@ -148,8 +149,8 @@ describe('prices --check: one request for all fal endpoints', () => {
   function dataDir(t, entries) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cheapgen-data-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    for (const f of fs.readdirSync(DEFAULT_DATA_DIR)) fs.copyFileSync(path.join(DEFAULT_DATA_DIR, f), path.join(dir, f));
-    const prices = JSON.parse(fs.readFileSync(path.join(DEFAULT_DATA_DIR, 'prices.json'), 'utf8'));
+    for (const f of fs.readdirSync(SNAPSHOT_DATA_DIR)) fs.copyFileSync(path.join(SNAPSHOT_DATA_DIR, f), path.join(dir, f));
+    const prices = JSON.parse(fs.readFileSync(path.join(SNAPSHOT_DATA_DIR, 'prices.json'), 'utf8'));
     fs.writeFileSync(path.join(dir, 'prices.json'), JSON.stringify({ ...prices, entries }));
     return dir;
   }

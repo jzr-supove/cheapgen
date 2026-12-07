@@ -117,13 +117,13 @@ describe('prices --check: Kie needs no key', () => {
 });
 
 describe('prices --check: providers without a source or a key', () => {
-  test('with no keys: Kie checked, Replicate "no price API", WaveSpeed and fal "needs a key"', async (t) => {
+  test('with no keys: Kie checked, Replicate without a tier "no Replicate price tier", WaveSpeed and fal "needs a key"', async (t) => {
     const e = make(t);
     const r = await e.run(CHECK);
     assert.deepEqual(r.json.summary, { same: 1, changed: 1, missing: 1, unavailable: 0, unchecked: 4 });
     for (const x of r.json.results.filter((y) => y.provider === 'replicate')) {
       assert.equal(x.status, 'unchecked');
-      assert.match(x.reason, /no price API/i);
+      assert.match(x.reason, /no Replicate price tier/i);
     }
     for (const p of ['wavespeed', 'fal']) {
       const x = result(r, p, 'seedance-2.0-mini', WHEN_480);

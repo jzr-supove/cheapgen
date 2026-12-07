@@ -1,0 +1,73 @@
+{
+  "seedance-2.0-mini": {
+    "kind": "video",
+    "frameSeries": "seedance-2.0",
+    "modes": ["text-to-video", "image-to-video"],
+    "resolutions": ["480p", "720p", "1080p"],
+    "durations": { "min": 4, "max": 15 },
+    "aspectRatios": ["16:9", "9:16", "1:1"],
+    "providers": { "replicate": { "id": "bytedance/seedance-2.0-mini" } }
+  },
+  "seedance-2.0": {
+    "kind": "video",
+    "frameSeries": "seedance-2.0",
+    "modes": ["text-to-video", "image-to-video"],
+    "resolutions": ["480p", "720p", "4k"],
+    "durations": { "min": 4, "max": 15 },
+    "aspectRatios": ["16:9", "9:16", "1:1"],
+    "providers": { "replicate": { "id": "bytedance/seedance-2.0" } }
+  },
+  "seedance-2.0-fast": {
+    "kind": "video",
+    "frameSeries": "seedance-2.0",
+    "modes": ["text-to-video", "image-to-video"],
+    "resolutions": ["480p", "720p"],
+    "durations": { "min": 4, "max": 15 },
+    "aspectRatios": ["16:9", "9:16", "1:1"],
+    "providers": { "replicate": { "id": "bytedance/seedance-2.0-fast" } }
+  },
+  "seedance-2.5": {
+    "kind": "video",
+    "frameSeries": "seedance-2.0",
+    "modes": ["text-to-video", "image-to-video"],
+    "resolutions": ["480p", "720p"],
+    "durations": { "min": 4, "max": 15 },
+    "aspectRatios": ["16:9", "9:16", "1:1"],
+    "providers": { "replicate": { "id": "bytedance/seedance-2.5" } }
+  },
+  "seedream-5-pro": {
+    "kind": "image",
+    "modes": ["text-to-image", "image-edit"],
+    "sizes": ["1K", "2K", "4K"],
+    "aspectRatios": ["1:1", "16:9"],
+    "providers": { "replicate": { "id": "bytedance/seedream-5-pro" } }
+  },
+  "seedream-5-lite": {
+    "kind": "image",
+    "modes": ["text-to-image"],
+    "sizes": ["2K", "3K"],
+    "aspectRatios": ["1:1", "16:9"],
+    "providers": { "replicate": { "id": "bytedance/seedream-5-lite" } }
+  },
+  "nano-banana-2.1": {
+    "kind": "image",
+    "modes": ["text-to-image"],
+    "sizes": ["1K"],
+    "aspectRatios": ["1:1", "16:9"],
+    "providers": { "replicate": { "id": "google/nano-banana-2.1" } }
+  },
+  "nano-banana-pro": {
+    "kind": "image",
+    "modes": ["text-to-image"],
+    "sizes": ["1K", "2K"],
+    "aspectRatios": ["1:1", "16:9"],
+    "providers": { "replicate": { "id": "google/nano-banana-pro" } }
+  },
+  "flux-2-pro": {
+    "kind": "image",
+    "modes": ["text-to-image"],
+    "sizes": ["1K", "2K"],
+    "aspectRatios": ["1:1", "16:9"],
+    "providers": { "replicate": { "id": "black-forest-labs/flux-2-pro" } }
+  }
+}

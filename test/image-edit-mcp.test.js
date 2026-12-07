@@ -2,7 +2,7 @@
 // `image` for the first frame of a video, and names the right field when the wrong one is used.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { keysFor } from './helpers/harness.js';
 import { routesFor, submitCalls } from './helpers/providers.js';
 import { startMcp } from './helpers/mcp.js';
@@ -10,7 +10,7 @@ import { IN } from './helpers/image-edit.js';
 import { writeImage, pngBytes } from './helpers/images.js';
 
 const start = async (t, providers = ['kie']) => {
-  const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor(...providers),
+  const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor(...providers),
     routes: routesFor(Object.fromEntries(providers.map((p) => [p, {}]))) });
   await h.useLegacy();
   return h;

@@ -2,12 +2,13 @@
 // Providers are faked; nothing here touches the network or spends credits.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { loadCatalog } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { createEnvironment, keysFor, runArgs, quoteArgs, approx, leafValues } from './helpers/harness.js';
 import { routesFor, submitCalls } from './helpers/providers.js';
 import { row, kieRoutes, LIST_URL } from './helpers/kie-price-list.js';
 
-const catalog = loadCatalog(DEFAULT_DATA_DIR);
+const catalog = loadCatalog(SNAPSHOT_DATA_DIR);
 const FOUR_K_MODELS = ['seedance-2.0', 'seedance-2.5'];
 const NO_4K_MODELS = ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.5-flash'];
 const KIE_DESC = { 'seedance-2.0': 'bytedance/seedance-2, 4K no video input', 'seedance-2.5': 'bytedance/seedance-2-5, 4K no video' };
@@ -21,7 +22,7 @@ const fourK = (model) => catalog.prices.entries.filter((e) => e.model === model 
 
 describe('4k is offered by the right models', () => {
   test('models --json lists 4k for seedance-2.0 and 2.5 only', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(['models', '--json']);
     assert.equal(r.code, 0, r.stderr);
     const byId = Object.fromEntries(r.json.models.map((m) => [m.id, m]));
@@ -33,7 +34,7 @@ describe('4k is offered by the right models', () => {
   });
 
   test('the models table shows 4k for those two models', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(['models']);
     const line = (id) => r.stdout.split('\n').find((l) => l.startsWith(`${id} `));
     for (const id of FOUR_K_MODELS) assert.match(line(id), /4k/, id);
@@ -42,7 +43,7 @@ describe('4k is offered by the right models', () => {
 
   for (const id of NO_4K_MODELS) {
     test(`quote ${id} --res 4k is a usage error (exit 2) naming the resolutions it has`, async (t) => {
-      const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+      const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
       const r = await e.run(quoteArgs(id, '--res', '4k'));
       assert.equal(r.code, 2);
       assert.match(r.stderr + r.stdout, /doesn't support 4k/);
@@ -63,7 +64,7 @@ describe('frame sizes for 4k', () => {
 
 describe('quote --res 4k with no keys', () => {
   test('seedance-2.0: five bundled quotes, Higgsfield cheapest', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(quoteArgs('seedance-2.0', '--res', '4k', '--duration', '5'));
     assert.equal(r.code, 0, r.stderr);
     assert.equal(r.json.params.resolution, '4k');
@@ -79,7 +80,7 @@ describe('quote --res 4k with no keys', () => {
   });
 
   test('seedance-2.5: Replicate cheapest, then Kie, WaveSpeed and fal; Higgsfield is not offered', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(quoteArgs('seedance-2.5', '--res', '4k', '--duration', '5'));
     assert.equal(r.code, 0, r.stderr);
     assert.deepEqual(r.json.quotes.map((q) => q.provider), ['replicate', 'kie', 'wavespeed', 'fal']);
@@ -93,7 +94,7 @@ describe('quote --res 4k with no keys', () => {
   });
 
   test('Replicate still has no 1080p for seedance-2.5', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(quoteArgs('seedance-2.5', '--res', '1080p', '--duration', '5'));
     assert.equal(r.code, 0, r.stderr);
     assert.ok(!r.json.quotes.some((q) => q.provider === 'replicate'));
@@ -101,7 +102,7 @@ describe('quote --res 4k with no keys', () => {
   });
 
   test('a dry run sends Replicate seedance-2.5 the resolution "4k"', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('replicate'), routes: routesFor('replicate') });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('replicate'), routes: routesFor('replicate') });
     const r = await e.run(runArgs('seedance-2.5', '--res', '4k', '--duration', '5', '--provider', 'replicate', '--dry-run'));
     assert.equal(r.code, 0, `${r.stdout}\n${r.stderr}`);
     assert.equal(r.json.provider, 'replicate');
@@ -111,7 +112,7 @@ describe('quote --res 4k with no keys', () => {
   });
 
   test('fal prices other aspect ratios from the 4k frame size', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const wide = await e.run(quoteArgs('seedance-2.0', '--res', '4k', '--duration', '5', '--aspect', '21:9'));
     approx(quotes(wide).fal.usd, tokens(4398, 1886, 5) / 1000 * 0.008);
     const square = await e.run(quoteArgs('seedance-2.0', '--res', '4k', '--duration', '5', '--aspect', '1:1'));
@@ -146,7 +147,7 @@ describe('4k entries in prices.json', () => {
 
 describe('live prices and 4k', () => {
   test('a Kie live price row is used for the 4k quote', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('kie'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('kie'),
       routes: kieRoutes([row(KIE_DESC['seedance-2.0'], { usd: 1.1, credit: 220 })]) });
     const r = await e.run(quoteArgs('seedance-2.0', '--res', '4k', '--duration', '5'));
     assert.equal(r.code, 0, r.stderr);
@@ -156,7 +157,7 @@ describe('live prices and 4k', () => {
   });
 
   test('a Kie live price row is used for seedance-2.5 4k too', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('kie'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('kie'),
       routes: kieRoutes([row(KIE_DESC['seedance-2.5'], { usd: 1.3, credit: 260 })]) });
     const r = await e.run(quoteArgs('seedance-2.5', '--res', '4k', '--duration', '5'));
     assert.equal(quotes(r).kie.source, 'live');
@@ -173,7 +174,7 @@ describe('live prices and 4k', () => {
         return { status: 200, json: { prices, next_cursor: null, has_more: false } };
       }] };
       const billing = { method: 'GET', url: /^https:\/\/api\.fal\.ai\/v1\/account\/billing/, status: 403, json: {} };
-      const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('fal'), routes: [kieDown, billing, falPrice] });
+      const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('fal'), routes: [kieDown, billing, falPrice] });
       const r = await e.run(quoteArgs(model, '--res', '4k', '--duration', '5'));
       assert.equal(r.code, 0, r.stderr);
       const q = quotes(r).fal;
@@ -186,7 +187,7 @@ describe('live prices and 4k', () => {
 describe('run --res 4k', () => {
   for (const id of ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']) {
     test(`${id}: the dry-run request body carries "4k" and nothing is submitted`, async (t) => {
-      const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor(id), routes: routesFor(id) });
+      const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor(id), routes: routesFor(id) });
       const r = await e.run(runArgs('seedance-2.0', '--res', '4k', '--duration', '4', '--dry-run', '--provider', id));
       assert.equal(r.code, 0, `${r.stdout}\n${r.stderr}`);
       assert.equal(r.json.provider, id);
@@ -196,7 +197,7 @@ describe('run --res 4k', () => {
   }
 
   test('a real run without --yes stops at the default $1 limit (exit 4) and sends nothing', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('replicate'), routes: routesFor('replicate') });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('replicate'), routes: routesFor('replicate') });
     const r = await e.run(runArgs('seedance-2.0', '--res', '4k', '--duration', '4'));
     assert.equal(r.code, 4, `${r.stdout}\n${r.stderr}`);
     assert.equal(submitCalls(e.calls).length, 0);
@@ -204,7 +205,7 @@ describe('run --res 4k', () => {
   });
 
   test('with --yes the 4k job is submitted with "4k"', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('replicate'), routes: routesFor('replicate') });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('replicate'), routes: routesFor('replicate') });
     const r = await e.run(runArgs('seedance-2.0', '--res', '4k', '--duration', '4', '--yes'));
     assert.equal(r.code, 0, `${r.stdout}\n${r.stderr}`);
     const sent = submitCalls(e.calls, 'replicate');
@@ -215,7 +216,7 @@ describe('run --res 4k', () => {
 
 describe('the HEVC note', () => {
   const hevcLines = (r) => (r.stdout + '\n' + r.stderr).split('\n').filter((l) => /HEVC/.test(l) && /H\.265/i.test(l));
-  const env = (t) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('kie'), routes: routesFor('kie') });
+  const env = (t) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('kie'), routes: routesFor('kie') });
   const human = (res, ...extra) =>
     ['run', 'seedance-2.0', '--prompt', 'a calm lake at dawn', '--res', res, '--duration', '4', '--provider', 'kie', ...extra];
 

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createEnvironment, keysFor, approx, leafValues } from './helpers/harness.js';
 import { routesFor, higgsfieldAnswer, fixture, submitCalls } from './helpers/providers.js';
 import { envFor, quote, usdBy, quoteBy, unavailableIds, placeholder, isUploadCall, uploadStarts } from './helpers/image-edit.js';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import {
   catalog, VIDEO_MODELS, PAIRS, carriers, idOf, is25, FRAME_FIELDS, REF_FIELDS, referenceUrl, nameForm,
   IMG, AUD, refImageFlags, refAudioFlags, writeInputs, dryOk, dryPrompt, withoutField,
@@ -313,7 +313,7 @@ describe('Higgsfield\'s reference-to-video price', () => {
     });
   }
 
-  const liveEnv = (t, fixtureName) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'),
+  const liveEnv = (t, fixtureName) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'),
     routes: routesFor({ higgsfield: { live: higgsfieldAnswer(fixtureName) } }) });
   const estimateCalls = (e) => e.calls.filter((c) => c.url.startsWith('https://api.higgsfield.ai/estimate/'));
 
@@ -366,7 +366,7 @@ describe('Higgsfield\'s reference-to-video price', () => {
 
 describe('live prices are asked about the request that will be sent', () => {
   test('WaveSpeed: the reference endpoint, with no reference files in the question', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('wavespeed'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('wavespeed'),
       routes: routesFor({ wavespeed: { live: { status: 200, json: fixture('wavespeed', 'price-live') } } }) });
     writeInputs(e.cwd);
     const r = await quote(e, 'seedance-2.0-mini', ...refImageFlags('ref1.png', IMAGES[0]), ...refAudioFlags('plain.wav'));
@@ -380,7 +380,7 @@ describe('live prices are asked about the request that will be sent', () => {
   });
 
   test('WaveSpeed: with a last frame, the image-to-video endpoint and no frames in the question', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('wavespeed'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('wavespeed'),
       routes: routesFor({ wavespeed: { live: { status: 200, json: fixture('wavespeed', 'price-live') } } }) });
     const r = await quote(e, 'seedance-2.0-mini', '--image', FIRST, '--last-image', LAST);
     assert.equal(r.code, 0, r.stdout + r.stderr);
@@ -391,7 +391,7 @@ describe('live prices are asked about the request that will be sent', () => {
   });
 
   test('fal: the unit price of the text-to-video endpoint is read for reference-to-video', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('fal'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('fal'),
       routes: routesFor({ fal: { live: { status: 200, json: { prices: [], next_cursor: null, has_more: false } } } }) });
     const r = await quote(e, 'seedance-2.0-mini', ...refImageFlags(IMAGES[0]), ...refAudioFlags(AUDIOS[0]));
     assert.equal(r.code, 0, r.stdout + r.stderr);
@@ -452,7 +452,7 @@ describe('run picks the lowest price and the cost limit applies', () => {
 });
 
 describe('provider variants in these modes', () => {
-  const allowed = (t) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, userConfig: { allowVariants: true } });
+  const allowed = (t) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, userConfig: { allowVariants: true } });
 
   for (const [name, flags] of [
     ['reference-to-video', refImageFlags(IMAGES[0], IMAGES[1])],
@@ -469,7 +469,7 @@ describe('provider variants in these modes', () => {
     });
 
     test(`allowVariants off: 1080p in ${name} is refused as before`, async (t) => {
-      const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+      const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
       const r = await quote(e, 'seedance-2.0-mini', '--res', '1080p', ...flags);
       assert.equal(r.code, 2);
       assert.match(r.stderr + r.stdout, /allowVariants/);
@@ -477,7 +477,7 @@ describe('provider variants in these modes', () => {
   }
 
   test('a dry run goes to WaveSpeed\'s reference endpoint at 1080p', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, userConfig: { allowVariants: true }, env: keysFor('wavespeed', 'kie'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, userConfig: { allowVariants: true }, env: keysFor('wavespeed', 'kie'),
       routes: routesFor({ wavespeed: {}, kie: {} }) });
     const r = await e.run(['run', 'seedance-2.0-mini', '--prompt', 'a calm lake at dawn', '--json', '--dry-run', '--res', '1080p',
       ...refImageFlags(IMAGES[0])]);

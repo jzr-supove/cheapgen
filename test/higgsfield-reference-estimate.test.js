@@ -8,7 +8,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
-import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { loadCatalog } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { ADAPTERS } from '../src/providers/index.js';
 import { buildCanonicalRequest } from '../src/request.js';
 import { createFakeFetch } from './helpers/fake-fetch.js';
@@ -17,7 +18,7 @@ import { routesFor, higgsfieldAnswer, higgsfieldDescription, fixture } from './h
 
 const API = 'https://api.higgsfield.ai';
 const KEY = KEYS.HIGGSFIELD_API_KEY;
-const catalog = loadCatalog(DEFAULT_DATA_DIR);
+const catalog = loadCatalog(SNAPSHOT_DATA_DIR);
 const entryOf = (model) => catalog.models[model].providers.higgsfield;
 
 const REF_URL = (model) => `${API}/estimate/bytedance/${model}/reference-to-video`;
@@ -165,7 +166,7 @@ describe('text-to-video descriptions are read as before', () => {
 
 describe('quote and run --dry-run with a reference image', () => {
   const REF = 'https://img.cheapgen-test.example/in/ref.png';
-  const envWith = (t, live) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'),
+  const envWith = (t, live) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'),
     routes: routesFor({ higgsfield: { live } }) });
   const quoteRow = async (t, live) => {
     const e = envWith(t, live);

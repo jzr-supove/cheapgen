@@ -1,13 +1,14 @@
 // Shared pieces for the tests of last frames, reference images and reference audio on video
 // models: the model and provider tables, the field names each provider documents, the standard
 // input files, and a recorder for what each provider's upload call is given.
-import { loadCatalog, DEFAULT_DATA_DIR } from '../../src/catalog.js';
+import { loadCatalog } from '../../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './snapshot.js';
 import { dry, inputOf } from './image-edit.js';
 import { writeImage, pngBytes, jpegBytes, webpLossyBytes } from './images.js';
 import { writeAudio, wavBytes, mp3Bytes } from './audio.js';
 import assert from 'node:assert/strict';
 
-export const catalog = loadCatalog(DEFAULT_DATA_DIR);
+export const catalog = loadCatalog(SNAPSHOT_DATA_DIR);
 
 export const VIDEO_MODELS = ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.0', 'seedance-2.5-flash', 'seedance-2.5'];
 export const PROVIDER_IDS = ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield'];

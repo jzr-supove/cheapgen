@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createEnvironment, keysFor, PROMPT } from './helpers/harness.js';
 import { submitCalls, providerOfCall } from './helpers/providers.js';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { runRoutes, uploadStarts, isUploadCall, imageFlags, IN } from './helpers/image-edit.js';
 import { writeImage, pngBytes, jpegBytes } from './helpers/images.js';
 
@@ -21,7 +21,7 @@ const submitted = (e, provider) => {
 const indexOfCall = (e, pred) => e.calls.findIndex(pred);
 
 function setup(t, providers, uploads, opts = {}) {
-  const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor(...providers),
+  const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor(...providers),
     routes: runRoutes(providers, uploads, opts.failing ? { failing: opts.failing } : {}) });
   writeImage(e.cwd, 'holiday-photo-xyz.png', pngBytes(1600, 900));
   writeImage(e.cwd, 'second-shot-abc.jpg', jpegBytes(800, 600));

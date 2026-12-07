@@ -4,6 +4,7 @@ import { ADAPTERS } from '../providers/index.js';
 import { endpointPath } from '../providers/common.js';
 import { loadKiePriceList, kieUnitPrice } from '../providers/kie-price-list.js';
 import { liveToPricing, hasLivePrice } from '../providers/fal.js';
+import { loadReplicatePricing, replicateUnitPrice } from '../providers/replicate-pricing.js';
 import { buildCanonicalRequest, DEFAULTS } from '../request.js';
 
 export const SAME_WITHIN = 0.005;
@@ -95,7 +96,17 @@ async function checkOne(app, e, base, out, compare, falPrices) {
     const live = kieUnitPrice(rows, description, e.pricing.type);
     return live === null ? out('missing', { reason: `no "${description}" row with a matching unit` }) : compare(live);
   }
-  if (e.provider === 'replicate') return out('unchecked', { reason: 'no price API' });
+  if (e.provider === 'replicate') {
+    const hint = e.live?.replicate;
+    const modelId = app.catalog.models[e.model]?.providers.replicate?.id;
+    if (!hint || !modelId) return out('unchecked', { reason: 'no Replicate price tier on record' });
+    const page = await loadReplicatePricing(base, modelId);
+    if (page.error) return out('unavailable', { reason: page.error });
+    const live = replicateUnitPrice(page.config, hint);
+    return live === null
+      ? out('missing', { reason: `no tier ${JSON.stringify(hint.tier)} with a ${hint.metric} price` })
+      : compare(live);
+  }
 
   const key = app.keys[e.provider];
   if (!key) return out('unchecked', { reason: 'needs a key' });

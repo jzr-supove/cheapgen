@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ADAPTERS } from '../src/providers/index.js';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { createEnvironment, keysFor, PROMPT } from './helpers/harness.js';
 import { routesFor } from './helpers/providers.js';
 import { pngBytes, jpegBytes, webpLossyBytes } from './helpers/images.js';
@@ -169,7 +169,7 @@ describe('Kie upload names, adapter level', () => {
 
 describe('Kie upload names, through the CLI', () => {
   function setup(t) {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('kie'), routes: routesFor('kie') });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('kie'), routes: routesFor('kie') });
     const kie = kieFetch(e.fake.fetch);
     e.fake.fetch = kie.fetch;
     return { e, kie };

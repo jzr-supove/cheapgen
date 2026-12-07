@@ -47,7 +47,16 @@
         "usd": 0.04
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -61,7 +70,16 @@
         "usd": 0.09
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "wavespeed",
@@ -201,7 +219,16 @@
         "usd": 0.07
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-fast",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -215,7 +242,16 @@
         "usd": 0.15
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-fast",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "wavespeed",
@@ -389,7 +425,16 @@
         "usd": 0.08
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -403,7 +448,16 @@
         "usd": 0.18
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -417,7 +471,16 @@
         "usd": 0.45
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "1080p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -431,7 +494,16 @@
         "usd": 1
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
-      "verifiedOn": "2026-11-23"
+      "verifiedOn": "2026-11-23",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "4k"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "wavespeed",
@@ -826,7 +898,16 @@
         "usd": 0.1028
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -840,7 +921,16 @@
         "usd": 0.2312
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -855,7 +945,16 @@
       },
       "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
       "verifiedOn": "2026-12-05",
-      "notes": "Price without video input. Replicate lists 480p, 720p and 4k for this model, and no 1080p."
+      "notes": "Price without video input. Replicate lists 480p, 720p and 4k for this model, and no 1080p.",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "4k"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
     },
     {
       "provider": "wavespeed",
@@ -1256,7 +1355,16 @@
         "usd": 0.045
       },
       "sourceUrl": "https://replicate.com/bytedance/seedream-5-pro",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": null,
+            "target resolution": "1K"
+          },
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -1270,7 +1378,16 @@
         "usd": 0.09
       },
       "sourceUrl": "https://replicate.com/bytedance/seedream-5-pro",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": null,
+            "target resolution": "2K"
+          },
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "wavespeed",
@@ -1398,7 +1515,13 @@
         "usd": 0.035
       },
       "sourceUrl": "https://replicate.com/bytedance/seedream-5-lite",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {},
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "wavespeed",
@@ -1490,7 +1613,15 @@
         "usd": 0.0336
       },
       "sourceUrl": "https://replicate.com/google/nano-banana-2.1",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "1K"
+          },
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -1504,7 +1635,15 @@
         "usd": 0.0504
       },
       "sourceUrl": "https://replicate.com/google/nano-banana-2.1",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "2K"
+          },
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -1518,7 +1657,15 @@
         "usd": 0.1134
       },
       "sourceUrl": "https://replicate.com/google/nano-banana-2.1",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "4K"
+          },
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "wavespeed",
@@ -1697,7 +1844,15 @@
         "usd": 0.15
       },
       "sourceUrl": "https://replicate.com/google/nano-banana-pro",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "1K"
+          },
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -1711,7 +1866,15 @@
         "usd": 0.15
       },
       "sourceUrl": "https://replicate.com/google/nano-banana-pro",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "2K"
+          },
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "replicate",
@@ -1725,7 +1888,15 @@
         "usd": 0.3
       },
       "sourceUrl": "https://replicate.com/google/nano-banana-pro",
-      "verifiedOn": "2026-11-21"
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "4K"
+          },
+          "metric": "image_output_count"
+        }
+      }
     },
     {
       "provider": "wavespeed",

@@ -5,10 +5,14 @@ import { CliError, EXIT, usageError } from '../errors.js';
 import { loadCatalog, DEFAULT_DATA_DIR } from '../catalog.js';
 import { loadConfig, keyParts } from '../config.js';
 import { createPriceCache } from '../pricing/cache.js';
+import { applyPriceUpdates } from '../pricing/remote.js';
 import { redact } from '../http.js';
 import { createOutput } from './output.js';
 import { readSecret } from './prompt.js';
 import { COMMANDS, HELP } from './commands/index.js';
+
+/** The commands that price a request, and so use the daily price updates. */
+const PRICED_COMMANDS = new Set(['quote', 'run', 'prices']);
 
 const OPTIONS = {
   prompt: { type: 'string' },
@@ -90,6 +94,7 @@ export async function main(argv, io = {}) {
       balanceMemo: new Map(),
       redact: scrub,
     };
+    if (PRICED_COMMANDS.has(name)) await applyPriceUpdates(app);
     return (await command(app)) ?? EXIT.OK;
   } catch (err) {
     if (err instanceof CliError) {

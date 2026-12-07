@@ -5,7 +5,7 @@
 // synthetic fixtures in test/fixtures. They hand out the addresses given, one per upload, in
 // the order the uploads arrive.
 import assert from 'node:assert/strict';
-import { DEFAULT_DATA_DIR } from '../../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './snapshot.js';
 import { createEnvironment, keysFor, PROMPT } from './harness.js';
 import { routesFor, fixture } from './providers.js';
 
@@ -15,7 +15,7 @@ export const placeholder = (name) => `(local file ${name}, uploaded at run time)
 /** An environment on the real data directory, with `providers` connected and their routes in place. */
 export function envFor(t, providers = [], extra = {}) {
   const routes = providers.length ? routesFor(Object.fromEntries(providers.map((p) => [p, {}]))) : [];
-  return createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor(...providers), routes, ...extra });
+  return createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor(...providers), routes, ...extra });
 }
 
 export const imageFlags = (...inputs) => inputs.flatMap((x) => ['--image', x]);

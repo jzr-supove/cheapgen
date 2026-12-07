@@ -1,0 +1,1941 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "provider": "kie",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.019
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-0-mini",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-mini, 480P no video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.041
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-0-mini",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-mini, 720P no video"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.04
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.09
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.048
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.06."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.096
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.12."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.24
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $0.3."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.48
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $0.6."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/mini/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/mini/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.059
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2-fast",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2 fast, 480p no video input"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.124
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2-fast",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2 fast, 720p no video input"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.07
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-fast",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.15
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-fast",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.08
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.1."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.16
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.2."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.4
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $0.5."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.8
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $1."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0112,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/fast/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0112,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/fast/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.095
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2, 480p no video input"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.205
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2, 720p no video input"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.51
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2, 1080p no video input"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.04
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2",
+      "verifiedOn": "2026-11-23",
+      "live": {
+        "kieDescription": "bytedance/seedance-2, 4K no video input"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.08
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.18
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.45
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-11-23"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.108
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.12."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.216
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.24."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.54
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.6."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.08
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-23",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $1.2."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.014,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.014,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.014,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.008,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-23",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly. 4k has its own token rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0804
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1735
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.4293
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.8907
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0925
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-5-flash",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-5-flash, 480p no video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.205
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-5-flash",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-5-flash, 720p no video"
+      }
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.108
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.12."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.216
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.24."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.54
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $0.6."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.08
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $1.2."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.014,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.014,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.14
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-5",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-5, 480p no video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.315
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-5",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-5, 720p no video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.79
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-5",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-5, 1080p no video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.255
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-5",
+      "verifiedOn": "2026-11-23",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-5, 4K no video"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1028
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.2312
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.1
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
+      "verifiedOn": "2026-12-05",
+      "notes": "Price without video input. Replicate lists 480p, 720p and 4k for this model, and no 1080p."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.162
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.18."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.324
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.36."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.81
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.9."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.62
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-23",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $1.8."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0214,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0214,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0234,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0094,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-23",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly. 4k has its own token rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1177
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.2647
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.6518
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+    },
+    {
+      "provider": "kie",
+      "model": "seedream-5.5",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.018,
+        "inputFee": {
+          "usdPerImage": 0.0072,
+          "kieDescription": "seedream 5.5, input image, Image to image / layer decomposition",
+          "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-text-to-image",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "seedream 5.5, Text to image, 1K",
+        "kieEditDescription": "seedream 5.5, Image to image, 1K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedream-5.5",
+      "mode": "*",
+      "when": {
+        "size": "1.5K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.018,
+        "inputFee": {
+          "usdPerImage": 0.0072,
+          "kieDescription": "seedream 5.5, input image, Image to image / layer decomposition",
+          "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-text-to-image",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "seedream 5.5, Text to image, 1.5K",
+        "kieEditDescription": "seedream 5.5, Image to image, 1.5K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedream-5.5",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0315,
+        "inputFee": {
+          "usdPerImage": 0.0072,
+          "kieDescription": "seedream 5.5, input image, Image to image / layer decomposition",
+          "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://kie.ai/seedream-5-5?model=seedream%2F5-5-text-to-image",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "seedream 5.5, Text to image, 2K",
+        "kieEditDescription": "seedream 5.5, Image to image, 2K"
+      }
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedream-5.5",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.019,
+        "inputFee": {
+          "usdPerImage": 0.0076,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.02."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedream-5.5",
+      "mode": "*",
+      "when": {
+        "size": "1.5K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.019,
+        "inputFee": {
+          "usdPerImage": 0.0076,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.02."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedream-5.5",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.03325,
+        "inputFee": {
+          "usdPerImage": 0.0076,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.5/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.035."
+    },
+    {
+      "provider": "fal",
+      "model": "seedream-5.5",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "tiered",
+        "tiers": [
+          {
+            "maxPixels": 2601123,
+            "usd": 0.03
+          },
+          {
+            "maxPixels": 4624220,
+            "usd": 0.0525
+          },
+          {
+            "maxPixels": 8294400,
+            "usd": 0.1185
+          }
+        ],
+        "inputFee": {
+          "usdPerImage": 0.012,
+          "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5.5/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5.5/text-to-image/llms.txt",
+      "verifiedOn": "2026-12-05"
+    },
+    {
+      "provider": "kie",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.035,
+        "inputFee": {
+          "usdPerImage": 0.0025,
+          "free": 1,
+          "kieDescription": "seedream 5 Pro, input image, First image free",
+          "sourceUrl": "https://kie.ai/seedream-5-0-pro?model=seedream%2F5-pro-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://kie.ai/seedream-5-0-pro?model=seedream%2F5-pro-text-to-image",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "seedream 5 Pro, text-to-image, 1K",
+        "kieEditDescription": "seedream 5 Pro, image-to-image, 1K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.07,
+        "inputFee": {
+          "usdPerImage": 0.0025,
+          "free": 1,
+          "kieDescription": "seedream 5 Pro, input image, First image free",
+          "sourceUrl": "https://kie.ai/seedream-5-0-pro?model=seedream%2F5-pro-image-to-image",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://kie.ai/seedream-5-0-pro?model=seedream%2F5-pro-text-to-image",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "seedream 5 Pro, text-to-image, 2K",
+        "kieEditDescription": "seedream 5 Pro, image-to-image, 2K"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.045
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedream-5-pro",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.09
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedream-5-pro",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0405,
+        "inputFee": {
+          "usdPerImage": 0.0027,
+          "free": 1,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-pro/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-pro/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.045."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.081,
+        "inputFee": {
+          "usdPerImage": 0.0027,
+          "free": 1,
+          "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-pro/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-pro/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.09."
+    },
+    {
+      "provider": "fal",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "tiered",
+        "tiers": [
+          {
+            "maxPixels": 2359296,
+            "usd": 0.0675
+          },
+          {
+            "maxPixels": 4194304,
+            "usd": 0.135
+          }
+        ],
+        "inputFee": {
+          "usdPerImage": 0.0045,
+          "free": 1,
+          "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5/pro/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5/pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal marks this price as tentative."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.054
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.108
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-30",
+      "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
+    },
+    {
+      "provider": "kie",
+      "model": "seedream-5-lite",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0275
+      },
+      "sourceUrl": "https://kie.ai/seedream5-0-lite?model=seedream%2F5-lite-text-to-image",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "seedream 5.0 Lite, text-to-image",
+        "kieEditDescription": "seedream 5.0 Lite, image-to-image"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedream-5-lite",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.035
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedream-5-lite",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedream-5-lite",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.035
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-lite/llms.txt",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "fal",
+      "model": "seedream-5-lite",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.035
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5/lite/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.02
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-2-1",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "nano-banana-2-1, 1K",
+        "kieEditDescription": "nano-banana-2-1, 1K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.03
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-2-1",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "nano-banana-2-1, 2K",
+        "kieEditDescription": "nano-banana-2-1, 2K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.045
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-2-1",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "nano-banana-2-1, 4K",
+        "kieEditDescription": "nano-banana-2-1, 4K"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0336
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-2.1",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0504
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-2.1",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.1134
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-2.1",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.036,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.04."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.054,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.06."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.1215,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/edit/llms.txt",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-2.1/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.135."
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.04
+      },
+      "sourceUrl": "https://fal.ai/models/google/nano-banana-2.1",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills this model by tokens. This is fal's representative cost for one text-to-image output (about 1120 output image tokens at $35.294 per million, plus a short prompt and medium thinking)."
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.059
+      },
+      "sourceUrl": "https://fal.ai/models/google/nano-banana-2.1",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills this model by tokens. This is fal's representative cost for one text-to-image output (about 1680 output image tokens at $35.294 per million, plus a short prompt and medium thinking).",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.134
+      },
+      "sourceUrl": "https://fal.ai/models/google/nano-banana-2.1",
+      "verifiedOn": "2026-11-21",
+      "notes": "fal bills this model by tokens. This is fal's representative cost for one text-to-image output (about 3780 output image tokens at $35.294 per million, plus a short prompt and medium thinking).",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.09
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-pro",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "Google nano banana pro, 1/2K",
+        "kieEditDescription": "Google nano banana pro, 1/2K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.09
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-pro",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "Google nano banana pro, 1/2K",
+        "kieEditDescription": "Google nano banana pro, 1/2K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.12
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-pro",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "Google nano banana pro, 4K",
+        "kieEditDescription": "Google nano banana pro, 4K"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.15
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-pro",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.15
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-pro",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.3
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-pro",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.126
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.14."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.126
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.14."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.216
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.24."
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.15
+      },
+      "sourceUrl": "https://fal.ai/models/fal-ai/nano-banana-pro/llms.txt",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.15
+      },
+      "sourceUrl": "https://fal.ai/models/fal-ai/nano-banana-pro/llms.txt",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.3
+      },
+      "sourceUrl": "https://fal.ai/models/fal-ai/nano-banana-pro/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "flux-2-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.025
+      },
+      "sourceUrl": "https://kie.ai/flux-2?model=flux-2%2Fpro-text-to-image",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "Black Forest Labs flux-2 pro, text-to-image, 1.0s-1K",
+        "kieEditDescription": "Black Forest Labs flux-2 pro, image to image, 1.0s-1K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "flux-2-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.035
+      },
+      "sourceUrl": "https://kie.ai/flux-2?model=flux-2%2Fpro-text-to-image",
+      "verifiedOn": "2026-11-21",
+      "live": {
+        "kieDescription": "Black Forest Labs flux-2 pro, text-to-image, 1.0s-2K",
+        "kieEditDescription": "Black Forest Labs flux-2 pro, image to image, 1.0s-2K"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "flux-2-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.03,
+        "inputFee": {
+          "usdPerMp": 0.015,
+          "mpDefinition": 1000000,
+          "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
+      "verifiedOn": "2026-11-21",
+      "notes": "Derived from Replicate's formula ($0.015 per run + $0.015 per output megapixel) at the nominal megapixels of the setting sent (\"1 MP\" for 1K, \"4 MP\" for 2K)."
+    },
+    {
+      "provider": "replicate",
+      "model": "flux-2-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.075,
+        "inputFee": {
+          "usdPerMp": 0.015,
+          "mpDefinition": 1000000,
+          "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
+          "verifiedOn": "2026-12-05"
+        }
+      },
+      "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
+      "verifiedOn": "2026-11-21",
+      "notes": "Derived from Replicate's formula ($0.015 per run + $0.015 per output megapixel) at the nominal megapixels of the setting sent (\"1 MP\" for 1K, \"4 MP\" for 2K)."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "flux-2-pro",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.03
+      },
+      "sourceUrl": "https://wavespeed.ai/models/wavespeed-ai/flux-2-pro/text-to-image/llms.txt",
+      "verifiedOn": "2026-11-21"
+    },
+    {
+      "provider": "wavespeed",
+      "model": "flux-2-pro",
+      "mode": "image-edit",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.06
+      },
+      "sourceUrl": "https://wavespeed.ai/models/wavespeed-ai/flux-2-pro/edit/llms.txt",
+      "verifiedOn": "2026-12-05",
+      "notes": "Editing is a flat price per image, whatever the size or the number of input images."
+    },
+    {
+      "provider": "fal",
+      "model": "flux-2-pro",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "perMegapixel",
+        "usdPerRun": 0.015,
+        "usdPerOutputMp": 0.015,
+        "usdPerInputMp": 0.015,
+        "mpDefinition": 1048576,
+        "roundUp": true
+      },
+      "sourceUrl": "https://fal.ai/models/fal-ai/flux-2-pro/llms.txt",
+      "verifiedOn": "2026-11-21",
+      "notes": "$0.03 for the first output megapixel plus $0.015 per additional megapixel, rounded up; 1 MP = 1024x1024."
+    }
+  ]
+}

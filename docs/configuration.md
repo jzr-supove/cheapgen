@@ -35,6 +35,7 @@ cheapgen config path    # where the config files are
 | `allowVariants` | `false` | Allows WaveSpeed's upscaled 1080p and 4K, see below |
 | `retryFailedJobs` | `false` | When a job fails on the provider's side and that provider doesn't charge for failed jobs, try the next cheapest provider |
 | `showUnconnected` | `true` | Quotes also list providers you have no key for, marked `(not connected)`. Set `false` to hide them |
+| `priceUpdates` | `true` | Once a day, download the latest price table from GitHub, see below |
 
 For one run, `--provider ID`, `--exclude ID` and `--max-cost USD` override the settings.
 
@@ -51,6 +52,29 @@ cheapgen config set allowVariants true
 ```
 
 Quotes then mark it `(upscaled 720p)`, and WaveSpeed is the only provider for those resolutions.
+
+## Price updates
+
+cheapgen's price table, `data/prices.json`, is checked against the providers' live prices each
+day and updated on GitHub. When you quote, run or list prices, cheapgen downloads that table at
+most once a day and uses each price that is newer than the copy installed with cheapgen. So you
+get current prices without upgrading.
+
+- **What is sent.** One plain request for
+  `https://raw.githubusercontent.com/jzr-supove/cheapgen/main/data/prices.json`. It carries no
+  key, prompt or other data of yours.
+- **What is used.** Only prices for models and options your version already knows, and only
+  when they are newer. Anything else in the downloaded table is ignored.
+- **Offline.** If the download fails, cheapgen uses the last table it downloaded, or the one it
+  was installed with, and tries again an hour later.
+
+To turn it off:
+
+```sh
+cheapgen config set priceUpdates false
+```
+
+or set `CHEAPGEN_PRICE_UPDATES=0` in the environment.
 
 ## Where keys come from
 

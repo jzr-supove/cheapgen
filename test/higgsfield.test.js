@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { loadCatalog } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { ADAPTERS, supports } from '../src/providers/index.js';
 import { PROVIDER_IDS, ENV_VARS } from '../src/config.js';
 import { SubmitRejected, SubmitUnknown } from '../src/providers/errors.js';
@@ -31,7 +32,7 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 const ENTRY = { id: 'bytedance/seedance-2.0', modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video' },
   autoDuration: false, request: { imageToVideoAspect: null } };
 
-const catalog = loadCatalog(DEFAULT_DATA_DIR);
+const catalog = loadCatalog(SNAPSHOT_DATA_DIR);
 const adapter = () => {
   assert.ok(ADAPTERS.higgsfield, 'the higgsfield adapter is registered in ADAPTERS');
   return ADAPTERS.higgsfield;
@@ -556,7 +557,7 @@ describe('supports(): providers that cannot pick the duration themselves', () =>
 // makes it the cheapest connected provider for seedance-2.0 at 480p (Replicate's bundled price is $0.40).
 
 const V20 = ['seedance-2.0', '--res', '480p'];
-const make = (t, spec, extra = {}) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor(...Object.keys(spec)),
+const make = (t, spec, extra = {}) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor(...Object.keys(spec)),
   routes: routesFor(spec), ...extra });
 const hf = (opts = {}) => ({ live: higgsfieldEstimate('0.30'), ...opts });
 const hfCalls = (calls) => calls.filter((c) => new URL(c.url).hostname.endsWith('higgsfield.ai'));
@@ -827,7 +828,7 @@ describe('wait and status for a Higgsfield job', () => {
 
   test('wait reads the status URL recorded in the spend log', async (t) => {
     const url = `https://platform.higgsfield.ai/requests/${REQUEST_ID}/status`;
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'), routes: [finishing(url)] });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'), routes: [finishing(url)] });
     e.writeSpendLines([submitted({ statusUrl: url, correlationId: 'c-1' })]);
     const r = await e.run(['wait', `higgsfield:${REQUEST_ID}`, '--no-download', '--json']);
     assert.equal(r.code, 0, allText(r));
@@ -837,7 +838,7 @@ describe('wait and status for a Higgsfield job', () => {
   });
 
   test('without a recorded URL it uses the API host', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'), routes: [finishing(STATUS_URL)] });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'), routes: [finishing(STATUS_URL)] });
     const r = await e.run(['wait', `higgsfield:${REQUEST_ID}`, '--no-download', '--json']);
     assert.equal(r.code, 0, allText(r));
     assert.deepEqual(e.calls.map((c) => c.url), [STATUS_URL, STATUS_URL]);
@@ -845,7 +846,7 @@ describe('wait and status for a Higgsfield job', () => {
   });
 
   test('a recorded URL on another host is ignored and the key goes only to the API host', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'), routes: [finishing(STATUS_URL)] });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'), routes: [finishing(STATUS_URL)] });
     e.writeSpendLines([submitted({ statusUrl: `https://evil.example/requests/${REQUEST_ID}/status`, correlationId: null })]);
     const r = await e.run(['wait', `higgsfield:${REQUEST_ID}`, '--no-download', '--json']);
     assert.equal(r.code, 0, allText(r));
@@ -854,7 +855,7 @@ describe('wait and status for a Higgsfield job', () => {
   });
 
   test('a job whose data Higgsfield has deleted fails with an explanation', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'),
       routes: [{ method: 'GET', url: STATUS_URL, status: 404, json: { detail: 'Request not found' } }] });
     const r = await e.run(['wait', `higgsfield:${REQUEST_ID}`, '--no-download', '--json']);
     assert.equal(r.code, 6, allText(r));
@@ -862,7 +863,7 @@ describe('wait and status for a Higgsfield job', () => {
   });
 
   test('status maps in_progress to running', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'),
       routes: [{ method: 'GET', url: STATUS_URL, status: 200, json: fixture('higgsfield', 'status-in-progress') }] });
     const r = await e.run(['status', `higgsfield:${REQUEST_ID}`, '--json']);
     assert.equal(r.code, 0, allText(r));
@@ -870,7 +871,7 @@ describe('wait and status for a Higgsfield job', () => {
   });
 
   test('a job id for Higgsfield is refused when it is not connected', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('kie') });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('kie') });
     const r = await e.run(['wait', `higgsfield:${REQUEST_ID}`, '--json']);
     assert.equal(r.code, 3);
     assert.equal(r.error.code, 'not_connected');
@@ -879,7 +880,7 @@ describe('wait and status for a Higgsfield job', () => {
 
 describe('provider lists show Higgsfield', () => {
   test('providers --json lists it last with its key variable', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield') });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield') });
     const r = await e.run(['providers', '--json']);
     assert.equal(r.code, 0, allText(r));
     assert.deepEqual(r.json.providers.map((p) => p.id), ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']);
@@ -888,7 +889,7 @@ describe('provider lists show Higgsfield', () => {
   });
 
   test('models --json: only seedance-2.0, seedance-2.5 and seedream-5-pro list Higgsfield', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield') });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield') });
     const r = await e.run(['models', '--json']);
     const withHf = r.json.models.filter((m) => m.providers.some((p) => p.id === 'higgsfield'));
     assert.deepEqual(withHf.map((m) => m.id).sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
@@ -896,7 +897,7 @@ describe('provider lists show Higgsfield', () => {
   });
 
   test('quote lists Higgsfield for seedance-2.0, priced per second from the bundled table', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR });
     const r = await e.run(quoteArgs('seedance-2.0', '--res', '1080p', '--duration', '10'));
     const q = r.json.quotes.find((x) => x.provider === 'higgsfield');
     approx(q.usd, 4.293);
@@ -912,7 +913,7 @@ describe('Higgsfield keys', () => {
   const PAIR_SOURCE = 'HF_API_KEY_ID + HF_API_KEY_SECRET';
   const mask = (key) => `****${key.slice(-4)}`;
   // `providers` refuses to run with no key at all, so the not-connected cases also connect Kie.
-  const env = (t, vars, { withKie = false } = {}) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR,
+  const env = (t, vars, { withKie = false } = {}) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR,
     env: { ...(withKie ? { KIE_API_KEY: KEYS.KIE_API_KEY } : {}), ...vars }, routes: withKie ? routesFor({ kie: {} }) : [] });
   const getKey = (e) => e.run(['config', 'get-key', 'higgsfield', '--json']);
   const estimateAuth = async (e) => {
@@ -1105,7 +1106,7 @@ describe('redaction of Higgsfield keys', () => {
   for (const s of scenarios) {
     for (const json of [false, true]) {
       test(`${s.name}${json ? ' (--json)' : ''}: no output, spend log or file holds the key or either half`, async (t) => {
-        const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'),
+        const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'),
           routes: routesFor({ higgsfield: hf({ submit: s.submit }) }) });
         const argv = ['run', ...V20, '--prompt', PROMPT];
         if (json) argv.push('--json');
@@ -1121,14 +1122,14 @@ describe('redaction of Higgsfield keys', () => {
     const routes = routesFor({ higgsfield: hf({ states: ['failed'] }) });
     routes.find((x) => x.method === 'GET' && String(x.url).includes('requests')).responses =
       [{ status: 200, json: { ...fixture('higgsfield', 'status-failed'), error: `auth ${KEY_SECRET} rejected for ${KEY_ID}` } }];
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'), routes });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'), routes });
     const r = await e.run(runArgs(...V20, '--wait'));
     assert.equal(r.code, 6, allText(r));
     assertNothingLeaked(e);
   });
 
   test('a key stored with set-key is redacted in the same way', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR,
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR,
       routes: routesFor({ higgsfield: hf({ submit: () => FAIL(401, { detail: `bad secret ${KEY_SECRET}` }) }) }) });
     await e.run(['config', 'set-key', 'higgsfield'], { stdin: `${KEY}\n` });
     const r = await e.run(runArgs(...V20));
@@ -1162,7 +1163,7 @@ describe('prices --check for Higgsfield', () => {
   function dataDir(t) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cheapgen-data-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    for (const f of fs.readdirSync(DEFAULT_DATA_DIR)) fs.copyFileSync(path.join(DEFAULT_DATA_DIR, f), path.join(dir, f));
+    for (const f of fs.readdirSync(SNAPSHOT_DATA_DIR)) fs.copyFileSync(path.join(SNAPSHOT_DATA_DIR, f), path.join(dir, f));
     const models = JSON.parse(fs.readFileSync(path.join(dir, 'models.json'), 'utf8'));
     models['seedance-2.0'].providers.higgsfield = ENTRY;
     fs.writeFileSync(path.join(dir, 'models.json'), JSON.stringify(models));

@@ -83,7 +83,7 @@ export function replicate({ submit = 'success', states = ['succeeded'], live } =
     unauthorized: () => ({ status: 401, json: fixture('replicate', 'create-unauthorized') }),
     'server-error': () => ({ status: 500, json: { title: 'Internal Server Error', status: 500 } }),
   };
-  void live; // Replicate has no price API
+  void live; // Replicate has no price API; its model pages are read only by `prices --check`
   return [
     submitRoute('POST', /^https:\/\/api\.replicate\.com\/v1\/(models\/[^/]+\/[^/]+\/)?predictions$/, outcomes, submit),
     { method: 'GET', url: /^https:\/\/api\.replicate\.com\/v1\/predictions\/[^/?]+$/,

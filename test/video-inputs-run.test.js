@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createEnvironment, keysFor, PROMPT } from './helpers/harness.js';
 import { submitCalls, providerOfCall } from './helpers/providers.js';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { runRoutes, uploadStarts, isUploadCall } from './helpers/image-edit.js';
 import {
   PAIRS, carriers, FRAME_FIELDS, REF_FIELDS, nameForm, IMG, AUD, UP, refImageFlags, refAudioFlags, writeInputs, captureUploads,
@@ -20,7 +20,7 @@ const NAMED = ['replicate', 'wavespeed', 'fal'];
 const MODEL = 'seedance-2.0';
 
 function setup(t, providers, uploads, opts = {}) {
-  const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor(...providers),
+  const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor(...providers),
     routes: runRoutes(providers, uploads, opts.failing ? { failing: opts.failing } : {}) });
   writeInputs(e.cwd);
   return e;

@@ -1,13 +1,20 @@
 // Integrity of the real data/ files (models, prices, frame sizes, per-provider request blocks,
 // Kie price-list descriptions) and the CLI running on them.
+//
+// data/prices.json is rewritten by the scheduled price refresh, so this file only checks its
+// structure on the real data. Assertions on specific prices, price orderings and verifiedOn
+// dates run on the frozen snapshot (test/fixtures/prices-snapshot.json) with the real models.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
 import { supports, ADAPTERS } from '../src/providers/index.js';
 import { bundledPrice } from '../src/pricing/index.js';
+import fs from 'node:fs';
 import { createEnvironment, approx } from './helpers/harness.js';
+import { SNAPSHOT_DATA_DIR, snapshotCatalog } from './helpers/snapshot.js';
 
 const catalog = loadCatalog(DEFAULT_DATA_DIR);
+const PRICES_FILE = new URL('../data/prices.json', import.meta.url);
 const NOW = new Date('2026-11-21T12:00:00Z');
 const VIDEO = ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.0', 'seedance-2.5-flash', 'seedance-2.5'];
 const IMAGE = ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'nano-banana-2.1', 'nano-banana-pro', 'flux-2-pro'];
@@ -123,6 +130,20 @@ describe('data/models.json', () => {
 });
 
 describe('data/prices.json', () => {
+  test('every Replicate row except flux-2-pro names its price tier on the model page', () => {
+    const rows = catalog.prices.entries.filter((e) => e.provider === 'replicate');
+    for (const e of rows) {
+      const label = `${e.model} ${JSON.stringify(e.when)}`;
+      if (e.model === 'flux-2-pro') { assert.equal(e.live?.replicate, undefined, label); continue; }
+      const hint = e.live?.replicate;
+      assert.ok(hint && typeof hint.metric === 'string' && hint.metric.length > 0, label);
+      assert.ok(hint.tier && typeof hint.tier === 'object' && !Array.isArray(hint.tier), label);
+      for (const v of Object.values(hint.tier)) assert.ok(v === null || typeof v === 'string', label);
+      assert.equal(typeof catalog.models[e.model].providers.replicate?.id, 'string', label);
+    }
+    assert.equal(rows.filter((e) => e.live?.replicate).length, 20);
+  });
+
   test('every entry has an https sourceUrl and a YYYY-MM-DD verifiedOn that is not in the future', () => {
     assert.ok(catalog.prices.entries.length > 0);
     for (const e of catalog.prices.entries) {
@@ -131,6 +152,23 @@ describe('data/prices.json', () => {
       assert.match(e.verifiedOn ?? '', /^\d{4}-\d{2}-\d{2}$/, label);
       assert.ok(Date.parse(`${e.verifiedOn}T00:00:00Z`) <= Date.now(), `${label}: verifiedOn is in the future`);
     }
+  });
+
+  test('entry identities (provider, model, mode, when) are unique, whatever the key order of when', () => {
+    const sortKeys = (x) => (x && typeof x === 'object' && !Array.isArray(x)
+      ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sortKeys(x[k])])) : x);
+    const seen = new Map();
+    for (const e of catalog.prices.entries) {
+      const id = JSON.stringify([e.provider, e.model, e.mode, sortKeys(e.when ?? {})]);
+      assert.ok(!seen.has(id), `duplicate entry ${id}`);
+      seen.set(id, e);
+    }
+    assert.ok(seen.size > 0);
+  });
+
+  test('the file is JSON.stringify(parsed, null, 2) plus a newline, so automatic rewrites stay diff-friendly', () => {
+    const text = fs.readFileSync(PRICES_FILE, 'utf8');
+    assert.equal(text, `${JSON.stringify(JSON.parse(text), null, 2)}\n`);
   });
 
   test('every Kie entry names its Kie list row in live.kieDescription', () => {
@@ -193,39 +231,63 @@ describe('data/prices.json', () => {
 });
 
 describe('data/prices.json: Higgsfield', () => {
-  const entries = catalog.prices.entries.filter((e) => e.provider === 'higgsfield');
-  const of = (model) => entries.filter((e) => e.model === model);
+  const entriesIn = (cat) => cat.prices.entries.filter((e) => e.provider === 'higgsfield');
+  const entries = entriesIn(catalog);
+  const of = (model, list = entries) => list.filter((e) => e.model === model);
   const SOURCE = (path) => `https://dash.higgsfield.ai/models/${path}/llms.txt`;
+  const VIDEO_RESOLUTIONS = {
+    'seedance-2.0': ['480p', '720p', '1080p', '4k'],
+    'seedance-2.5': ['480p', '720p', '1080p'],
+  };
 
   test('only seedance-2.0, seedance-2.5 and seedream-5-pro are priced', () => {
     assert.deepEqual([...new Set(entries.map((e) => e.model))].sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
   });
 
-  for (const [model, perSecond] of [
-    ['seedance-2.0', { '480p': 0.0804, '720p': 0.1735, '1080p': 0.4293, '4k': 0.8907 }],
-    ['seedance-2.5', { '480p': 0.1177, '720p': 0.2647, '1080p': 0.6518 }],
-  ]) {
+  for (const [model, resolutions] of Object.entries(VIDEO_RESOLUTIONS)) {
     test(`${model} has one per-second entry for each resolution, for every mode, from its dashboard page`, () => {
-      assert.deepEqual(of(model).map((e) => e.when.resolution).sort(), Object.keys(perSecond).sort());
+      assert.deepEqual(of(model).map((e) => e.when.resolution).sort(), [...resolutions].sort());
       for (const e of of(model)) {
         assert.equal(e.mode, '*');
         assert.deepEqual(Object.keys(e.when), ['resolution']);
-        assert.deepEqual(e.pricing, { type: 'perSecond', usd: perSecond[e.when.resolution] }, e.when.resolution);
+        assert.equal(e.pricing.type, 'perSecond', e.when.resolution);
         assert.equal(e.sourceUrl, SOURCE(`bytedance/${model}/text-to-video`));
-        assert.match(e.verifiedOn, /^2026-1[12]-\d\d$/);
       }
     });
   }
 
-  test('seedream-5-pro is $0.054 per image at 1K and $0.108 at 2K, whatever the aspect ratio', () => {
-    assert.deepEqual(of('seedream-5-pro').map((e) => [e.when.size, e.pricing]).sort(),
-      [['1K', { type: 'perImage', usd: 0.054 }], ['2K', { type: 'perImage', usd: 0.108 }]]);
+  test('seedream-5-pro has one per-image entry at 1K and one at 2K, whatever the aspect ratio', () => {
+    assert.deepEqual(of('seedream-5-pro').map((e) => e.when.size).sort(), ['1K', '2K']);
     for (const e of of('seedream-5-pro')) {
       assert.equal(e.mode, '*');
       assert.deepEqual(Object.keys(e.when), ['size']);
+      assert.equal(e.pricing.type, 'perImage', e.when.size);
       assert.equal(e.sourceUrl, SOURCE('bytedance/seedream/v5.0/pro/text-to-image'));
-      assert.match(e.verifiedOn, /^2026-1[12]-\d\d$/);
     }
+  });
+
+  // Pinned values: the frozen snapshot, not the real table (a scheduled job rewrites that).
+  describe('snapshot prices', () => {
+    const snap = entriesIn(snapshotCatalog);
+
+    for (const [model, perSecond] of [
+      ['seedance-2.0', { '480p': 0.0804, '720p': 0.1735, '1080p': 0.4293, '4k': 0.8907 }],
+      ['seedance-2.5', { '480p': 0.1177, '720p': 0.2647, '1080p': 0.6518 }],
+    ]) {
+      test(`${model} is priced per second at ${Object.entries(perSecond).map(([r, v]) => `${r} $${v}`).join(', ')}`, () => {
+        assert.equal(of(model, snap).length, Object.keys(perSecond).length);
+        for (const e of of(model, snap)) {
+          assert.deepEqual(e.pricing, { type: 'perSecond', usd: perSecond[e.when.resolution] }, e.when.resolution);
+          assert.match(e.verifiedOn, /^2026-1[12]-\d\d$/);
+        }
+      });
+    }
+
+    test('seedream-5-pro is $0.054 per image at 1K and $0.108 at 2K', () => {
+      assert.deepEqual(of('seedream-5-pro', snap).map((e) => [e.when.size, e.pricing]).sort(),
+        [['1K', { type: 'perImage', usd: 0.054 }], ['2K', { type: 'perImage', usd: 0.108 }]]);
+      for (const e of of('seedream-5-pro', snap)) assert.match(e.verifiedOn, /^2026-1[12]-\d\d$/);
+    });
   });
 });
 
@@ -269,7 +331,9 @@ describe('data/frame-sizes.json', () => {
   });
 });
 
-describe('spot checks against the researched prices', () => {
+// The researched prices as frozen in the snapshot (v0.2.0); the real table moves with the daily refresh.
+describe('spot checks against the researched prices (snapshot)', () => {
+  const catalog = snapshotCatalog;
   const price = (provider, model, fields) => {
     const m = catalog.models[model];
     const request = { model, kind: m.kind, frameSeries: m.frameSeries ?? model, mode: m.modes[0], aspectRatio: '1:1',
@@ -340,16 +404,25 @@ describe('spot checks against the researched prices', () => {
 });
 
 describe('the real CLI on the real data', () => {
-  test('quote seedance-2.0-mini --res 480p --duration 5 with no keys: four bundled quotes, Kie cheapest, no network', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+  const quote = async (t, dataDir) => {
+    const e = createEnvironment(t, { dataDir });
     const r = await e.run(['quote', 'seedance-2.0-mini', '--res', '480p', '--duration', '5', '--json']);
     assert.equal(r.code, 0, r.stderr);
+    return r;
+  };
+
+  test('quote seedance-2.0-mini --res 480p --duration 5 with no keys: four bundled quotes with a price, no network', async (t) => {
+    const r = await quote(t, DEFAULT_DATA_DIR);
     assert.equal(r.json.quotes.length, 4);
     assert.deepEqual(r.json.quotes.map((q) => q.source), ['bundled', 'bundled', 'bundled', 'bundled']);
-    assert.equal(r.json.quotes[0].provider, 'kie');
-    approx(r.json.quotes[0].usd, 0.095);
     for (const q of r.json.quotes) assert.ok(typeof q.usd === 'number' && q.usd > 0, q.provider);
     assert.deepEqual(r.json.quotes.map((q) => q.provider).sort(), ['fal', 'kie', 'replicate', 'wavespeed']);
     assert.equal(r.calls.length, 0);
+  });
+
+  test('on the snapshot prices the same quote lists Kie first, at $0.095', async (t) => {
+    const r = await quote(t, SNAPSHOT_DATA_DIR);
+    assert.equal(r.json.quotes[0].provider, 'kie');
+    approx(r.json.quotes[0].usd, 0.095);
   });
 });

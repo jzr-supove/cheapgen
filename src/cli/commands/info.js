@@ -102,7 +102,7 @@ export async function prices(app) {
     .map((e) => ({ provider: e.provider, model: e.model, mode: e.mode, when: e.when, pricing: e.pricing,
       sourceUrl: e.sourceUrl, verifiedOn: e.verifiedOn, ageDays: ageInDays(e.verifiedOn, now) }));
   if (app.flags.check) {
-    // Exit 0 even when prices changed: the weekly job reads summary.changed.
+    // Exit 0 even when prices changed: the daily price-refresh job reads the results.
     const stale = entries.filter((e) => e.ageDays > STALE_AFTER_DAYS);
     const results = await checkPrices(app, selected);
     const summary = summarize(results);

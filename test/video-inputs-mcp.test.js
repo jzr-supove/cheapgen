@@ -4,7 +4,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { keysFor } from './helpers/harness.js';
 import { routesFor, submitCalls } from './helpers/providers.js';
 import { startMcp } from './helpers/mcp.js';
@@ -12,7 +12,7 @@ import { runRoutes, isUploadCall, uploadStarts } from './helpers/image-edit.js';
 import { IMG, AUD, UP, writeInputs } from './helpers/video-inputs.js';
 
 const start = async (t, providers = ['kie'], routes) => {
-  const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor(...providers),
+  const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor(...providers),
     routes: routes ?? routesFor(Object.fromEntries(providers.map((p) => [p, {}]))) });
   await h.useLegacy();
   writeInputs(h.e.cwd);

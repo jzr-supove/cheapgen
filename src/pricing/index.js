@@ -42,6 +42,9 @@ export function bundledPrice(catalog, providerId, request, now) {
   } catch (err) {
     return { usd: null, source: null, reason: err.message };
   }
+  if (typeof usd !== 'number' || !Number.isFinite(usd) || usd < 0) {
+    return { usd: null, source: null, reason: 'the price on record gives no usable cost for this request' };
+  }
   return { usd, source: 'bundled', verifiedOn: entry.verifiedOn, ageDays: ageInDays(entry.verifiedOn, now), entry, sourceUrl: entry.sourceUrl };
 }
 

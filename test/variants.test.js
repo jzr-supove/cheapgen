@@ -4,13 +4,14 @@
 // spends credits.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { loadCatalog } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { createEnvironment, keysFor, runArgs, quoteArgs, approx, leafValues, PROMPT } from './helpers/harness.js';
 import { routesFor, submitCalls } from './helpers/providers.js';
 import { kieRoutes } from './helpers/kie-price-list.js';
 import { startMcp } from './helpers/mcp.js';
 
-const catalog = loadCatalog(DEFAULT_DATA_DIR);
+const catalog = loadCatalog(SNAPSHOT_DATA_DIR);
 const SMALL = ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.5-flash'];
 const FULL = ['seedance-2.0', 'seedance-2.5'];
 const VARIANT_RES = ['1080p', '4k'];
@@ -23,8 +24,8 @@ const RATE = {
 const ON = { allowVariants: true };
 const IMAGE_URL = 'https://example.test/first.png';
 
-const withSetting = (t, opts = {}) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, userConfig: ON, ...opts });
-const plain = (t, opts = {}) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, ...opts });
+const withSetting = (t, opts = {}) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, userConfig: ON, ...opts });
+const plain = (t, opts = {}) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, ...opts });
 const output = (r) => r.stderr + r.stdout;
 const otherProviders = (model) => Object.keys(catalog.models[model].providers).filter((p) => p !== 'wavespeed').sort();
 
@@ -456,7 +457,7 @@ describe('MCP quote tool', () => {
   const ASK = { model: 'seedance-2.0-mini', prompt: PROMPT, resolution: '1080p', duration: 5 };
 
   test('with the setting off a variant resolution is a usage failure that names the setting', async (t) => {
-    const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR });
+    const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR });
     await h.useLegacy();
     const r = await h.call('quote', ASK);
     assert.equal(r.isError, true, JSON.stringify(r));
@@ -466,7 +467,7 @@ describe('MCP quote tool', () => {
   });
 
   test('with the setting on it returns the WaveSpeed quote marked as a variant', async (t) => {
-    const h = await startMcp(t, { dataDir: DEFAULT_DATA_DIR, userConfig: ON });
+    const h = await startMcp(t, { dataDir: SNAPSHOT_DATA_DIR, userConfig: ON });
     await h.useLegacy();
     const r = await h.call('quote', ASK);
     assert.notEqual(r.isError, true, JSON.stringify(r));

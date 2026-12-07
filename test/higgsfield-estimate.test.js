@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { loadCatalog } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { ADAPTERS } from '../src/providers/index.js';
 import { buildCanonicalRequest } from '../src/request.js';
 import { createFakeFetch } from './helpers/fake-fetch.js';
@@ -18,7 +19,7 @@ import { routesFor, higgsfieldAnswer, higgsfieldDescription } from './helpers/pr
 
 const API = 'https://api.higgsfield.ai';
 const KEY = KEYS.HIGGSFIELD_API_KEY;
-const catalog = loadCatalog(DEFAULT_DATA_DIR);
+const catalog = loadCatalog(SNAPSHOT_DATA_DIR);
 const entryOf = (model) => catalog.models[model].providers.higgsfield;
 
 const ESTIMATE = {
@@ -201,7 +202,7 @@ describe('livePrice with an error from the estimate endpoint', () => {
 describe('quote with Higgsfield\'s estimate answers', () => {
   const hfCalls = (calls) => calls.filter((c) => new URL(c.url).hostname === 'api.higgsfield.ai');
   const quoteHf = async (t, answer, ...args) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'), routes: routesFor({ higgsfield: { live: answer } }) });
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'), routes: routesFor({ higgsfield: { live: answer } }) });
     const r = await e.run(quoteArgs(...args));
     assert.equal(r.code, 0, r.stdout + r.stderr);
     return { e, q: r.json.quotes.find((x) => x.provider === 'higgsfield') };
@@ -251,7 +252,7 @@ describe('quote with Higgsfield\'s estimate answers', () => {
   });
 
   test('seedance-2.5 at 4k does not offer Higgsfield and does not contact it', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield', 'kie'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield', 'kie'),
       routes: routesFor({ higgsfield: { live: higgsfieldAnswer('estimate-description-seedance-2.5') }, kie: {} }) });
     const r = await e.run(quoteArgs('seedance-2.5', '--res', '4k'));
     assert.equal(r.code, 0, r.stdout + r.stderr);
@@ -270,7 +271,7 @@ describe('prices --check for Higgsfield: descriptions and image estimates', () =
   function dataDirWith(t, entries) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cheapgen-data-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    for (const f of fs.readdirSync(DEFAULT_DATA_DIR)) fs.copyFileSync(path.join(DEFAULT_DATA_DIR, f), path.join(dir, f));
+    for (const f of fs.readdirSync(SNAPSHOT_DATA_DIR)) fs.copyFileSync(path.join(SNAPSHOT_DATA_DIR, f), path.join(dir, f));
     fs.writeFileSync(path.join(dir, 'prices.json'), JSON.stringify({ schemaVersion: 1, entries }));
     return dir;
   }

@@ -70,7 +70,9 @@ export function createEnvironment(t, opts = {}) {
   const fake = createFakeFetch(opts.routes ?? []);
   const clock = { ms: new Date(opts.now ?? DEFAULT_NOW).getTime() };
   const transcript = [];
-  const env = { ...(opts.env ?? {}) };
+  // Price updates are off by default so no test fetches the remote price file; tests of that
+  // feature turn it on through opts.env.
+  const env = { CHEAPGEN_PRICE_UPDATES: '0', ...(opts.env ?? {}) };
 
   const api = {
     home, cwd, fake, calls: fake.calls, env, clock,

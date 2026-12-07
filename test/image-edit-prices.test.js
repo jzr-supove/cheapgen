@@ -9,7 +9,7 @@ import { approx, keysFor, createEnvironment, PROMPT } from './helpers/harness.js
 import { routesFor, higgsfieldEstimate, submitCalls, fixture } from './helpers/providers.js';
 import { envFor, dry, quote, imageFlags, usdBy, quoteBy, IN } from './helpers/image-edit.js';
 import { writeImage, pngBytes } from './helpers/images.js';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { LIST_URL, listRoute, row } from './helpers/kie-price-list.js';
 
 const urls = (n) => Array.from({ length: n }, (_, i) => IN(`u${i}`));
@@ -281,7 +281,7 @@ describe('an unknown price needs confirmation', () => {
 
 describe('live prices', () => {
   test('WaveSpeed is asked about the edit endpoint with the request body, files replaced by placeholders', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('wavespeed'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('wavespeed'),
       routes: routesFor({ wavespeed: { live: { status: 200, json: fixture('wavespeed', 'price-live') } } }) });
     writeImage(e.cwd, 'mine.png', pngBytes(1600, 900));
     const r = await quote(e, 'seedream-5.5', ...imageFlags('mine.png', IN('b')));
@@ -305,7 +305,7 @@ describe('live prices', () => {
   });
 
   test('fal\'s unit price is read for the edit endpoint', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('fal'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('fal'),
       routes: routesFor({ fal: { live: { status: 200, json: { prices: [], next_cursor: null, has_more: false } } } }) });
     const r = await quote(e, 'seedream-5.5', '--aspect', '1:1', ...imageFlags(IN('a')));
     assert.equal(r.code, 0, r.stdout + r.stderr);
@@ -316,7 +316,7 @@ describe('live prices', () => {
   });
 
   test('Higgsfield is asked for the text-to-image estimate, and its answer is the price (no fee is added)', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('higgsfield'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield'),
       routes: routesFor({ higgsfield: { live: higgsfieldEstimate(0.06) } }) });
     const r = await quote(e, 'seedream-5-pro', ...imageFlags(IN('a'), IN('b'), IN('c')));
     assert.equal(r.code, 0, r.stdout + r.stderr);
@@ -328,7 +328,7 @@ describe('live prices', () => {
   });
 
   test('Kie\'s price list is matched on edit rows: a text-to-image row is not used for an edit', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('kie'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('kie'),
       routes: [...routesFor('kie').filter((x) => x.url !== LIST_URL),
         listRoute([row('seedream 5.5, Text to image, 1K', { usd: 0.5, unit: 'per image' })])] });
     const r = await quote(e, 'seedream-5.5', ...imageFlags(IN('a'), IN('b')));

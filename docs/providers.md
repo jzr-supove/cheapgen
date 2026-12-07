@@ -55,8 +55,12 @@ cheapgen never prints a whole key, and the spend log never contains one.
 Every price is an estimate and is shown with its source and date.
 
 - **Live prices.** Kie, WaveSpeed, fal and Higgsfield prices are read live when possible.
-- **Bundled prices.** When there is no live price, cheapgen uses the ones in `data/prices.json`.
-  Each has a source link and the date it was checked. `cheapgen prices` shows how old they are.
+- **The price table.** When there is no live price, cheapgen uses its price table,
+  `data/prices.json`. Each price has a source link and the date it was checked. `cheapgen prices`
+  shows how old they are.
+- **Daily updates.** The table is checked against the providers' live prices each day, Replicate
+  included, and cheapgen downloads the latest copy at most once a day. See
+  [Price updates](configuration.md#price-updates), including how to turn it off.
 - **Balances.** A provider whose reported balance can't cover a request is skipped. Replicate and
   Higgsfield don't report a balance, so a request they can't cover is only refused when it is
   sent.

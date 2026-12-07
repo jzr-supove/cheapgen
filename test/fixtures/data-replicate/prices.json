@@ -1,0 +1,351 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.04
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.08
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.2
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "1080p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedream-5-lite",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.035
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedream-5-lite",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {},
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedream-5-lite",
+      "mode": "*",
+      "when": {
+        "size": "3K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.035
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedream-5-lite",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {},
+          "metric": "image_input_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.045
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedream-5-pro",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": null,
+            "target resolution": "1K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedream-5-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.09
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedream-5-pro",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "2K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedream-5-pro",
+      "mode": "image-edit",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0225
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedream-5-pro",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "layer-small",
+            "target resolution": null
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "4k"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.07
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-fast",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-2.1",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0336
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-2.1",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "1K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.15
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-pro",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "1K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.15
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-pro",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "2K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1028
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
+      "verifiedOn": "2026-11-20",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "flux-2-pro",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.03,
+        "inputFee": {
+          "usdPerMp": 0.015
+        }
+      },
+      "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
+      "verifiedOn": "2026-11-20"
+    },
+    {
+      "provider": "replicate",
+      "model": "flux-2-pro",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.075,
+        "inputFee": {
+          "usdPerMp": 0.015
+        }
+      },
+      "sourceUrl": "https://replicate.com/black-forest-labs/flux-2-pro",
+      "verifiedOn": "2026-11-20"
+    }
+  ]
+}

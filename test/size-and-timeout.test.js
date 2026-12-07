@@ -1,7 +1,7 @@
 // --size (image models only, default 1K) and --timeout (how long `run --wait` and `wait` poll).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_DATA_DIR } from '../src/catalog.js';
+import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
 import { createEnvironment, keysFor, runArgs, quoteArgs } from './helpers/harness.js';
 import { routesFor, submitCalls } from './helpers/providers.js';
 
@@ -10,7 +10,7 @@ const VIDEO = ['seedance-2.0-mini', '--res', '480p'];
 const IMAGE = 'flux-2-pro';
 
 describe('--size', () => {
-  const imageEnv = (t) => createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('replicate'),
+  const imageEnv = (t) => createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('replicate'),
     routes: [{ method: 'POST', url: 'https://api.kie.ai/client/v1/model-pricing/page', status: 503, json: {} },
       ...routesFor('replicate')] });
 
@@ -73,7 +73,7 @@ describe('--timeout', () => {
   });
 
   test('without it, an image waits 5 minutes', async (t) => {
-    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: keysFor('replicate'),
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('replicate'),
       routes: [{ method: 'POST', url: 'https://api.kie.ai/client/v1/model-pricing/page', status: 503, json: {} },
         ...routesFor({ replicate: { states: ['processing'] } })] });
     assert.equal((await waited(e, runArgs(IMAGE, '--wait'))).seconds, 5 * 60);
