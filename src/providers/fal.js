@@ -10,6 +10,7 @@ import { pricedRequest, promptFor } from '../request.js';
 const QUEUE = 'https://queue.fal.run';
 const API = 'https://api.fal.ai/v1';
 const MAX_ENDPOINTS = 50; // per pricing request
+const SINGLE_ASK_PAUSE_MS = 1_500; // between one-endpoint pricing requests after a rejected batch
 const STORAGE = 'https://rest.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3';
 const auth = (ctx) => ({ Authorization: `Key ${ctx.key}` });
 
@@ -78,30 +79,52 @@ export default {
 
   /**
    * `unitPrices`, plus why a request gave nothing: `failure` is null, `'no answer'` or
-   * `'HTTP <status>'` (a 403 is usually a key without the permission to read prices).
-   * @returns {Promise<{ prices: Map<string, { unit: string, unitPrice: number }>, failure: string | null }>}
+   * `'HTTP <status>'`, and `notFound`, the endpoints fal has no pricing record for.
+   *
+   * fal answers a whole request with 404 ("Endpoint(s) not found") when any one endpoint in it
+   * has no pricing record, as bytedance/seedance-2.0/text-to-video had on 2026-12-07. The
+   * endpoints of such a request are then asked one by one, with a pause between requests.
+   * @returns {Promise<{ prices: Map<string, { unit: string, unitPrice: number }>, failure: string | null,
+   *                     notFound: Set<string> }>}
    */
   async priceLookup(endpoints, ctx) {
     const prices = new Map();
+    const notFound = new Set();
     let failure = null;
-    const wanted = [...new Set(endpoints)];
-    for (let i = 0; i < wanted.length; i += MAX_ENDPOINTS) {
-      const query = wanted.slice(i, i + MAX_ENDPOINTS).map((e) => `endpoint_id=${encodeURIComponent(e)}`).join('&');
-      let res;
+    const ask = async (batch) => {
+      const query = batch.map((e) => `endpoint_id=${encodeURIComponent(e)}`).join('&');
       try {
-        res = await http(ctx, { url: `${API}/models/pricing?${query}`, headers: auth(ctx), timeoutMs: 10_000, retries: 0 });
+        return await http(ctx, { url: `${API}/models/pricing?${query}`, headers: auth(ctx), timeoutMs: 10_000, retries: 0 });
       } catch {
         failure = 'no answer';
-        continue;
+        return null;
       }
-      if (!res.ok) failure = `HTTP ${res.status}`;
-      for (const p of (res.ok && res.json?.prices) || []) {
+    };
+    const read = (res) => {
+      for (const p of res.json?.prices ?? []) {
         if (typeof p?.unit_price === 'number' && (!p.currency || p.currency === 'USD')) {
           prices.set(p.endpoint_id, { unit: p.unit, unitPrice: p.unit_price });
         }
       }
+    };
+    const wanted = [...new Set(endpoints)];
+    for (let i = 0; i < wanted.length; i += MAX_ENDPOINTS) {
+      const batch = wanted.slice(i, i + MAX_ENDPOINTS);
+      const res = await ask(batch);
+      if (!res) continue;
+      if (res.ok) { read(res); continue; }
+      if (res.status !== 404) { failure = `HTTP ${res.status}`; continue; }
+      if (batch.length === 1) { notFound.add(batch[0]); continue; }
+      for (const endpoint of batch) {
+        await ctx.sleep?.(SINGLE_ASK_PAUSE_MS);
+        const one = await ask([endpoint]);
+        if (!one) continue;
+        if (one.ok) read(one);
+        else if (one.status === 404) notFound.add(endpoint);
+        else failure = `HTTP ${one.status}`;
+      }
     }
-    return { prices, failure };
+    return { prices, failure, notFound };
   },
 
   async livePrice(r, ctx, { entry, bundled, frameSizes }) {

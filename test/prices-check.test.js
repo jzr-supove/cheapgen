@@ -300,3 +300,51 @@ describe('prices --check: why fal gave no price', () => {
     assert.match(await falReason(t, { status: 200, json: { prices: [] } }), /no usable price from fal's pricing API/);
   });
 });
+
+describe('prices --check: a fal batch rejected because one endpoint has no price', () => {
+  // Real fal behaviour (2026-12-07): the pricing API answers the whole request with
+  // 404 {"error":{"type":"not_found","message":"Endpoint(s) not found"}} when any endpoint_id in it
+  // has no pricing record, such as bytedance/seedance-2.0/text-to-video.
+  const NO_RECORD = 'bytedance/seedance-2.0/text-to-video';
+  const FAL_URL = /^https:\/\/api\.fal\.ai\/v1\/models\/pricing/;
+  const falRoute = (status404 = true) => ({
+    method: 'GET', url: FAL_URL,
+    responses: [(req) => {
+      const ids = new URL(req.url).searchParams.getAll('endpoint_id');
+      if (ids.includes(NO_RECORD) && status404) {
+        return { status: 404, json: { error: { type: 'not_found', message: 'Endpoint(s) not found' } } };
+      }
+      if (!status404) return { status: 403, json: { detail: 'Forbidden' } };
+      return { status: 200, json: { prices: ids.map((id) => ({ endpoint_id: id, unit_price: 0.007, unit: '1000 tokens', currency: 'USD' })) } };
+    }],
+  });
+  const run = async (t, route) => {
+    const { SNAPSHOT_DATA_DIR } = await import('./helpers/snapshot.js');
+    const { listRoute } = await import('./helpers/kie-price-list.js');
+    const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('fal'), routes: [listRoute([]), route] });
+    const r = await e.run(CHECK);
+    assert.equal(r.code, 0, r.stderr);
+    const falCalls = e.calls.filter((c) => FAL_URL.test(c.url)).map((c) => new URL(c.url).searchParams.getAll('endpoint_id'));
+    return { r, falCalls };
+  };
+
+  test('the other endpoints are asked one by one and checked; the one without a record is unchecked', async (t) => {
+    const { r, falCalls } = await run(t, falRoute());
+    const mini = result(r, 'fal', 'seedance-2.0-mini', WHEN_480);
+    assert.ok(['same', 'changed'].includes(mini.status), `${mini.status}: ${mini.reason}`);
+    const full = result(r, 'fal', 'seedance-2.0', WHEN_480);
+    assert.equal(full.status, 'unchecked');
+    assert.match(full.reason, /fal's pricing API has no price for this endpoint/);
+    assert.ok(falCalls[0].length > 1, 'first one request for all');
+    const singles = falCalls.slice(1);
+    assert.ok(singles.length > 0 && singles.every((ids) => ids.length === 1), JSON.stringify(falCalls));
+    assert.equal(singles.length, new Set(singles.flat()).size, 'each endpoint asked once');
+    assert.deepEqual(new Set(singles.flat()), new Set(falCalls[0]), 'every endpoint of the rejected batch');
+  });
+
+  test('another error (403) is not retried endpoint by endpoint', async (t) => {
+    const { r, falCalls } = await run(t, falRoute(false));
+    assert.equal(falCalls.length, 1);
+    assert.match(result(r, 'fal', 'seedance-2.0-mini', WHEN_480).reason, /HTTP 403/);
+  });
+});

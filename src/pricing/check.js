@@ -83,11 +83,11 @@ const falEndpoint = (app, e) => {
 /** Every fal price the check needs, in one request, and why fal gave none (null when it answered). */
 async function loadFalPrices(app, entries, base) {
   const wanted = entries.filter((e) => falComparable(app, e));
-  if (!app.keys.fal || wanted.length === 0) return { prices: new Map(), failure: null };
+  if (!app.keys.fal || wanted.length === 0) return { prices: new Map(), failure: null, notFound: new Set() };
   try {
     return await ADAPTERS.fal.priceLookup(wanted.map((e) => falEndpoint(app, e)), { ...base, key: app.keys.fal });
   } catch {
-    return { prices: new Map(), failure: 'no answer' };
+    return { prices: new Map(), failure: 'no answer', notFound: new Set() };
   }
 }
 
@@ -139,7 +139,11 @@ async function checkOne(app, e, base, out, compare, falPrices) {
 
   if (e.provider === 'fal') {
     if (!hasLivePrice(e)) return out('unchecked', { reason: 'fal\'s pricing API gives only the base price' });
-    const p = falPrices.prices.get(endpointPath(request, entry));
+    const endpoint = endpointPath(request, entry);
+    const p = falPrices.prices.get(endpoint);
+    if (!p && falPrices.notFound?.has(endpoint)) {
+      return out('unchecked', { reason: 'fal\'s pricing API has no price for this endpoint' });
+    }
     if (!p) return out('unavailable', { reason: falUnavailable(falPrices.failure) });
     const pricing = liveToPricing(p.unit, p.unitPrice, e.pricing);
     if (!pricing || pricing.type !== e.pricing.type) {
