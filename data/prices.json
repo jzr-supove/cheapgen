@@ -780,10 +780,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 1.08
+        "usd": 0.864
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/text-to-video/llms.txt",
-      "verifiedOn": "2026-12-05",
+      "verifiedOn": "2026-12-18",
       "notes": "Variant: 720p upscaled by WaveSpeed. Discounted price shown on WaveSpeed's page; list price $1.2."
     },
     {
@@ -1010,10 +1010,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 1.62
+        "usd": 1.296
       },
       "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
-      "verifiedOn": "2026-12-07",
+      "verifiedOn": "2026-12-18",
       "notes": "Discounted price shown on WaveSpeed's page; list price $1.8."
     },
     {
