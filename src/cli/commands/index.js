@@ -1,12 +1,12 @@
 import { quote } from './quote.js';
 import { run } from './run.js';
-import { status, wait } from './jobs.js';
+import { status, wait, cancel } from './jobs.js';
 import { providers, models, spend, prices } from './info.js';
 import { config } from './config.js';
 import { skill } from './skill.js';
 import { mcp } from './mcp.js';
 
-export const COMMANDS = { providers, models, quote, run, status, wait, spend, prices, config, skill, mcp };
+export const COMMANDS = { providers, models, quote, run, status, wait, cancel, spend, prices, config, skill, mcp };
 
 export const HELP = `cheapgen: send each AI video or image request to the cheapest connected provider.
 
@@ -16,6 +16,7 @@ Usage:
   cheapgen quote <model> [params]    price a request on every provider
   cheapgen run <model> --prompt TEXT [params] [options]
   cheapgen status <job>              check a job (job ids look like kie:task_123)
+  cheapgen cancel <job>              stop a job (Replicate, fal; Higgsfield while queued)
   cheapgen wait <job>                wait for a job, then download it
   cheapgen spend [--since DATE]      summarize the local spend log
   cheapgen prices [model] [--check]  show bundled prices and how old they are

@@ -193,4 +193,19 @@ export default {
       .filter((u) => typeof u === 'string');
     return { state: 'succeeded', outputs };
   },
+
+  /** Asks fal to remove a queued request, or to signal a running one to stop. */
+  async cancel(nativeId, ctx, meta) {
+    if (!meta?.endpoint) throw new Error('fal job details are not in the spend log, so its cancel URL is unknown');
+    const res = await http(ctx, { method: 'PUT',
+      url: `${QUEUE}/${appIdOf(meta.endpoint)}/requests/${encodeURIComponent(nativeId)}/cancel`, headers: auth(ctx), timeoutMs: 30_000 });
+    if (res.status === 202) {
+      return { outcome: 'requested', message: 'The job was running; fal asked it to stop. The time it ran may be charged.' };
+    }
+    if (res.ok) return { outcome: 'cancelled', message: 'fal removed the job from its queue before it started.' };
+    if (res.status === 400 && res.json?.status === 'ALREADY_COMPLETED') {
+      return { outcome: 'too_late', message: 'The job had already finished.' };
+    }
+    throw new Error(`HTTP ${res.status}: ${describeBody(res)}`);
+  },
 };

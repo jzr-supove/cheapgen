@@ -92,6 +92,15 @@ export const TOOL_DEFINITIONS = [
     annotations: { title: 'Check a job', ...READ_ONLY },
   },
   {
+    name: 'cancel_job',
+    title: 'Cancel a job',
+    description: 'Asks the provider to stop a job. Replicate and fal stop it (a running job may still be charged for the time it ran); '
+      + 'Higgsfield cancels only a queued job, and refunds it; Kie and WaveSpeed can\'t cancel. Returns outcome "cancelled", '
+      + '"requested" (it was running) or "too_late". Only cancel a job the user asked to stop.',
+    inputSchema: closed({ job: str('Job id from `run`, e.g. fal:9f3c.') }, ['job']),
+    annotations: { title: 'Cancel a job', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  },
+  {
     name: 'wait_job',
     title: 'Wait for a job',
     description: 'Waits for a job to finish, up to timeoutSeconds, then saves the results to the cheapgen-out folder and returns the file paths. '
@@ -247,6 +256,7 @@ const HANDLERS = {
   providers: (ctx) => cli(ctx.io, ['providers']).then(fromCli),
   spend: (ctx, a) => cli(ctx.io, ['spend', ...(a.since === undefined ? [] : ['--since', a.since])]).then(fromCli),
   job_status: (ctx, a) => cli(ctx.io, ['status', a.job]).then(fromCli),
+  cancel_job: (ctx, a) => cli(ctx.io, ['cancel', a.job]).then(fromCli),
 
   async wait_job(ctx, a) {
     const seconds = a.timeoutSeconds ?? WAIT_DEFAULT_SECONDS;

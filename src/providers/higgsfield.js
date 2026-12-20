@@ -255,4 +255,16 @@ export default {
     }
     return { state, outputs: [] };
   },
+
+  /** Higgsfield cancels a request only while it is queued, and refunds it. */
+  async cancel(nativeId, ctx) {
+    const res = await http(ctx, { method: 'POST', url: `${BASE}/requests/${encodeURIComponent(nativeId)}/cancel`,
+      headers: auth(ctx), timeoutMs: 30_000 });
+    if (res.ok) return { outcome: 'cancelled', message: 'Higgsfield cancelled the queued job; it is refunded.' };
+    if ([400, 409, 422].includes(res.status)) {
+      return { outcome: 'too_late', message: `Higgsfield cancels only a queued request; this one had started or finished (${describeBody(res)}).` };
+    }
+    if (res.status === 404) throw new Error(`Higgsfield has no request ${nativeId} for this key`);
+    throw readError(`HTTP ${res.status}: ${describeBody(res)}`, res.status);
+  },
 };

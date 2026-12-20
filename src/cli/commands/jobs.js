@@ -91,6 +91,28 @@ export async function status(app) {
   return EXIT.OK;
 }
 
+export async function cancel(app) {
+  noExtraArgs(app, 1, 'cheapgen cancel <job>');
+  const job = app.args[0];
+  const { provider, nativeId } = parseJobId(job);
+  const adapter = ADAPTERS[provider];
+  if (typeof adapter.cancel !== 'function') {
+    throw new CliError(EXIT.NO_PROVIDER, 'unsupported', `${adapter.displayName} has no way to cancel a job: it runs to the end.`,
+      { provider, job });
+  }
+  requireProvider(app, provider);
+  const record = findJob(app.io.homedir, job);
+  let c;
+  try {
+    c = await adapter.cancel(nativeId, ctxFor(app, provider), record?.meta);
+  } catch (err) {
+    throw new CliError(EXIT.BUG, 'cancel', `couldn't cancel ${job}: ${err.message}`, { provider, job });
+  }
+  const label = { cancelled: 'cancelled', requested: 'asked to stop', too_late: 'not cancelled' }[c.outcome];
+  app.out.result({ job, provider, ...c }, `${job}: ${label}. ${c.message}`);
+  return EXIT.OK;
+}
+
 export async function wait(app) {
   noExtraArgs(app, 1, 'cheapgen wait <job>');
   const job = app.args[0];

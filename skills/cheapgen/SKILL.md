@@ -130,5 +130,9 @@ With `--json`, errors are `{ "error": { code, message, provider, job } }` on std
 - `cheapgen spend [--since YYYY-MM-DD]`: what past runs cost (`charged` where the provider
   reports it, otherwise `estimate`; the provider's bill is authoritative).
 - `cheapgen status <job>`: one status check without waiting.
+- `cheapgen cancel <job>`: stops a job the user no longer wants. Replicate and fal stop it
+  (a running job may still be charged for the time it ran); Higgsfield cancels it only while it
+  is queued, and refunds it; Kie and WaveSpeed can't cancel. `outcome` is `cancelled`,
+  `requested` or `too_late`. Cancel only a job the user asked to stop.
 
 Prices are estimates. Say so when it matters, and never promise an exact charge.

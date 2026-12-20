@@ -69,4 +69,17 @@ export default {
       : undefined;
     return { state, outputs, ...(error ? { error } : {}) };
   },
+
+  /** Asks Replicate to stop a prediction; its answer is the prediction as it now stands. */
+  async cancel(nativeId, ctx) {
+    const res = await http(ctx, { method: 'POST', url: `${BASE}/predictions/${encodeURIComponent(nativeId)}/cancel`,
+      headers: auth(ctx), timeoutMs: 30_000 });
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${describeBody(res)}`);
+    const status = res.json?.status;
+    if (status === 'canceled') return { outcome: 'cancelled', message: 'Replicate cancelled the job.' };
+    if (status === 'succeeded' || status === 'failed') {
+      return { outcome: 'too_late', message: `The job had already ${status === 'succeeded' ? 'finished' : 'failed'}.` };
+    }
+    return { outcome: 'requested', message: 'Replicate was asked to stop the job. The time it ran may be charged.' };
+  },
 };

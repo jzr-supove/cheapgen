@@ -13,6 +13,7 @@ page. Add `--json` to any command for scripts.
 | `cheapgen run <model> --prompt TEXT [parameters] [options]` | Sends the request to the cheapest provider |
 | `cheapgen status <job>` | Checks a job |
 | `cheapgen wait <job>` | Waits for a job, then downloads the result |
+| `cheapgen cancel <job>` | Stops a job: on Replicate and fal, or on Higgsfield while it is queued |
 | `cheapgen spend [--since DATE]` | Summarizes your runs from the local spend log |
 | `cheapgen prices [model] [--check]` | Shows the bundled prices and how old they are |
 | `cheapgen config ...` | Keys and settings, see [below](#keys-and-settings) |
@@ -44,6 +45,7 @@ provider's own id, such as `kie:task_123`.
 cheapgen run seedance-2.0-fast --prompt "a lighthouse at night"
 cheapgen status kie:task_123
 cheapgen wait kie:task_123
+cheapgen cancel fal:9f3c...
 ```
 
 ## Parameters
