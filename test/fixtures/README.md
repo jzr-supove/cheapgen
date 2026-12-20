@@ -6,6 +6,9 @@
   `models.json` and `frame-sizes.json` (`SNAPSHOT_DATA_DIR`, `snapshotCatalog`). Tests that assert a specific price,
   price ordering or `verifiedOn` use it, because a scheduled job rewrites the real `data/prices.json`. Don't edit it
   to follow price changes.
+- `kie-seedance-providers.json`: Kie's Seedance blocks from `data/models.json` before Kie stopped selling Seedance
+  (2026-12-19). `test/helpers/snapshot.js` adds them back to the snapshot catalog, to match the snapshot prices and
+  keep the Kie video request code tested.
 - `kie/`, `replicate/`, `wavespeed/`, `fal/`, `higgsfield/`: provider responses. Files with a `_recorded` field
   are real responses, with ids, URLs, balances and account details replaced where the field says
   so. Files with a `_synthetic` field were built from each provider's docs (the field names the page); replace them with recorded responses.

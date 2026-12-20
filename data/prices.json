@@ -2,40 +2,6 @@
   "schemaVersion": 1,
   "entries": [
     {
-      "provider": "kie",
-      "model": "seedance-2.0-mini",
-      "mode": "*",
-      "when": {
-        "resolution": "480p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.019
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-0-mini",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2-mini, 480P no video"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.0-mini",
-      "mode": "*",
-      "when": {
-        "resolution": "720p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.041
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-0-mini",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2-mini, 720P no video"
-      }
-    },
-    {
       "provider": "replicate",
       "model": "seedance-2.0-mini",
       "mode": "*",
@@ -174,40 +140,6 @@
       "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
     },
     {
-      "provider": "kie",
-      "model": "seedance-2.0-fast",
-      "mode": "*",
-      "when": {
-        "resolution": "480p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.059
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2-fast",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2 fast, 480p no video input"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.0-fast",
-      "mode": "*",
-      "when": {
-        "resolution": "720p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.124
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2-fast",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2 fast, 720p no video input"
-      }
-    },
-    {
       "provider": "replicate",
       "model": "seedance-2.0-fast",
       "mode": "*",
@@ -344,74 +276,6 @@
       "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/fast/text-to-video/llms.txt",
       "verifiedOn": "2026-11-21",
       "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.0",
-      "mode": "*",
-      "when": {
-        "resolution": "480p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.095
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2, 480p no video input"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.0",
-      "mode": "*",
-      "when": {
-        "resolution": "720p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.205
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2, 720p no video input"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.0",
-      "mode": "*",
-      "when": {
-        "resolution": "1080p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.51
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2, 1080p no video input"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.0",
-      "mode": "*",
-      "when": {
-        "resolution": "4k"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 1.04
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-0?model=bytedance%2Fseedance-2",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2, 4K no video input"
-      }
     },
     {
       "provider": "replicate",
@@ -693,40 +557,6 @@
       "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates."
     },
     {
-      "provider": "kie",
-      "model": "seedance-2.5-flash",
-      "mode": "*",
-      "when": {
-        "resolution": "480p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.0925
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-5-flash",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2-5-flash, 480p no video"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.5-flash",
-      "mode": "*",
-      "when": {
-        "resolution": "720p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.205
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-5-flash",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2-5-flash, 720p no video"
-      }
-    },
-    {
       "provider": "wavespeed",
       "model": "seedance-2.5-flash",
       "mode": "*",
@@ -817,74 +647,6 @@
       "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/text-to-video/llms.txt",
       "verifiedOn": "2026-11-21",
       "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.5",
-      "mode": "*",
-      "when": {
-        "resolution": "480p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.14
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-5",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2-5, 480p no video"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.5",
-      "mode": "*",
-      "when": {
-        "resolution": "720p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.315
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-5",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2-5, 720p no video"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.5",
-      "mode": "*",
-      "when": {
-        "resolution": "1080p"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 0.79
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-5",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2-5, 1080p no video"
-      }
-    },
-    {
-      "provider": "kie",
-      "model": "seedance-2.5",
-      "mode": "*",
-      "when": {
-        "resolution": "4k"
-      },
-      "pricing": {
-        "type": "perSecond",
-        "usd": 1.255
-      },
-      "sourceUrl": "https://kie.ai/seedance-2-5",
-      "verifiedOn": "2026-12-07",
-      "live": {
-        "kieDescription": "bytedance/seedance-2-5, 4K no video"
-      }
     },
     {
       "provider": "replicate",

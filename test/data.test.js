@@ -31,11 +31,12 @@ describe('data/models.json', () => {
     assert.equal(catalog.models['seedream-5.5'].providers.replicate, undefined);
   });
 
-  test('every other model is offered by the four original providers, and only seedance-2.0, seedance-2.5 and seedream-5-pro by Higgsfield', () => {
+  test('every other model is offered by the four original providers (Kie for images only), and only seedance-2.0, seedance-2.5 and seedream-5-pro by Higgsfield', () => {
     for (const id of [...VIDEO, ...IMAGE]) {
       if (id === 'seedance-2.5-flash' || id === 'seedream-5.5') continue;
       const offered = Object.keys(catalog.models[id].providers).filter((p) => p !== 'higgsfield').sort();
-      assert.deepEqual(offered, ['fal', 'kie', 'replicate', 'wavespeed'], id);
+      const expected = VIDEO.includes(id) ? ['fal', 'replicate', 'wavespeed'] : ['fal', 'kie', 'replicate', 'wavespeed'];
+      assert.deepEqual(offered, expected, id);
     }
     const onHiggsfield = Object.entries(catalog.models).filter(([, m]) => m.providers.higgsfield).map(([id]) => id);
     assert.deepEqual(onHiggsfield.sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
@@ -69,7 +70,7 @@ describe('data/models.json', () => {
     for (const resolution of ['480p', '720p', '1080p']) {
       assert.equal(supports(catalog, 'higgsfield', { ...base, resolution }).ok, true, resolution);
     }
-    assert.equal(supports(catalog, 'kie', { ...base, resolution: '4k' }).ok, true);
+    assert.equal(supports(catalog, 'wavespeed', { ...base, resolution: '4k' }).ok, true);
   });
 
   test('Higgsfield offers seedream-5-pro at the full endpoint, with the size sent as a lower-case resolution', () => {
@@ -403,6 +404,25 @@ describe('spot checks against the researched prices (snapshot)', () => {
   });
 });
 
+describe('Kie no longer sells Seedance video (gone from its price list and model pages on 2026-12-19)', () => {
+  test('no Seedance model lists Kie as a provider, while the image models still do', () => {
+    for (const id of VIDEO) assert.equal(catalog.models[id].providers.kie, undefined, id);
+    for (const id of IMAGE) assert.ok(catalog.models[id].providers.kie, id);
+  });
+
+  test('data/prices.json has no Kie price for a Seedance model', () => {
+    const left = catalog.prices.entries.filter((e) => e.provider === 'kie' && VIDEO.includes(e.model));
+    assert.deepEqual(left.map((e) => `${e.model} ${JSON.stringify(e.when)}`), []);
+  });
+
+  test('a run pinned to Kie for a Seedance model fails with exit 3 and contacts nobody', async (t) => {
+    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, env: { KIE_API_KEY: 'test-kie-key' } });
+    const r = await e.run(['run', 'seedance-2.0-mini', '--prompt', 'a red kite', '--res', '480p', '--provider', 'kie', '--dry-run', '--json']);
+    assert.equal(r.code, 3, r.stdout + r.stderr);
+    assert.equal(r.calls.length, 0);
+  });
+});
+
 describe('the real CLI on the real data', () => {
   const quote = async (t, dataDir) => {
     const e = createEnvironment(t, { dataDir });
@@ -411,12 +431,12 @@ describe('the real CLI on the real data', () => {
     return r;
   };
 
-  test('quote seedance-2.0-mini --res 480p --duration 5 with no keys: four bundled quotes with a price, no network', async (t) => {
+  test('quote seedance-2.0-mini --res 480p --duration 5 with no keys: three bundled quotes with a price, no network', async (t) => {
     const r = await quote(t, DEFAULT_DATA_DIR);
-    assert.equal(r.json.quotes.length, 4);
-    assert.deepEqual(r.json.quotes.map((q) => q.source), ['bundled', 'bundled', 'bundled', 'bundled']);
+    assert.equal(r.json.quotes.length, 3);
+    assert.deepEqual(r.json.quotes.map((q) => q.source), ['bundled', 'bundled', 'bundled']);
     for (const q of r.json.quotes) assert.ok(typeof q.usd === 'number' && q.usd > 0, q.provider);
-    assert.deepEqual(r.json.quotes.map((q) => q.provider).sort(), ['fal', 'kie', 'replicate', 'wavespeed']);
+    assert.deepEqual(r.json.quotes.map((q) => q.provider).sort(), ['fal', 'replicate', 'wavespeed']);
     assert.equal(r.calls.length, 0);
   });
 

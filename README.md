@@ -17,10 +17,10 @@ Several API providers sell the same AI video and image models at different price
 prices your request on each provider you have a key for and sends it to the cheapest one.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/quote.svg" alt="cheapgen quote seedance-2.5 at 720p for 5 seconds lists five providers, cheapest first, and marks the one a run would use" width="100%">
+  <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/quote.svg" alt="cheapgen quote seedance-2.5 at 720p for 5 seconds lists four providers, cheapest first, and marks the one a run would use" width="100%">
 </p>
 
-Same model, same request, five prices. Which provider is cheapest depends on the model and the
+Same model, same request, four prices. Which provider is cheapest depends on the model and the
 resolution, so cheapgen checks every time.
 
 It works with [Kie](https://kie.ai), [Replicate](https://replicate.com),
@@ -30,6 +30,12 @@ Claude Code, Codex, GitHub Copilot or Cursor.
 
 > **Early version.** Not every feature has been run for real on every provider yet. See
 > [what has been tried](#what-has-been-tried).
+
+> [!WARNING]
+> **Kie no longer sells Seedance.** On 2026-12-19 Kie removed the Seedance 2.0 and 2.5 video
+> models from its price list and its model pages, so cheapgen no longer sends Seedance requests
+> to Kie. Kie is still used for the image models. cheapgen 0.3.0 and older still list Kie for
+> Seedance and may try it first; add `--exclude kie` to Seedance runs until you update.
 
 ## How it works
 
@@ -128,11 +134,11 @@ Start from `cheapgen run <model> --prompt "..."` and add:
 
 | Video model | Resolutions | Kie | Replicate | WaveSpeed | fal | Higgsfield |
 |---|---|:-:|:-:|:-:|:-:|:-:|
-| `seedance-2.0-mini` | 480p, 720p | ✓ | ✓ | ✓ | ✓ | |
-| `seedance-2.0-fast` | 480p, 720p | ✓ | ✓ | ✓ | ✓ | |
-| `seedance-2.0` | 480p, 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `seedance-2.5-flash` | 480p, 720p | ✓ | | ✓ | ✓ | |
-| `seedance-2.5` | 480p, 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `seedance-2.0-mini` | 480p, 720p | | ✓ | ✓ | ✓ | |
+| `seedance-2.0-fast` | 480p, 720p | | ✓ | ✓ | ✓ | |
+| `seedance-2.0` | 480p, 720p, 1080p, 4k | | ✓ | ✓ | ✓ | ✓ |
+| `seedance-2.5-flash` | 480p, 720p | | | ✓ | ✓ | |
+| `seedance-2.5` | 480p, 720p, 1080p, 4k | | ✓ | ✓ | ✓ | ✓ |
 
 | Image model | Sizes | Kie | Replicate | WaveSpeed | fal | Higgsfield |
 |---|---|:-:|:-:|:-:|:-:|:-:|
@@ -185,7 +191,8 @@ Real runs so far, as of 2026-12-05:
 | Reference images and audio | ✓ | refused | ✓ | not yet | ✓ |
 
 fal has been tried for prices, balance and errors; its generation requests were built from its
-docs. On Replicate the reference request was accepted, but the model refused the result.
+docs. The Kie video runs were made before Kie stopped selling Seedance. On Replicate the reference
+request was accepted, but the model refused the result.
 [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md#what-has-been-tried-with-real-runs)
 has the full notes.
 

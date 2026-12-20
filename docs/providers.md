@@ -88,6 +88,8 @@ cheapgen is an early version. This is what has been run for real, as of 2026-12-
   no reference video has been made there yet.
 - **Last frame.** All four providers accept it. How closely each provider's video ends on it
   hasn't been measured.
+- **Kie video.** These runs were made before Kie stopped selling Seedance on 2026-12-19.
+  cheapgen no longer sends video requests to Kie.
 - **fal** has been tried only for prices, balance and errors. Its generation requests were built
   from its docs and haven't been sent for real.
 - **The MCP server and the plugins** are checked by tests and, for Claude Code and Codex, by the

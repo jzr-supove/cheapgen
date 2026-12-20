@@ -30,9 +30,6 @@
       "21:9"
     ],
     "providers": {
-      "kie": {
-        "id": "bytedance/seedance-2-mini"
-      },
       "replicate": {
         "id": "bytedance/seedance-2.0-mini"
       },
@@ -102,9 +99,6 @@
       "21:9"
     ],
     "providers": {
-      "kie": {
-        "id": "bytedance/seedance-2-fast"
-      },
       "replicate": {
         "id": "bytedance/seedance-2.0-fast"
       },
@@ -176,9 +170,6 @@
       "21:9"
     ],
     "providers": {
-      "kie": {
-        "id": "bytedance/seedance-2"
-      },
       "replicate": {
         "id": "bytedance/seedance-2.0"
       },
@@ -249,18 +240,6 @@
       "21:9"
     ],
     "providers": {
-      "kie": {
-        "id": "bytedance/seedance-2-5-flash",
-        "request": {
-          "imageToVideoAspect": "adaptive",
-          "referenceFields": {
-            "omni_reference_task_type": "reference"
-          }
-        },
-        "references": {
-          "audioAlone": true
-        }
-      },
       "wavespeed": {
         "id": "bytedance/seedance-2.5-flash",
         "modes": {
@@ -335,15 +314,6 @@
       "21:9"
     ],
     "providers": {
-      "kie": {
-        "id": "bytedance/seedance-2-5",
-        "request": {
-          "imageToVideoAspect": "adaptive",
-          "referenceFields": {
-            "omni_reference_task_type": "reference"
-          }
-        }
-      },
       "replicate": {
         "id": "bytedance/seedance-2.5",
         "resolutions": [
