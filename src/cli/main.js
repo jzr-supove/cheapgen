@@ -24,6 +24,7 @@ const OPTIONS = {
   'edit-video': { type: 'string', multiple: true },
   'extend-video': { type: 'string', multiple: true },
   'input-seconds': { type: 'string' },
+  seed: { type: 'string' },
   res: { type: 'string' },
   size: { type: 'string' },
   duration: { type: 'string' },

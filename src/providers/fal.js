@@ -3,7 +3,7 @@
 // The balance needs a key with billing:usage:read; without it the balance is unknown.
 import { http, describeBody } from '../http.js';
 import { SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, endpointPath } from './common.js';
+import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, optionFields, endpointPath } from './common.js';
 import { cost } from '../pricing/formulas.js';
 import { pricedRequest, promptFor } from '../request.js';
 
@@ -16,7 +16,8 @@ const auth = (ctx) => ({ Authorization: `Key ${ctx.key}` });
 
 const endpointOf = endpointPath;
 
-const VIDEO_INPUTS = { first: 'image_url', last: 'end_image_url', refImages: 'image_urls', refAudio: 'audio_urls' };
+const VIDEO_INPUTS = { first: 'image_url', last: 'end_image_url', refImages: 'image_urls', refAudio: 'audio_urls',
+  refVideos: 'video_urls', source: { field: 'video_urls', list: true } };
 
 /**
  * The endpoint whose unit price applies. fal has one price per endpoint, and a reference
@@ -62,9 +63,9 @@ export default {
     const { entry, imageUrls } = inputs;
     // fal names inputs in the prompt as @Image1, @Audio1.
     const body = r.kind === 'image'
-      ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) }
+      ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls), ...optionFields(r) }
       : { prompt: promptFor(r, 'plain'), ...videoFields(r, { durationAsString: true, entry }),
-          ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
+          ...videoMedia(r, entry, VIDEO_INPUTS, inputs), ...optionFields(r) };
     return { method: 'POST', url: `${QUEUE}/${endpointOf(r, entry)}`, body };
   },
 
@@ -128,7 +129,8 @@ export default {
   },
 
   async livePrice(r, ctx, { entry, bundled, frameSizes }) {
-    if (!hasLivePrice(bundled?.entry)) return null;
+    // fal's pricing API gives only the base rate; a request with an input video has another.
+    if (r.videoInput || !hasLivePrice(bundled?.entry)) return null;
     const endpoint = pricedEndpoint(r, entry);
     const p = (await this.unitPrices([endpoint], ctx)).get(endpoint);
     if (!p) return null;

@@ -8,7 +8,7 @@ import { rankCandidates, ctxFor } from '../../router.js';
 import { TIMEOUT_MS } from '../../jobs.js';
 import { appendSpend } from '../../spend-log.js';
 import { describeRequest, logParams, variantWarning } from '../../request.js';
-import { IMAGE_MIME, AUDIO_MIME } from '../../media.js';
+import { IMAGE_MIME, AUDIO_MIME, VIDEO_MIME } from '../../media.js';
 import { usd } from '../output.js';
 import { requestFrom, excludeList, providerFlag, maxCostFlag, timeoutFlag } from './shared.js';
 import { finishJob, describeFinished, downloadDirFrom } from './jobs.js';
@@ -140,15 +140,17 @@ async function sendInputs(request, adapter, ctx) {
   if (request.images) return { imageUrls: await send(request.images) };
   if (request.mode === 'reference-to-video') {
     const refImageUrls = await send(request.refImages);
-    return { refImageUrls, refAudioUrls: await send(request.refAudio) };
+    const refVideoUrls = request.refVideos ? await send(request.refVideos) : undefined;
+    return { refImageUrls, ...(refVideoUrls ? { refVideoUrls } : {}), refAudioUrls: await send(request.refAudio) };
   }
+  if (request.sourceVideo) return { sourceVideoUrl: (await send([request.sourceVideo]))[0] };
   if (!request.image) return {};
   const imageUrl = request.imageIsLocal ? await adapter.upload(request.image, ctx) : request.image;
   return { imageUrl, ...(request.lastImage ? { lastImageUrl: (await send([request.lastImage]))[0] } : {}) };
 }
 
 /** The content type of an input whose type was read from its bytes. */
-const mimeOf = (file) => AUDIO_MIME[file.type] ?? IMAGE_MIME[file.type];
+const mimeOf = (file) => AUDIO_MIME[file.type] ?? VIDEO_MIME[file.type] ?? IMAGE_MIME[file.type];
 
 /** What a dry run shows for each input: its address, or a placeholder for a local file. */
 const shown = (files) => files.map((f) => (f.isLocal ? pendingUpload(f.source) : f.source));
@@ -160,7 +162,9 @@ function dryRun(app, request, ranked, { limit, overLimit }) {
     imageUrls: request.images && shown(request.images),
     lastImageUrl: request.lastImage && shown([request.lastImage])[0],
     refImageUrls: request.refImages && shown(request.refImages),
-    refAudioUrls: request.refAudio && shown(request.refAudio) });
+    refAudioUrls: request.refAudio && shown(request.refAudio),
+    refVideoUrls: request.refVideos && shown(request.refVideos),
+    sourceVideoUrl: request.sourceVideo && shown([request.sourceVideo])[0] });
   const fallbacks = ranked.slice(1).map((c) => ({ provider: c.provider, estimateUsd: c.usd }));
   const text = [
     `Dry run: nothing was sent.`,

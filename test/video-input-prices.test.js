@@ -81,6 +81,26 @@ describe('billed seconds', () => {
     approx(cost({ type: 'perSecond', usd: 0.22 }, unknown, FRAMES), 1.10);
   });
 
+  test('inputRoundsUp rounds the billed input up to whole seconds, after the other rules', () => {
+    const p = { type: 'perSecond', usd: 0.135, billedSeconds: 'inputPlusOutput', minClipSeconds: 2, minInputShareOfOutput: 2 / 3,
+      inputRoundsUp: true };
+    approx(cost(p, withVideo(5, [2]), FRAMES), 0.135 * (5 + 4));
+    approx(cost(p, withVideo(5, [5]), FRAMES), 0.135 * 10);
+    approx(cost(p, withVideo(5, [2.4, 2.4]), FRAMES), 0.135 * (5 + 5));
+  });
+
+  test('minBilledInputSeconds and maxBilledInputSeconds clamp the billed input', () => {
+    const edit = (s) => ({ ...base, mode: 'video-edit', duration: Math.ceil(s), sourceVideo: clip(s), videoInput: true, inputSeconds: s });
+    const p = { type: 'perSecond', usd: 0.396, billedSeconds: 'input', minBilledInputSeconds: 4, maxBilledInputSeconds: 30,
+      inputRoundsUp: true };
+    approx(cost(p, edit(2.5), FRAMES), 0.396 * 4);
+    approx(cost(p, edit(7.5), FRAMES), 0.396 * 8);
+    approx(cost(p, edit(45), FRAMES), 0.396 * 30);
+    const ext = { type: 'perSecond', usd: 0.198, billedSeconds: 'inputPlusOutput', minClipSeconds: 2, minInputShareOfOutput: 2 / 3,
+      maxBilledInputSeconds: 30, inputRoundsUp: true };
+    approx(cost(ext, { ...edit(40), mode: 'video-extend', duration: 5 }, FRAMES), 0.198 * (30 + 5));
+  });
+
   test('URL clips measured only as a total count as one clip for minClipSeconds', () => {
     const p = { type: 'perSecond', usd: 0.1, billedSeconds: 'inputPlusOutput', minClipSeconds: 2 };
     const r = { ...withVideo(5, [1]), refVideos: [{ source: 'https://x.example/a.mp4', isLocal: false }], inputSeconds: 1 };

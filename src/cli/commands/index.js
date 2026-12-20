@@ -51,6 +51,7 @@ Parameters:
                                               --aspect auto: follow the first input image (the
                                               default when editing an image)
   --audio | --no-audio (default on)           --allow-auto-duration (accept the maximum cost)
+  --seed N           repeat a result; only providers that take a seed for the model are used
   1080p and 4k on seedance-2.0-mini, -fast and seedance-2.5-flash are WaveSpeed's upscaled 720p,
   off by default. Allow them with: cheapgen config set allowVariants true
 

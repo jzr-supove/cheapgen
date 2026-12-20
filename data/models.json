@@ -46,14 +46,17 @@
     ],
     "providers": {
       "replicate": {
-        "id": "bytedance/seedance-2.0-mini"
+        "id": "bytedance/seedance-2.0-mini",
+        "seed": true
       },
       "wavespeed": {
         "id": "bytedance/seedance-2.0-mini",
         "modes": {
           "text-to-video": "text-to-video",
           "image-to-video": "image-to-video",
-          "reference-to-video": "reference-to-video"
+          "reference-to-video": "reference-to-video",
+          "video-edit": "video-edit",
+          "video-extend": "video-extend"
         },
         "request": {
           "imageToVideoAspect": null
@@ -68,6 +71,9 @@
         },
         "request": {
           "imageToVideoAspect": "auto"
+        },
+        "references": {
+          "maxVideoTotalMB": 50
         }
       }
     },
@@ -130,14 +136,17 @@
     ],
     "providers": {
       "replicate": {
-        "id": "bytedance/seedance-2.0-fast"
+        "id": "bytedance/seedance-2.0-fast",
+        "seed": true
       },
       "wavespeed": {
         "id": "bytedance/seedance-2.0-fast",
         "modes": {
           "text-to-video": "text-to-video",
           "image-to-video": "image-to-video",
-          "reference-to-video": "reference-to-video"
+          "reference-to-video": "reference-to-video",
+          "video-edit": "video-edit",
+          "video-extend": "video-extend"
         },
         "request": {
           "imageToVideoAspect": null
@@ -152,6 +161,9 @@
         },
         "request": {
           "imageToVideoAspect": "auto"
+        },
+        "references": {
+          "maxVideoTotalMB": 50
         }
       }
     },
@@ -216,14 +228,17 @@
     ],
     "providers": {
       "replicate": {
-        "id": "bytedance/seedance-2.0"
+        "id": "bytedance/seedance-2.0",
+        "seed": true
       },
       "wavespeed": {
         "id": "bytedance/seedance-2.0",
         "modes": {
           "text-to-video": "text-to-video",
           "image-to-video": "image-to-video",
-          "reference-to-video": "reference-to-video"
+          "reference-to-video": "reference-to-video",
+          "video-edit": "video-edit",
+          "video-extend": "video-extend"
         },
         "request": {
           "imageToVideoAspect": null
@@ -238,6 +253,9 @@
         },
         "request": {
           "imageToVideoAspect": "auto"
+        },
+        "references": {
+          "maxVideoTotalMB": 50
         }
       },
       "higgsfield": {
@@ -305,7 +323,9 @@
         "modes": {
           "text-to-video": "text-to-video",
           "image-to-video": "image-to-video",
-          "reference-to-video": "reference-to-video"
+          "reference-to-video": "reference-to-video",
+          "video-edit": "video-edit",
+          "video-extend": "video-extend"
         },
         "request": {
           "imageToVideoAspect": null
@@ -319,14 +339,27 @@
         "modes": {
           "text-to-video": "text-to-video",
           "image-to-video": "image-to-video",
-          "reference-to-video": "reference-to-video"
+          "reference-to-video": "reference-to-video",
+          "video-edit": "reference-to-video",
+          "video-extend": "reference-to-video"
         },
         "request": {
           "imageToVideoAspect": "auto",
           "referenceFields": {
             "task": "reference"
+          },
+          "editFields": {
+            "task": "editing"
+          },
+          "extendFields": {
+            "task": "extension"
           }
-        }
+        },
+        "seed": [
+          "reference-to-video",
+          "video-edit",
+          "video-extend"
+        ]
       }
     },
     "variants": {
@@ -398,14 +431,17 @@
         ],
         "request": {
           "imageToVideoAspect": "adaptive"
-        }
+        },
+        "seed": true
       },
       "wavespeed": {
         "id": "bytedance/seedance-2.5",
         "modes": {
           "text-to-video": "text-to-video",
           "image-to-video": "image-to-video",
-          "reference-to-video": "reference-to-video"
+          "reference-to-video": "reference-to-video",
+          "video-edit": "video-edit",
+          "video-extend": "video-extend"
         },
         "request": {
           "imageToVideoAspect": null
@@ -419,21 +455,36 @@
         "modes": {
           "text-to-video": "text-to-video",
           "image-to-video": "image-to-video",
-          "reference-to-video": "reference-to-video"
+          "reference-to-video": "reference-to-video",
+          "video-edit": "reference-to-video",
+          "video-extend": "reference-to-video"
         },
         "request": {
           "imageToVideoAspect": "auto",
           "referenceFields": {
             "task": "reference"
+          },
+          "editFields": {
+            "task": "editing"
+          },
+          "extendFields": {
+            "task": "extension"
           }
-        }
+        },
+        "seed": [
+          "reference-to-video",
+          "video-edit",
+          "video-extend"
+        ]
       },
       "higgsfield": {
         "id": "bytedance/seedance-2.5",
         "modes": {
           "text-to-video": "text-to-video",
           "image-to-video": "image-to-video",
-          "reference-to-video": "reference-to-video"
+          "reference-to-video": "reference-to-video",
+          "video-edit": "video-edit",
+          "video-extend": "video-extend"
         },
         "resolutions": [
           "480p",
@@ -882,7 +933,8 @@
           "size": {
             "field": "resolution"
           }
-        }
+        },
+        "seed": true
       }
     }
   },
@@ -984,7 +1036,8 @@
           "size": {
             "field": "resolution"
           }
-        }
+        },
+        "seed": true
       }
     }
   },
@@ -1058,7 +1111,8 @@
               "2K": "4 MP"
             }
           }
-        }
+        },
+        "seed": true
       },
       "wavespeed": {
         "id": "wavespeed-ai/flux-2-pro",
@@ -1071,7 +1125,8 @@
             "pixels": "W*H"
           },
           "aspect": false
-        }
+        },
+        "seed": true
       },
       "fal": {
         "id": "fal-ai/flux-2-pro",
@@ -1084,7 +1139,8 @@
             "pixels": "object"
           },
           "aspect": false
-        }
+        },
+        "seed": true
       }
     }
   }

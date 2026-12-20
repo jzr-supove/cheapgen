@@ -27,7 +27,8 @@ const RETRY_DEADLINE_MS = 240_000;
 const STATES = { queued: 'queued', in_progress: 'running', completed: 'succeeded', failed: 'failed', nsfw: 'failed',
   canceled: 'cancelled' };
 
-const VIDEO_INPUTS = { first: 'image_url', last: 'end_image_url', refImages: 'image_urls', refAudio: 'audio_urls' };
+const VIDEO_INPUTS = { first: 'image_url', last: 'end_image_url', refImages: 'image_urls', refAudio: 'audio_urls',
+  refVideos: 'video_urls', source: 'video_url' };
 
 /** Higgsfield documents no way to name an input in the prompt; it gets the plain "@Image1" form. */
 function body(r, entry, inputs = {}) {
@@ -47,6 +48,7 @@ function estimateInputs(r) {
   return {
     refImageUrls: r.refImages.map((_, i) => `https://example.com/reference-image-${i + 1}.png`),
     refAudioUrls: r.refAudio.map((_, i) => `https://example.com/reference-audio-${i + 1}.wav`),
+    ...(r.refVideos ? { refVideoUrls: r.refVideos.map((_, i) => `https://example.com/reference-video-${i + 1}.mp4`) } : {}),
   };
 }
 
@@ -71,17 +73,19 @@ const correlationOf = (res) => res?.headers?.get?.('x-correlation-id') || null;
  *   = selected rate × output duration in seconds."
  * - two lists, from the reference endpoint: "... rates in USD per second of generated video.
  *   - Without video input: 480p: $0.0804; ... - With video input: 480p: $0.0991; ... Total price
- *   = selected rate × output duration in seconds." cheapgen sends no input video, so only the
- *   "Without video input" list is read.
+ *   = selected rate × output duration in seconds." The "With video input" list is read for a
+ *   request with a reference video, the "Without video input" list otherwise.
  * Null unless the text still says the things this relies on, so changed wording falls back to
  * the bundled price.
  */
-function rateFromDescription(text, resolution) {
+function rateFromDescription(text, resolution, withVideo = false) {
   if (typeof text !== 'string' || typeof resolution !== 'string') return null;
   if (!/rate\s*[×x*]\s*output duration in seconds/i.test(text)) return null;
   let rates;
   if (/\bUSD per video second\b/i.test(text)) rates = text;
-  else if (/\bUSD per second of generated video\b/i.test(text)) rates = text.match(/^.*\bWithout video input\s*:(.*)$/im)?.[1];
+  else if (/\bUSD per second of generated video\b/i.test(text)) {
+    rates = text.match(withVideo ? /^.*\bWith video input\s*:(.*)$/im : /^.*\bWithout video input\s*:(.*)$/im)?.[1];
+  }
   if (!rates) return null;
   for (const [, label, value] of rates.matchAll(/([0-9][0-9.]*[a-z]+)\s*:\s*\$\s*([0-9][0-9.eE+-]*)/gi)) {
     if (label.toLowerCase() !== resolution.toLowerCase()) continue;
@@ -107,6 +111,8 @@ export default {
   /** Higgsfield keys are two values joined: the key id and the secret. */
   /** The audio types the upload endpoint accepts: WAV, not MP3. */
   audioUploadTypes: ['wav'],
+  /** The video types the upload endpoint accepts: MP4, not MOV. */
+  videoUploadTypes: ['mp4'],
   keyFormat: {
     prompt: 'Higgsfield key (KEY_ID:KEY_SECRET, hidden): ',
     pattern: /^[^:\s]+:[^:\s]+$/,
@@ -130,6 +136,8 @@ export default {
    * the inputs; its answer lists rates with and without an input video.
    */
   async livePrice(r, ctx, { entry }) {
+    // Editing and extending are priced from the table: their estimate answers haven't been seen.
+    if (r.mode === 'video-edit' || r.mode === 'video-extend') return null;
     let req = pricedRequest(r);
     if (req.mode === 'image-to-video') {
       req = { ...req, mode: 'text-to-video', image: undefined, imageIsLocal: false, lastImage: undefined };
@@ -144,7 +152,7 @@ export default {
         json: body(req, entry, estimateInputs(req)), timeoutMs: 10_000, retries: 0 });
       const j = res.ok ? res.json : undefined;
       if (j?.type === 'description') {
-        const rate = req.kind === 'video' ? rateFromDescription(j.pricing_description, req.resolution) : null;
+        const rate = req.kind === 'video' ? rateFromDescription(j.pricing_description, req.resolution, Boolean(req.videoInput)) : null;
         return rate === null || !(req.duration > 0) ? null : { usd: rate * req.duration, unit: 'request' };
       }
       const raw = j?.usd;

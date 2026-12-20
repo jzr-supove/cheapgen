@@ -98,7 +98,26 @@ const isUrl = (s) => /^https?:\/\//i.test(s);
  *        accepts a resolution that only a provider's variant of the model sells
  * @returns {CanonicalRequest}
  */
-export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePrompt, allowVariants = false }) {
+export function buildCanonicalRequest(modelId, flags, catalog, options) {
+  const request = buildRequestWithoutOptions(modelId, flags, catalog, options);
+  const seed = parseSeed(flags.seed);
+  return seed === undefined ? request : Object.freeze({ ...request, seed });
+}
+
+/** The largest seed taken: every provider that documents a seed takes a 32-bit signed integer. */
+export const MAX_SEED = 2_147_483_647;
+
+/** --seed as an integer from 0 to MAX_SEED, or undefined when it isn't given. */
+function parseSeed(value) {
+  if (value === undefined) return undefined;
+  const text = String(value).trim();
+  if (!/^\d+$/.test(text) || Number(text) > MAX_SEED) {
+    throw usageError(`--seed must be a whole number from 0 to ${MAX_SEED}, got "${value}"`);
+  }
+  return Number(text);
+}
+
+function buildRequestWithoutOptions(modelId, flags, catalog, { cwd, requirePrompt, allowVariants = false }) {
   if (!modelId) throw usageError('name a model, for example: cheapgen quote seedance-2.0-mini');
   const model = catalog.models[modelId];
   if (!model) {
@@ -507,9 +526,10 @@ export function pricedRequest(request) {
 
 /** Parameters written to the spend log. Never the prompt. */
 export function logParams(request) {
+  const seed = request.seed === undefined ? {} : { seed: request.seed };
   if (request.kind === 'image') {
     return { size: request.size, aspectRatio: request.aspectRatio, count: request.count,
-      ...(request.images ? { inputImages: request.images.length } : {}) };
+      ...(request.images ? { inputImages: request.images.length } : {}), ...seed };
   }
   return {
     resolution: request.resolution,
@@ -522,6 +542,7 @@ export function logParams(request) {
     ...(request.refVideos ? { refVideos: request.refVideos.length } : {}),
     ...(request.sourceVideo ? { sourceVideo: true } : {}),
     ...(request.videoInput ? { inputSeconds: request.inputSeconds === null ? null : Math.round(request.inputSeconds * 10) / 10 } : {}),
+    ...seed,
   };
 }
 
@@ -543,6 +564,11 @@ function describeInputs(r) {
 
 /** A one-line description, e.g. "seedance-2.0-mini · text-to-video · 480p · 5s · 16:9 · audio on". */
 export function describeRequest(r) {
+  const line = describeWithoutOptions(r);
+  return r.seed === undefined ? line : `${line} · seed ${r.seed}`;
+}
+
+function describeWithoutOptions(r) {
   if (r.kind === 'image') {
     const inputs = r.images ? [`${r.images.length} image${r.images.length === 1 ? '' : 's'}`] : [];
     return [r.model, r.mode, ...inputs, r.size, r.aspectRatio].join(' · ');

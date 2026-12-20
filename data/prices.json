@@ -1869,6 +1869,1840 @@
       "sourceUrl": "https://fal.ai/models/fal-ai/flux-2-pro/llms.txt",
       "verifiedOn": "2026-11-21",
       "notes": "$0.03 for the first output megapixel plus $0.015 per additional megapixel, rounded up; 1 MP = 1024x1024."
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.22
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.55
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "1080p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.25
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "4k"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.08
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-fast",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.17
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-fast",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.05
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.11
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.0-mini",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.4304
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "480p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.9676
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 4.6
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.5",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "4k"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0675,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.135,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.3375,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.675,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0675,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.135,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.3375,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.675,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.052,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.104,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.052,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.104,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.03,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.06,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.03,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.06,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 15,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 15 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.099,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.198,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.495,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.792,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.099,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.198,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.495,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.792,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0675,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.135,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0675,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.135,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.108
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed on the new segment only, at the text-to-video rate."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.216
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed on the new segment only, at the text-to-video rate."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.54
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed on the new segment only, at the text-to-video rate."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.08
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed on the new segment only, at the text-to-video rate."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.08
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed on the new segment only, at the text-to-video rate."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-fast",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.16
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-fast/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed on the new segment only, at the text-to-video rate."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.048
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed on the new segment only, at the text-to-video rate."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.0-mini",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.096
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.0-mini/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed on the new segment only, at the text-to-video rate."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.198,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed per source second (4 to 30 s); rate derived from the page's example totals."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.396,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed per source second (4 to 30 s); rate derived from the page's example totals."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.99,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed per source second (4 to 30 s); rate derived from the page's example totals."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.584,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed per source second (4 to 30 s); rate derived from the page's example totals."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.135,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed per source second (4 to 30 s); rate derived from the page's example totals."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.5-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.27,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.5-flash/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Billed per source second (4 to 30 s); rate derived from the page's example totals."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086016,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086016,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086016,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0048,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.00672,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/fast/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.00672,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/fast/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0042,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/mini/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0042,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.0/mini/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0128,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0128,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.014,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0058,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0128,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0128,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.014,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0058,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0128,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "maxBilledInputSeconds": 30.2
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate. fal sends at most the last 30.2 s of the source [inferred: billed on that].",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0128,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "maxBilledInputSeconds": 30.2
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate. fal sends at most the last 30.2 s of the source [inferred: billed on that].",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.014,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "maxBilledInputSeconds": 30.2
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate. fal sends at most the last 30.2 s of the source [inferred: billed on that].",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0058,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "maxBilledInputSeconds": 30.2
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate. fal sends at most the last 30.2 s of the source [inferred: billed on that].",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "maxBilledInputSeconds": 30.2
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate. fal sends at most the last 30.2 s of the source [inferred: billed on that].",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.5-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0086,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "maxBilledInputSeconds": 30.2
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.5/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate. fal sends at most the last 30.2 s of the source [inferred: billed on that].",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0991
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With video input: rate × output seconds; the input video's length is not added."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.2128
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With video input: rate × output seconds; the input video's length is not added."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.5183
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With video input: rate × output seconds; the input video's length is not added."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.0669
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.0/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With video input: rate × output seconds; the input video's length is not added."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1387
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With video input: rate × output seconds; the input video's length is not added."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.3264
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With video input: rate × output seconds; the input video's length is not added."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.7858
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "With video input: rate × output seconds; the input video's length is not added."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1387,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate × the source video's length rounded up to whole seconds."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.3264,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate × the source video's length rounded up to whole seconds."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.7858,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/video-edit/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate × the source video's length rounded up to whole seconds."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1387
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate × the extension seconds only."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.3264
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate × the extension seconds only."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.7858
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
+      "verifiedOn": "2026-12-21",
+      "notes": "Rate × the extension seconds only."
     }
   ]
 }

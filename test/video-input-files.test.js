@@ -2,7 +2,7 @@
 // of an MP4 or MOV, read from its boxes with no dependency. The files are built in
 // test/helpers/video-files.js (ftyp, moov > mvhd, trak > tkhd, mdia > hdlr), not real video.
 //
-// Assumptions where the spec leaves a choice:
+// Choices these tests make:
 // - an MP4 with only an audio track, a file that is cut off before its moov box and a moov box
 //   with no ftyp before it have no video to measure, so the result is null (the CLI then refuses
 //   the file, as for any file that isn't a readable MP4 or MOV);

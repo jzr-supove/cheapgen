@@ -44,6 +44,8 @@ const REQUEST_PROPERTIES = {
   duration: { type: 'number', description: 'Video length in seconds. Default 5.' },
   aspect: str('Aspect ratio, e.g. 16:9, 9:16 or 1:1. Default 16:9.'),
   audio: { type: 'boolean', description: 'Generate audio with the video (models that support it). Default true.' },
+  seed: { type: 'integer', minimum: 0, maximum: 2147483647, description: 'A seed, to repeat a result. Only providers that '
+    + 'take a seed for the model are used (none on Kie or Higgsfield), so it can make a request more expensive or impossible.' },
   provider: str('Use only this provider: kie, replicate, wavespeed, fal or higgsfield.'),
   exclude: { type: 'array', items: { type: 'string' }, description: 'Providers to skip.' },
 };
@@ -168,6 +170,7 @@ function requestArgs(a) {
   opt('--duration', a.duration);
   opt('--aspect', a.aspect);
   if (a.audio !== undefined) args.push(a.audio ? '--audio' : '--no-audio');
+  opt('--seed', a.seed);
   opt('--provider', a.provider);
   for (const id of a.exclude ?? []) args.push('--exclude', id);
   return args;

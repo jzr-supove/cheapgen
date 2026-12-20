@@ -6,17 +6,17 @@
 // models.json, so a change to modes or limits is tested, and prices that a scheduled job cannot
 // change), and a fake fetch that fails on any request that was not expected.
 //
-// Assumptions where the spec leaves a choice:
+// Choices these tests make:
 // - Only fields the CLI prints are tested: `quote --json` prints `mode` and `params` (the same
 //   values the spend log gets: refVideos, inputSeconds, sourceVideo, duration); the one-line
 //   description is the first line of the text output. `run --dry-run --json` prints the provider's
-//   request, not the canonical one, so it is used here for what part A decides before any provider
-//   is asked: usage errors (exit 2). Its success needs a provider that takes input videos (part B),
+//   request, not the canonical one, so it is used here for what is decided before any provider
+//   is asked: usage errors (exit 2). Its success needs a provider that takes the input videos,
 //   so where a dry run is meant to be accepted the test allows exit 0 or exit 3 (no provider offers
 //   the request) and fails on exit 2, which is what an unknown flag or a refused request gives.
-// - The order of repeated --ref-video flags can only be seen in a provider's request body (part B),
-//   so it is not tested here. The spend-log half of the parameters check needs a real run, which
-//   needs provider routes (part B); the same params object is checked through `quote --json`.
+// - The order of repeated --ref-video flags can only be seen in a provider's request body,
+//   so it is tested with the providers. The spend-log half of the parameters check needs a real run, which
+//   needs provider routes; the same params object is checked through `quote --json`.
 // - Sizes of "200 MB": a file of 201 MiB is over under either reading (decimal or binary) and one
 //   of 190,000,000 bytes is under both.
 // - With --input-seconds the URL videos' total length is known, so the checks on a total length
@@ -396,7 +396,7 @@ describe('local video files: what is a readable MP4 or MOV', () => {
 
 // ---------------------------------------------------------------------------------------------
 describe('local video files: length', () => {
-  // Seconds each video may last, per use and family (spec 2.2). The files are 0.5 s short of the
+  // Seconds each video may last, per use and family. The files are 0.5 s short of the
   // minimum, at the minimum, at the maximum and 1 s over, so a boundary that is off by one fails.
   const LIMITS = [
     ...FAMILY_2_0.map((model) => ({ model, use: '--ref-video', min: 2, max: 15 })),

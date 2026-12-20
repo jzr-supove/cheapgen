@@ -82,17 +82,25 @@ function baseCost(pricing, request, frameSizes, count) {
  * - "input": the input video's length (an edit billed per source second);
  * - "inputPlusOutput": both, with each input clip counted as at least `minClipSeconds`, and the
  *   billed input never under `minInputShareOfOutput` × the output.
+ * The billed input is then clamped and rounded by `billedInput`.
  */
 function billedSeconds(pricing, request) {
   const rule = pricing.billedSeconds ?? 'output';
   if (rule === 'output') return need(request.duration, 'duration');
   const clips = inputClips(request);
-  if (rule === 'input') return clips.reduce((a, b) => a + b, 0);
+  const minClip = pricing.minClipSeconds ?? 0;
+  if (rule === 'input') return billedInput(pricing, clips.reduce((sum, c) => sum + Math.max(c, minClip), 0));
   if (rule !== 'inputPlusOutput') throw new Error(`unknown billedSeconds: ${rule}`);
   const out = need(request.duration, 'duration');
-  const minClip = pricing.minClipSeconds ?? 0;
   const input = Math.max(clips.reduce((sum, c) => sum + Math.max(c, minClip), 0), (pricing.minInputShareOfOutput ?? 0) * out);
-  return input + out;
+  return billedInput(pricing, input) + out;
+}
+
+/** The input seconds billed: clamped to `minBilledInputSeconds`..`maxBilledInputSeconds`, then rounded up if `inputRoundsUp`. */
+function billedInput(pricing, seconds) {
+  let s = Math.max(seconds, pricing.minBilledInputSeconds ?? 0);
+  if (pricing.maxBilledInputSeconds !== undefined) s = Math.min(s, pricing.maxBilledInputSeconds);
+  return pricing.inputRoundsUp ? Math.ceil(s - 1e-9) : s;
 }
 
 /**
