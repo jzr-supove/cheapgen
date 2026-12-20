@@ -28,7 +28,17 @@ const REQUEST_PROPERTIES = {
     + 'the prompt as @image1, @image2. Not together with `image` or `lastImage`. The models tool shows how many a model takes.' },
   refAudio: { type: 'array', items: { type: 'string' }, description: 'Video models only. Reference audio for the video (voice, '
     + 'music, sound): https URLs or absolute local file paths (WAV or MP3, 2 to 15 seconds, 30 on the 2.5 models), in order. '
-    + 'Name them in the prompt as @audio1. The Seedance 2.0 models also need at least one reference image.' },
+    + 'Name them in the prompt as @audio1. The Seedance 2.0 models also need at least one reference image or video.' },
+  refVideos: { type: 'array', items: { type: 'string' }, description: 'Video models only. Reference videos (motion, camera, '
+    + 'style): https URLs or absolute local file paths (MP4 or MOV, 2 to 15 seconds, 30 on the 2.5 models), in order. Name them in '
+    + 'the prompt as @video1. Not together with `image` or `lastImage`. A reference video changes the price: give '
+    + '`inputSeconds` for videos given as URLs.' },
+  editVideo: str('Video models only. A video to change as the prompt says: an https URL or an absolute local file path (MP4 or '
+    + 'MOV). The result is as long as the input; no duration or aspect. Not together with any other input.'),
+  extendVideo: str('Video models only. A video to continue: an https URL or an absolute local file path (MP4 or MOV). '
+    + '`duration` is the length of the new part. Not together with any other input.'),
+  inputSeconds: { type: 'number', description: 'Total length in seconds of the input videos given as URLs (local files are '
+    + 'measured). Without it, a price that depends on the input video\'s length is unknown.' },
   resolution: str('Video resolution: 480p, 720p, 1080p or 4k (only some models; the models tool shows which, and which are a provider\'s upscaled variant that the user must allow first). Default 720p.'),
   size: str('Image size, e.g. 1K, 2K or 4K. Default 1K, or the model\'s smallest.'),
   duration: { type: 'number', description: 'Video length in seconds. Default 5.' },
@@ -149,6 +159,10 @@ function requestArgs(a) {
   opt('--last-image', a.lastImage);
   for (const img of a.refImages ?? []) args.push('--ref-image', img);
   for (const clip of a.refAudio ?? []) args.push('--ref-audio', clip);
+  for (const clip of a.refVideos ?? []) args.push('--ref-video', clip);
+  opt('--edit-video', a.editVideo);
+  opt('--extend-video', a.extendVideo);
+  opt('--input-seconds', a.inputSeconds);
   opt('--res', a.resolution);
   opt('--size', a.size);
   opt('--duration', a.duration);

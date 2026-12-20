@@ -13,6 +13,8 @@ export function ageInDays(verifiedOn, now) {
   return Math.floor((now.getTime() - Date.parse(`${verifiedOn}T00:00:00Z`)) / DAY_MS);
 }
 
+const SOURCE_MODES = new Set(['video-edit', 'video-extend']);
+
 function whenMatches(when, request) {
   return Object.entries(when ?? {}).every(([k, v]) =>
     (Array.isArray(v) ? v.includes(request[k]) : request[k] === v));
@@ -25,6 +27,10 @@ export function matchEntry(entries, providerId, request) {
   for (const e of entries) {
     if (e.provider !== providerId || e.model !== request.model) continue;
     if (e.mode !== '*' && e.mode !== request.mode) continue;
+    // Editing or extending a video is priced only by an entry for that mode, and a reference
+    // video only by a with-video entry: a plain video rate would be wrong for either.
+    if (SOURCE_MODES.has(request.mode) && e.mode !== request.mode) continue;
+    if (request.videoInput && !SOURCE_MODES.has(request.mode) && e.when?.videoInput !== true) continue;
     if (!whenMatches(e.when, request)) continue;
     const score = Object.keys(e.when ?? {}).length * 2 + (e.mode === '*' ? 0 : 1);
     if (score > bestScore) { best = e; bestScore = score; }
@@ -52,7 +58,9 @@ export function cacheKey(providerId, r) {
   return [providerId, r.model, r.mode, r.resolution ?? r.size, r.aspectRatio,
     r.autoDuration ? 'auto' : r.duration, r.audio, r.count, r.image ? 'img' : '',
     ...(r.images ? [`in${r.images.length}`, r.inputPixels ?? '?', r.effectiveAspect ?? '?',
-      r.images.map((i) => (i.isLocal ? `${i.width}x${i.height}` : 'url')).join(',')] : [])].join('|');
+      r.images.map((i) => (i.isLocal ? `${i.width}x${i.height}` : 'url')).join(',')] : []),
+    ...(r.videoInput ? [`v${r.refVideos?.length ?? 1}`, r.inputSeconds ?? '?',
+      (r.refVideos ?? [r.sourceVideo]).map((v) => v.seconds ?? 'url').join(',')] : [])].join('|');
 }
 
 /**

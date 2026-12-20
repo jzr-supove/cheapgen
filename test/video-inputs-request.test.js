@@ -148,7 +148,9 @@ describe('models --json', () => {
     const byId = Object.fromEntries(r.json.models.map((m) => [m.id, m]));
     for (const [id, limits] of Object.entries(LIMITS)) {
       assert.ok(byId[id].modes.includes('reference-to-video'), `${id} lists reference-to-video`);
-      assert.deepEqual(byId[id].references, limits, id);
+      // maxVideos, added with input videos, has its own test (video-input-request.test.js).
+      const { maxVideos, ...imagesAndAudio } = byId[id].references;
+      assert.deepEqual(imagesAndAudio, limits, id);
     }
   });
 

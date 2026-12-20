@@ -35,8 +35,15 @@ Parameters:
   --last-image FILE|URL   video: the last frame, together with --image
   --ref-image FILE|URL    video: a reference image (a character, product or style); repeat it
   --ref-audio FILE|URL    video: reference audio (WAV or MP3, 2 to 15 seconds; 30 on the 2.5 models)
+  --ref-video FILE|URL    video: a reference video (MP4 or MOV, 2 to 15 seconds; 30 on the 2.5
+                     models); repeat it
                      References can't be combined with --image. Name them in the prompt as
-                     @image1, @audio1. \`cheapgen models --json\` shows how many a model takes.
+                     @image1, @video1, @audio1. \`cheapgen models --json\` shows how many a model takes.
+  --edit-video FILE|URL   video: change this video as the prompt says; the result is as long
+                     as the input (no --duration, no --aspect)
+  --extend-video FILE|URL video: continue this video; --duration is the length of the new part
+  --input-seconds N  the total length of the videos given as URLs (local files are measured);
+                     without it, a price that depends on the input's length is unknown
                      Local files are uploaded to the provider that runs the job. The model
                      rejects reference images that show a real person's face.
   --res 480p|720p|1080p|4k (default 720p)     --size 1K|2K|4K|... (images; default 1K, or the model's smallest)

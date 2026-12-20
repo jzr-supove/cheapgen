@@ -215,6 +215,108 @@ export function probeAudio(filePath) {
   }
 }
 
+export const VIDEO_MIME = Object.freeze({ mp4: 'video/mp4', mov: 'video/quicktime' });
+
+/** Boxes that hold other boxes on the way to a video track's size. */
+const VIDEO_CONTAINERS = new Set(['moov', 'trak', 'mdia']);
+/** No real header box is this large; a bigger one means the file isn't what it claims. */
+const MAX_HEADER_BOX = 64 * 1024 * 1024;
+
+/**
+ * The boxes in `[start, end)` as `{ type, at, size, header }`. A box whose size runs past the end,
+ * or is too small to be one, ends the list.
+ */
+function boxes(fd, start, end) {
+  const out = [];
+  let pos = start;
+  while (pos + 8 <= end) {
+    const head = readAt(fd, pos, 16);
+    if (head.length < 8) break;
+    let size = head.readUInt32BE(0);
+    const type = head.toString('latin1', 4, 8);
+    let header = 8;
+    if (size === 1) {
+      if (head.length < 16) break;
+      size = Number(head.readBigUInt64BE(8));
+      header = 16;
+    } else if (size === 0) {
+      size = end - pos;
+    }
+    if (size < header || pos + size > end) break;
+    out.push({ type, at: pos, size, header });
+    pos += size;
+  }
+  return out;
+}
+
+/** The body of a box, when it is small enough to be a header. */
+function boxBody(fd, box) {
+  const length = box.size - box.header;
+  if (length > MAX_HEADER_BOX) return null;
+  return readAt(fd, box.at + box.header, length);
+}
+
+/** Seconds from an `mvhd` body (versions 0 and 1). */
+function mvhdSeconds(body) {
+  if (!body || body.length < 20) return null;
+  const v1 = body[0] === 1;
+  if (v1 && body.length < 32) return null;
+  const timescale = v1 ? body.readUInt32BE(20) : body.readUInt32BE(12);
+  const duration = v1 ? Number(body.readBigUInt64BE(24)) : body.readUInt32BE(16);
+  return timescale > 0 ? duration / timescale : null;
+}
+
+/** Width and height from a `tkhd` body: the last 8 bytes, 16.16 fixed point. */
+function tkhdSize(body) {
+  if (!body || body.length < 84) return null;
+  const at = body.length - 8;
+  return { width: Math.round(body.readUInt32BE(at) / 65536), height: Math.round(body.readUInt32BE(at + 4) / 65536) };
+}
+
+/** The handler type of an `hdlr` body ("vide", "soun", ...). */
+const hdlrType = (body) => (body && body.length >= 12 ? body.toString('latin1', 8, 12) : null);
+
+/** The size of the first track whose handler is "vide", or null. */
+function videoTrackSize(fd, moov) {
+  for (const trak of boxes(fd, moov.at + moov.header, moov.at + moov.size).filter((b) => b.type === 'trak')) {
+    const inTrak = boxes(fd, trak.at + trak.header, trak.at + trak.size);
+    const tkhd = inTrak.find((b) => b.type === 'tkhd');
+    const mdia = inTrak.find((b) => b.type === 'mdia');
+    if (!tkhd || !mdia) continue;
+    const hdlr = boxes(fd, mdia.at + mdia.header, mdia.at + mdia.size).find((b) => b.type === 'hdlr');
+    if (hdlrType(hdlr && boxBody(fd, hdlr)) !== 'vide') continue;
+    return tkhdSize(boxBody(fd, tkhd));
+  }
+  return null;
+}
+
+/**
+ * What a local MP4 or MOV file is: its type (from the `ftyp` box's major brand: "qt  " is MOV),
+ * size in bytes, length in seconds (`mvhd`) and the video track's width and height (`tkhd`).
+ * @param {string} filePath
+ * @returns {{ type: 'mp4'|'mov', bytes: number, seconds: number, width: number, height: number } | null}
+ *          null when the file isn't an MP4 or MOV with a video track that states its size and length
+ */
+export function probeVideo(filePath) {
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const bytes = fs.fstatSync(fd).size;
+    const top = boxes(fd, 0, bytes);
+    const ftyp = top[0]?.type === 'ftyp' ? top[0] : null;
+    if (!ftyp) return null;
+    const brand = readAt(fd, ftyp.at + ftyp.header, 4).toString('latin1');
+    const moov = top.find((b) => b.type === 'moov');
+    if (!moov) return null;
+    const mvhd = boxes(fd, moov.at + moov.header, moov.at + moov.size).find((b) => b.type === 'mvhd');
+    const seconds = mvhdSeconds(mvhd && boxBody(fd, mvhd));
+    const size = videoTrackSize(fd, moov);
+    if (!(seconds > 0) || !size || !(size.width > 0) || !(size.height > 0)) return null;
+    return { type: brand === 'qt  ' ? 'mov' : 'mp4', bytes, seconds, width: size.width, height: size.height };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 /** The ratio in `ratios` ("16:9", ...) closest to width ÷ height, compared on a log scale. */
 export function nearestRatio(width, height, ratios) {
   if (!(width > 0) || !(height > 0)) return null;

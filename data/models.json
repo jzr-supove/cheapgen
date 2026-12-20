@@ -5,13 +5,28 @@
     "modes": [
       "text-to-video",
       "image-to-video",
-      "reference-to-video"
+      "reference-to-video",
+      "video-edit",
+      "video-extend"
     ],
     "references": {
       "maxImages": 9,
       "maxAudio": 3,
       "maxAudioSeconds": 15,
-      "audioAlone": false
+      "audioAlone": false,
+      "maxVideos": 3,
+      "minVideoSeconds": 2,
+      "maxVideoSeconds": 15
+    },
+    "videoInput": {
+      "editSeconds": {
+        "min": 2,
+        "max": 15
+      },
+      "extendSeconds": {
+        "min": 2,
+        "max": 15
+      }
     },
     "resolutions": [
       "480p",
@@ -74,13 +89,28 @@
     "modes": [
       "text-to-video",
       "image-to-video",
-      "reference-to-video"
+      "reference-to-video",
+      "video-edit",
+      "video-extend"
     ],
     "references": {
       "maxImages": 9,
       "maxAudio": 3,
       "maxAudioSeconds": 15,
-      "audioAlone": false
+      "audioAlone": false,
+      "maxVideos": 3,
+      "minVideoSeconds": 2,
+      "maxVideoSeconds": 15
+    },
+    "videoInput": {
+      "editSeconds": {
+        "min": 2,
+        "max": 15
+      },
+      "extendSeconds": {
+        "min": 2,
+        "max": 15
+      }
     },
     "resolutions": [
       "480p",
@@ -143,13 +173,28 @@
     "modes": [
       "text-to-video",
       "image-to-video",
-      "reference-to-video"
+      "reference-to-video",
+      "video-edit",
+      "video-extend"
     ],
     "references": {
       "maxImages": 9,
       "maxAudio": 3,
       "maxAudioSeconds": 15,
-      "audioAlone": false
+      "audioAlone": false,
+      "maxVideos": 3,
+      "minVideoSeconds": 2,
+      "maxVideoSeconds": 15
+    },
+    "videoInput": {
+      "editSeconds": {
+        "min": 2,
+        "max": 15
+      },
+      "extendSeconds": {
+        "min": 2,
+        "max": 15
+      }
     },
     "resolutions": [
       "480p",
@@ -215,13 +260,28 @@
     "modes": [
       "text-to-video",
       "image-to-video",
-      "reference-to-video"
+      "reference-to-video",
+      "video-edit",
+      "video-extend"
     ],
     "references": {
       "maxImages": 10,
       "maxAudio": 5,
       "maxAudioSeconds": 30,
-      "audioAlone": true
+      "audioAlone": true,
+      "maxVideos": 5,
+      "minVideoSeconds": 2,
+      "maxVideoSeconds": 30
+    },
+    "videoInput": {
+      "editSeconds": {
+        "min": 4,
+        "max": 30
+      },
+      "extendSeconds": {
+        "min": 2,
+        "max": 30
+      }
     },
     "resolutions": [
       "480p",
@@ -287,13 +347,28 @@
     "modes": [
       "text-to-video",
       "image-to-video",
-      "reference-to-video"
+      "reference-to-video",
+      "video-edit",
+      "video-extend"
     ],
     "references": {
       "maxImages": 30,
       "maxAudio": 10,
       "maxAudioSeconds": 30,
-      "audioAlone": true
+      "audioAlone": true,
+      "maxVideos": 10,
+      "minVideoSeconds": 2,
+      "maxVideoSeconds": 30
+    },
+    "videoInput": {
+      "editSeconds": {
+        "min": 4,
+        "max": 30
+      },
+      "extendSeconds": {
+        "min": 2,
+        "max": 30
+      }
     },
     "resolutions": [
       "480p",

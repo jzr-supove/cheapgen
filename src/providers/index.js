@@ -8,6 +8,9 @@ import { entryFor, variantFor } from '../catalog.js';
 
 export const ADAPTERS = Object.freeze({ kie, replicate, wavespeed, fal, higgsfield });
 
+/** Modes that take a video to change or continue. */
+const VIDEO_SOURCE_MODES = new Set(['video-edit', 'video-extend']);
+
 /**
  * Does `providerId` offer this request, according to data/models.json? A provider-level
  * `modes`, `resolutions`, `durations`, `sizes` or `aspectRatios` entry narrows the model's options, and
@@ -23,7 +26,10 @@ export function supports(catalog, providerId, r) {
   if (r.mode === 'image-edit') {
     const why = editProblem(r, entry.edit);
     if (why) return no(why);
-  } else if (entry.modes && typeof entry.modes[r.mode] !== 'string') return no(`doesn't offer ${r.model} as ${r.mode}`);
+  } else if ((entry.modes || VIDEO_SOURCE_MODES.has(r.mode)) && typeof entry.modes?.[r.mode] !== 'string') {
+    // Editing and extending a video need an endpoint of their own on record; no provider gets them by default.
+    return no(`doesn't offer ${r.model} as ${r.mode}`);
+  }
   if (r.mode === 'reference-to-video') {
     const why = referenceProblem(r, entry, ADAPTERS[providerId]);
     if (why) return no(why);
@@ -50,7 +56,7 @@ export function supports(catalog, providerId, r) {
 
 /** Why a provider can't take these reference inputs, or null when it can. */
 function referenceProblem(r, entry, adapter) {
-  if (!r.refImages?.length && !entry.references?.audioAlone) {
+  if (r.refAudio?.length && !r.refImages?.length && !r.refVideos?.length && !entry.references?.audioAlone) {
     return `doesn't say it takes reference audio alone for ${r.model} (add a reference image)`;
   }
   const types = adapter?.audioUploadTypes;
