@@ -262,8 +262,9 @@ function buildRequestWithoutOptions(modelId, flags, catalog, { cwd, requirePromp
     checkGivenLength(modelId, model, source, inputSeconds);
   }
   if (source?.mode === EDIT_MODE) {
-    // The edited video is as long as the input.
-    duration = inputSeconds === null ? null : Math.ceil(inputSeconds - 1e-9);
+    // The edited video is as long as the input, and never shorter than the model's shortest video
+    // (a 2 s input on the 2.0 models gives 4 s).
+    duration = inputSeconds === null ? null : Math.max(Math.ceil(inputSeconds - 1e-9), model.durations.min);
   }
 
   return withMode(model, {

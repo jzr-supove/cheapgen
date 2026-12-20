@@ -28,6 +28,7 @@ import { submitCalls, higgsfieldEstimate } from './helpers/providers.js';
 import { runRoutes, uploadStarts, isUploadCall, quote, quoteBy } from './helpers/image-edit.js';
 import { UP, captureUploads, writeInputs, refImageFlags } from './helpers/video-inputs.js';
 import { mp4Bytes, movBytes, writeVideo } from './helpers/video-files.js';
+import { DEFAULT_DATA_DIR } from '../src/catalog.js';
 import {
   REAL_DATA_DIR, realCatalog, realEnv, VID, refVideoFlags, REF_VIDEO_FIELD, writeClip,
 } from './helpers/video-providers.js';
@@ -485,3 +486,20 @@ describe('the spend log records how many videos, never which', () => {
   });
 });
 
+
+describe('an edit shorter than the model\'s shortest video', () => {
+  // WaveSpeed's 2.0 edit page: with no duration sent, the output follows the input's length, at
+  // least 4 s. Its table: a 2 s input at 480p costs $0.4725 on seedance-2.0 (3 s billed input,
+  // two thirds of the 4 s output rounded up, plus 4 s output, at $0.0675), and 720p mini $0.42.
+  test('a 2 s input is billed as a 4 s output, as WaveSpeed\'s table shows', async (t) => {
+    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR, now: '2026-12-21T12:00:00Z' });
+    const big = await e.run(['quote', 'seedance-2.0', '--prompt', 'x', '--res', '480p', '--json',
+      '--edit-video', 'https://media.cheapgen-test.example/in/clip.mp4', '--input-seconds', '2']);
+    assert.equal(big.code, 0, big.stdout + big.stderr);
+    approx(big.json.quotes.find((q) => q.provider === 'wavespeed').usd, 0.4725);
+    assert.equal(big.json.params.duration, 4);
+    const mini = await e.run(['quote', 'seedance-2.0-mini', '--prompt', 'x', '--res', '720p', '--json',
+      '--edit-video', 'https://media.cheapgen-test.example/in/clip.mp4', '--input-seconds', '2']);
+    approx(mini.json.quotes.find((q) => q.provider === 'wavespeed').usd, 0.42);
+  });
+});

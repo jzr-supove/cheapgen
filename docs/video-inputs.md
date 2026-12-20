@@ -63,7 +63,8 @@ Each reference video is at least 2 seconds long.
 | Video to extend | 2 to 15 seconds; adds 4 to 15 | 2 to 30 seconds; adds 4 to 30 |
 | Providers | WaveSpeed | WaveSpeed, fal, Higgsfield (2.5 only) |
 
-- An edit keeps the video's length and shape, so `--duration` and `--aspect` aren't taken.
+- An edit keeps the video's length (at least 4 seconds: a shorter video gives a 4-second
+  result) and its shape, so `--duration` and `--aspect` aren't taken.
 - An extension keeps the video's shape; `--duration` is the length of the new part (5 if not
   given).
 - Replicate isn't used: its API has no way to say "edit" or "extend".
