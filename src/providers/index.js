@@ -4,9 +4,11 @@ import replicate from './replicate.js';
 import wavespeed from './wavespeed.js';
 import fal from './fal.js';
 import higgsfield from './higgsfield.js';
+import openrouter from './openrouter.js';
+import krea from './krea.js';
 import { entryFor, variantFor } from '../catalog.js';
 
-export const ADAPTERS = Object.freeze({ kie, replicate, wavespeed, fal, higgsfield });
+export const ADAPTERS = Object.freeze({ kie, replicate, wavespeed, fal, higgsfield, openrouter, krea });
 
 /** Modes that take a video to change or continue. */
 const VIDEO_SOURCE_MODES = new Set(['video-edit', 'video-extend']);
@@ -29,6 +31,15 @@ export function supports(catalog, providerId, r) {
   } else if ((entry.modes || VIDEO_SOURCE_MODES.has(r.mode)) && typeof entry.modes?.[r.mode] !== 'string') {
     // Editing and extending a video need an endpoint of their own on record; no provider gets them by default.
     return no(`doesn't offer ${r.model} as ${r.mode}`);
+  }
+  const local = localKindProblem(r, ADAPTERS[providerId]);
+  if (local) return no(local);
+  if (r.mode === 'image-to-video' && ADAPTERS[providerId]?.followsImageAspect === false && !r.aspectChosen) {
+    // Without --aspect the other providers follow the image; this one would force the default 16:9.
+    return no('can\'t follow the first image\'s shape (give --aspect to use it)');
+  }
+  if (entry.audioAlways && r.kind === 'video' && r.audio === false) {
+    return no(`always adds audio to ${r.model} (it can't make a silent video)`);
   }
   if (r.mode === 'reference-to-video') {
     const why = referenceProblem(r, entry, ADAPTERS[providerId]);
@@ -71,6 +82,23 @@ function referenceProblem(r, entry, adapter) {
       + 'audio only (give the file as a URL instead)';
   }
   return null;
+}
+
+/**
+ * Why a provider can't take the request's local files, or null when it can. An adapter's
+ * `localInputs` lists the kinds of local file it can send ('image', 'video', 'audio'); without one,
+ * every kind is allowed.
+ */
+export function localKindProblem(r, adapter) {
+  const kinds = adapter?.localInputs;
+  if (!kinds) return null;
+  const localVideo = [r.sourceVideo, ...(r.refVideos ?? [])].some((v) => v?.isLocal);
+  const localAudio = (r.refAudio ?? []).some((a) => a?.isLocal);
+  const localImage = r.imageIsLocal || r.lastImage?.isLocal
+    || [...(r.images ?? []), ...(r.refImages ?? [])].some((i) => i?.isLocal);
+  const refused = [['video', localVideo], ['audio', localAudio], ['image', localImage]]
+    .find(([kind, given]) => given && !kinds.includes(kind));
+  return refused ? `can't take a local ${refused[0]} file: it has no upload (give the file as an https URL)` : null;
 }
 
 /** True when the provider entry documents a seed for this mode: `seed: true`, or a list of modes. */

@@ -72,9 +72,9 @@ describe('the adapter is registered', () => {
     assert.deepEqual(a.billing, { failedJobCharged: false, validationErrorMayCharge: false });
   });
 
-  test('it comes last among the providers', () => {
-    assert.equal(Object.keys(ADAPTERS).at(-1), 'higgsfield');
-    assert.equal(PROVIDER_IDS.at(-1), 'higgsfield');
+  test('it comes fifth among the providers, followed only by OpenRouter and Krea', () => {
+    assert.deepEqual(Object.keys(ADAPTERS).slice(4), ['higgsfield', 'openrouter', 'krea']);
+    assert.deepEqual(PROVIDER_IDS.slice(4), ['higgsfield', 'openrouter', 'krea']);
     assert.equal(ENV_VARS.higgsfield, 'HIGGSFIELD_API_KEY');
   });
 });
@@ -879,12 +879,12 @@ describe('wait and status for a Higgsfield job', () => {
 });
 
 describe('provider lists show Higgsfield', () => {
-  test('providers --json lists it last with its key variable', async (t) => {
+  test('providers --json lists it fifth with its key variable', async (t) => {
     const e = createEnvironment(t, { dataDir: SNAPSHOT_DATA_DIR, env: keysFor('higgsfield') });
     const r = await e.run(['providers', '--json']);
     assert.equal(r.code, 0, allText(r));
-    assert.deepEqual(r.json.providers.map((p) => p.id), ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']);
-    const p = r.json.providers.at(-1);
+    assert.deepEqual(r.json.providers.map((p) => p.id), ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield', 'openrouter', 'krea']);
+    const p = r.json.providers.find((x) => x.id === 'higgsfield');
     assert.deepEqual([p.name, p.envVar, p.connected, p.keySource, p.balance], ['Higgsfield', 'HIGGSFIELD_API_KEY', true, 'env', null]);
   });
 
@@ -948,7 +948,7 @@ describe('Higgsfield keys', () => {
     const providers = await e.run(['providers']);
     assert.match(providers.stdout, new RegExp(`higgsfield\\s+connected \\(key from ${PAIR_SOURCE.replace(/[+]/g, '\\+')}\\)`));
     const listJson = await e.run(['config', 'list', '--json']);
-    assert.equal(listJson.json.keys.at(-1).set, true);
+    assert.equal(listJson.json.keys.find((k) => k.provider === 'higgsfield').set, true);
   });
 
   test('the pair is sent as one key, KEY_ID:KEY_SECRET', async (t) => {
@@ -1003,7 +1003,7 @@ describe('Higgsfield keys', () => {
       assert.equal(r.code, 3, allText(r));
       assert.equal(r.error.code, 'not_connected');
       const providers = await e.run(['providers', '--json']);
-      assert.equal(providers.json.providers.at(-1).connected, false);
+      assert.equal(providers.json.providers.find((p) => p.id === 'higgsfield').connected, false);
     });
   }
 });

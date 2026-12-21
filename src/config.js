@@ -5,9 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CliError, EXIT, usageError } from './errors.js';
 
-export const PROVIDER_IDS = ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield'];
+export const PROVIDER_IDS = ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield', 'openrouter', 'krea'];
 export const ENV_VARS = { kie: 'KIE_API_KEY', replicate: 'REPLICATE_API_TOKEN', wavespeed: 'WAVESPEED_API_KEY', fal: 'FAL_KEY',
-  higgsfield: 'HIGGSFIELD_API_KEY' };
+  higgsfield: 'HIGGSFIELD_API_KEY', openrouter: 'OPENROUTER_API_KEY', krea: 'KREA_API_KEY' };
 
 /**
  * A key split over two variables, used when the provider's own variable is unset. Higgsfield's

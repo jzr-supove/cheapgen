@@ -1,6 +1,6 @@
 # Providers and keys
 
-cheapgen works with five providers. You need a key from at least one; the more you connect, the
+cheapgen works with seven providers. You need a key from at least one; the more you connect, the
 more often it finds a cheaper price.
 
 [Back to the README](../README.md)
@@ -12,6 +12,8 @@ more often it finds a cheaper price.
 | [WaveSpeed](https://wavespeed.ai) | `wavespeed` | `WAVESPEED_API_KEY` | yes | yes |
 | [fal](https://fal.ai) | `fal` | `FAL_KEY` | for some models | yes |
 | [Higgsfield](https://higgsfield.ai) | `higgsfield` | `HIGGSFIELD_API_KEY` | yes | no |
+| [OpenRouter](https://openrouter.ai) | `openrouter` | `OPENROUTER_API_KEY` | yes | yes |
+| [Krea](https://www.krea.ai) | `krea` | `KREA_API_KEY` | no | no |
 
 Not every provider has every model. The [models table](../README.md#models) shows who offers
 what, and `cheapgen models` shows it for your own keys.
@@ -50,22 +52,57 @@ cheapgen never prints a whole key, and the spend log never contains one.
   balance. A higgsfield.ai subscription and its plan credits are a separate product and don't
   pay for these requests.
 
+## OpenRouter and Krea
+
+Both sell the Seedance video models at ByteDance's own list price, and no image model.
+
+- **OpenRouter.**
+  - **Key:** create one at [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys).
+    Credits are prepaid.
+  - **Prices:** read live from OpenRouter's public model list.
+  - **Balance:** read from OpenRouter's credits endpoint. Some organization keys can't read it, so
+    the balance shows as unknown.
+  - **What it can't do:**
+    - It has no upload. A local image is sent inside the request, but a local video or audio file
+      can't be, so those jobs go to another provider; an https URL works.
+    - It sells Seedance 2.5 up to 1080p, has no video edit or extend, and can't cancel a job.
+  - **Charges:** `cheapgen spend` shows what OpenRouter reports it charged.
+- **Krea.**
+  - **Balance:** the API has its own balance, separate from a krea.ai subscription. Top it up
+    ($5 minimum) at [krea.ai/app/api/billing](https://www.krea.ai/app/api/billing).
+  - **Key:** create one at [krea.ai/app/api/keys](https://www.krea.ai/app/api/keys).
+  - **Access:** Krea says API access must be enabled on the workspace.
+  - **No balance or price API:** an empty balance shows up as a refusal when a job is sent.
+    Prices come from cheapgen's table.
+  - **Prompt and audio:** Krea's own prompt enhancement is turned off. Its Seedance 2.0, 2.0 Fast
+    and Mini always add audio, so `--no-audio` skips them.
+  - **No edit or extend.** With reference videos, Seedance 2.5 and 2.5 Flash may treat a prompt
+    that reads like an edit as one. The length and shape then come from the input video, and the
+    estimate can be off.
+  - **First frame:** Krea can't make the video follow the first image's shape. Without
+    `--aspect`, image-to-video jobs go to another provider; with it, Krea is quoted too.
+  - **Cancelling and billing:** `cheapgen cancel` stops an unfinished Krea job. A job that is
+    almost done may still finish, and then it is billed. Krea doesn't bill failed or cancelled
+    jobs.
+
 ## Prices and charges
 
 Every price is an estimate and is shown with its source and date.
 
-- **Live prices.** Kie, WaveSpeed, fal and Higgsfield prices are read live when possible.
+- **Live prices.** Kie, WaveSpeed, fal, Higgsfield and OpenRouter prices are read live when possible.
 - **The price table.** When there is no live price, cheapgen uses its price table,
   `data/prices.json`. Each price has a source link and the date it was last set. `cheapgen prices`
   shows how old they are.
 - **Daily updates.** The table is checked against the providers' live prices each day, Replicate
-  included, and cheapgen downloads the latest copy at most once a day. See
+  included, and cheapgen downloads the latest copy at most once a day. OpenRouter and Krea aren't
+  in the daily check yet; their prices in the table were set by hand. See
   [Price updates](configuration.md#price-updates), including how to turn it off.
-- **Balances.** A provider whose reported balance can't cover a request is skipped. Replicate and
-  Higgsfield don't report a balance, so a request they can't cover is only refused when it is
-  sent.
+- **Balances.** A provider whose reported balance can't cover a request is skipped. Replicate,
+  Higgsfield and Krea don't report a balance, so a request they can't cover is only refused when
+  it is sent.
 - **What you were charged.** `cheapgen spend` shows the real charge where the provider reports it
-  (Kie), $0 for failed Replicate jobs, which Replicate doesn't bill, and otherwise the estimate.
+  (Kie and OpenRouter), $0 for failed Replicate and Krea jobs, which those providers don't bill,
+  and otherwise the estimate.
 
 Your provider's bill is authoritative.
 
@@ -73,14 +110,14 @@ Your provider's bill is authoritative.
 
 cheapgen is an early version. This is what has been run for real, as of 2026-12-05:
 
-| | Kie | Replicate | WaveSpeed | fal | Higgsfield |
-|---|---|---|---|---|---|
-| Image | ✓ | ✓ | ✓ | not yet | ✓ |
-| Image edit | ✓ | ✓ | ✓ | not yet | ✓ |
-| Text-to-video | ✓ | ✓ | ✓ | not yet | not yet |
-| Image-to-video | ✓ | ✓ | ✓ | not yet | not yet |
-| First and last frame | ✓ | ✓ | ✓ | not yet | ✓ |
-| Reference images and audio | ✓ | refused | ✓ | not yet | ✓ |
+| | Kie | Replicate | WaveSpeed | fal | Higgsfield | OpenRouter | Krea |
+|---|---|---|---|---|---|---|---|
+| Image | ✓ | ✓ | ✓ | not yet | ✓ | | |
+| Image edit | ✓ | ✓ | ✓ | not yet | ✓ | | |
+| Text-to-video | ✓ | ✓ | ✓ | not yet | not yet | not yet | not yet |
+| Image-to-video | ✓ | ✓ | ✓ | not yet | not yet | not yet | not yet |
+| First and last frame | ✓ | ✓ | ✓ | not yet | ✓ | not yet | not yet |
+| Reference images and audio | ✓ | refused | ✓ | not yet | ✓ | not yet | not yet |
 
 - **One model each.** An image and an image edit were tried on one model per provider, not on
   every model.
@@ -90,9 +127,11 @@ cheapgen is an early version. This is what has been run for real, as of 2026-12-
   hasn't been measured.
 - **Kie video.** These runs were made before Kie stopped selling Seedance on 2026-12-19.
   cheapgen no longer sends video requests to Kie.
+- **OpenRouter and Krea** have not been run with a real key. Their requests, prices and
+  answers were built from their docs on 2026-12-21; the first real runs may turn up differences.
 - **fal** has been tried only for prices, balance and errors. Its generation requests were built
   from its docs and haven't been sent for real.
 - **The MCP server and the plugins** are checked by tests and, for Claude Code and Codex, by the
   apps' own plugin tools, but haven't yet been used in every app.
 
-cheapgen is not affiliated with Kie, Replicate, WaveSpeed, fal or Higgsfield.
+cheapgen is not affiliated with Kie, Replicate, WaveSpeed, fal, Higgsfield, OpenRouter or Krea.

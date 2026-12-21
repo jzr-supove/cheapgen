@@ -15,6 +15,9 @@
 // Submit outcome names: success, insufficient, insufficient-envelope, unauthorized,
 // rate-limited, server-error, bad-gateway, network-error, timeout. Higgsfield also has
 // validation (422) and unavailable (503); it has no balance API, so it ignores `balance`.
+// OpenRouter (submit outcomes: success, insufficient, unauthorized, validation, server-error, conflict,
+// forbidden; balance 'ok' | 'forbidden' | 'none') and Krea (submit outcomes: success, insufficient,
+// unauthorized, validation, server-error; no balance API) follow the same pattern.
 import { readFileSync } from 'node:fs';
 
 export const fixture = (provider, name) =>
@@ -30,6 +33,9 @@ export const HOSTS = {
   fal: ['queue.fal.run', 'api.fal.ai', 'rest.alpha.fal.ai'],
   // The second host stands in for the presigned upload storage, which must never see the key.
   higgsfield: ['api.higgsfield.ai', 'upload.higgsfield-test.example'],
+  openrouter: ['openrouter.ai', 'eu.openrouter.ai', 'us.openrouter.ai'],
+  // The second host stands in for the storage Krea's /files upload hands back (https URLs).
+  krea: ['api.krea.ai', 'files.cheapgen-test.example'],
 };
 
 const down = { status: 503, json: { error: 'live price lookup unavailable' } };
@@ -175,13 +181,59 @@ export function higgsfield({ submit = 'success', states = ['completed-video'], l
   ];
 }
 
+export const OPENROUTER_API = 'https://openrouter.ai/api/v1';
+export const OPENROUTER_FEED_URL = `${OPENROUTER_API}/videos/models`;
+export const KREA_API = 'https://api.krea.ai';
+
+export function openrouter({ balance = 'ok', submit = 'success', states = ['completed'], live } = {}) {
+  const outcomes = {
+    success: () => ({ status: 200, json: fixture('openrouter', 'submit-success') }),
+    insufficient: () => ({ status: 402, json: fixture('openrouter', 'error-402') }),
+    unauthorized: () => ({ status: 401, json: fixture('openrouter', 'error-401') }),
+    validation: () => ({ status: 400, json: fixture('openrouter', 'error-400') }),
+    forbidden: () => ({ status: 403, json: { error: { code: 403, message: 'moderation flagged the prompt' } } }),
+    conflict: () => ({ status: 409, json: { error: { code: 409, message: 'still processing this idempotency key' } } }),
+    'server-error': () => ({ status: 500, json: { error: { code: 500, message: 'Internal Server Error' } } }),
+  };
+  const routes = [
+    submitRoute('POST', `${OPENROUTER_API}/videos`, outcomes, submit),
+    { method: 'GET', url: /^https:\/\/openrouter\.ai\/api\/v1\/videos\/(?!models(\?|$))[^/?]+$/,
+      responses: states.map((s) => ({ status: 200, json: fixture('openrouter', `status-${s}`) })) },
+    { method: 'GET', url: OPENROUTER_FEED_URL, ...livePrice(live) },
+  ];
+  if (balance !== 'none') {
+    routes.push({ method: 'GET', url: `${OPENROUTER_API}/credits`,
+      ...(balance === 'forbidden' ? { status: 403, json: { error: { code: 403, message: 'not allowed' } } }
+        : { status: 200, json: fixture('openrouter', 'credits') }) });
+  }
+  return routes;
+}
+
+export function krea({ submit = 'success', states = ['completed'], live } = {}) {
+  const outcomes = {
+    success: () => ({ status: 200, json: fixture('krea', 'submit-success') }),
+    insufficient: () => ({ status: 402, json: fixture('krea', 'error-402') }),
+    unauthorized: () => ({ status: 401, json: fixture('krea', 'error-401') }),
+    validation: () => ({ status: 422, json: fixture('krea', 'error-422') }),
+    'server-error': () => ({ status: 500, json: { error: { code: 'internal', message: 'Internal Server Error' } } }),
+  };
+  void live; // Krea has no price API; its prices come from the bundled table
+  return [
+    submitRoute('POST', /^https:\/\/api\.krea\.ai\/generate\/video\//, outcomes, submit),
+    { method: 'GET', url: /^https:\/\/api\.krea\.ai\/jobs\/[^/?]+$/,
+      responses: states.map((s) => ({ status: 200, json: fixture('krea', `status-${s}`) })) },
+    { method: 'DELETE', url: /^https:\/\/api\.krea\.ai\/jobs\/[^/?]+$/, status: 200, json: {} },
+    { method: 'POST', url: `${KREA_API}/files`, status: 200, json: fixture('krea', 'upload') },
+  ];
+}
+
 /** Downloads of result files from the (fake) CDN. */
 export function cdn() {
   return [{ method: 'GET', url: /^https:\/\/cdn\.cheapgen-test\.example\//, status: 200,
     body: FAKE_MEDIA_BYTES, headers: { 'content-type': 'video/mp4' } }];
 }
 
-const BUILDERS = { kie, replicate, wavespeed, fal, higgsfield };
+const BUILDERS = { kie, replicate, wavespeed, fal, higgsfield, openrouter, krea };
 
 /** routesFor('kie', {...}) or routesFor({ kie: {...}, replicate: {} }) plus CDN routes. */
 export function routesFor(spec, opts = {}) {
@@ -199,6 +251,8 @@ export function isSubmit(call, id) {
     case 'wavespeed': return /^https:\/\/api\.wavespeed\.ai\/api\/v3\/(?!balance|model\/price|predictions)[^?]+$/.test(u);
     case 'fal': return /^https:\/\/queue\.fal\.run\//.test(u);
     case 'higgsfield': return /^https:\/\/api\.higgsfield\.ai\/(?!estimate\/|files\/)[^?]+$/.test(u);
+    case 'openrouter': return u === `${OPENROUTER_API}/videos`;
+    case 'krea': return /^https:\/\/api\.krea\.ai\/generate\/video\//.test(u);
     default: throw new Error(`unknown provider ${id}`);
   }
 }

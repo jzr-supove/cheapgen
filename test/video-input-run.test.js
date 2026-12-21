@@ -107,18 +107,18 @@ describe('prices with an input video (720p, worked examples)', () => {
 describe('a reference URL video without --input-seconds', () => {
   const FLAGS = ['--res', '720p', '--duration', '5', '--ref-video', VID('remote')];
 
-  test('WaveSpeed and fal have an unknown price and say why; Replicate and Higgsfield still have one', async (t) => {
+  test('WaveSpeed, fal, Krea and OpenRouter have an unknown price and say why; Replicate and Higgsfield still have one', async (t) => {
     const e = realEnv(t);
     const r = await quote(e, 'seedance-2.0', ...FLAGS);
     assert.equal(r.code, 0, r.stdout + r.stderr);
     const by = quoteBy(r);
-    for (const p of ['wavespeed', 'fal']) {
+    for (const p of ['wavespeed', 'fal', 'krea', 'openrouter']) {
       assert.equal(by[p].usd, null, `${p} price is unknown`);
       assert.match(by[p].reason, /--input-seconds/, `${p}: the reason names the flag`);
     }
     approx(by.replicate.usd, replicateWithVideo('seedance-2.0', '720p') * 5);
     approx(by.higgsfield.usd, 1.064);
-    assert.deepEqual(r.json.quotes.map((q) => q.usd === null), [false, false, true, true], 'unknown prices sort last');
+    assert.deepEqual(r.json.quotes.map((q) => q.usd === null), [false, false, true, true, true, true], 'unknown prices sort last');
   });
 
   test('with --input-seconds 5 they have a price: WaveSpeed 0.135 x 10 = $1.35, and the others are unchanged', async (t) => {

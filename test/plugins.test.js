@@ -12,7 +12,7 @@ const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 const pkg = read('package.json');
 const START = { command: 'npx', args: ['-y', 'cheapgen@latest', 'mcp'] };
-const KEY_VARS = ['KIE_API_KEY', 'REPLICATE_API_TOKEN', 'WAVESPEED_API_KEY', 'FAL_KEY', 'HIGGSFIELD_API_KEY'];
+const KEY_VARS = ['KIE_API_KEY', 'REPLICATE_API_TOKEN', 'WAVESPEED_API_KEY', 'FAL_KEY', 'HIGGSFIELD_API_KEY', 'OPENROUTER_API_KEY', 'KREA_API_KEY'];
 
 const claude = read('.claude-plugin/plugin.json');
 const claudeMarket = read('.claude-plugin/marketplace.json');
