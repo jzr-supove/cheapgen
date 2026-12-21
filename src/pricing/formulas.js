@@ -104,8 +104,8 @@ function billedInput(pricing, seconds) {
 }
 
 /**
- * The lengths of the input video clips. Local files are measured; videos given as URLs count as
- * one clip whose length is what --input-seconds leaves after the local ones.
+ * The lengths of the input video clips. Local files are measured; videos given as URLs share
+ * evenly what --input-seconds leaves after the local ones.
  */
 function inputClips(request) {
   if (typeof request.inputSeconds !== 'number') {
@@ -115,8 +115,9 @@ function inputClips(request) {
   if (!videos.length) return [request.inputSeconds];
   const local = videos.filter((v) => typeof v.seconds === 'number').map((v) => v.seconds);
   if (local.length === videos.length) return local;
-  const rest = request.inputSeconds - local.reduce((a, b) => a + b, 0);
-  return [...local, Math.max(rest, 0)];
+  const urls = videos.length - local.length;
+  const rest = Math.max(request.inputSeconds - local.reduce((a, b) => a + b, 0), 0);
+  return [...local, ...Array(urls).fill(rest / urls)];
 }
 
 function need(value, name) {

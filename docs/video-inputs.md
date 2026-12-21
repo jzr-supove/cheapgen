@@ -53,7 +53,8 @@ provider that gets the job.
 
 Each reference video is at least 2 seconds long.
 
-`cheapgen models --json` shows the same limits for scripts.
+`cheapgen models --json` shows the same limits for scripts, under `references`, and the edit and
+extend ranges below under `videoInput`.
 
 ## Editing and extending a video
 
@@ -77,8 +78,9 @@ Each reference video is at least 2 seconds long.
   WAV but not MP3, so a local MP3 leaves it out of the quote.
 - **Videos** are MP4 or MOV, up to 200 MB, with each side between 300 and 6000 pixels.
   - cheapgen reads a local video's length from the file.
-  - For a video given as a URL, add `--input-seconds` with its length (all URL videos together).
-    Without it, providers that charge for the input video can't be priced and are left out.
+  - For a video given as a URL, add `--input-seconds` with its length (all URL videos together,
+    at least 2 seconds for each reference video). Without it, providers that charge for the input
+    video show "price unknown" in the quote, and a run on one of them needs `--yes`.
   - Higgsfield's upload takes MP4 but not MOV. WaveSpeed's and Replicate's take files up to
     100 MB. fal takes at most 50 MB of reference video in total on the 2.0 models. A local file
     over a limit leaves that provider out of the quote; a URL doesn't.

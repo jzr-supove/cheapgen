@@ -76,7 +76,10 @@ export default {
       headers: auth(ctx), timeoutMs: 30_000 });
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${describeBody(res)}`);
     const status = res.json?.status;
-    if (status === 'canceled') return { outcome: 'cancelled', message: 'Replicate cancelled the job.' };
+    if (status === 'canceled' && res.json?.started_at) {
+      return { outcome: 'requested', message: 'Replicate stopped the job after it had started. The time it ran may be charged.' };
+    }
+    if (status === 'canceled') return { outcome: 'cancelled', message: 'Replicate cancelled the job before it started.' };
     if (status === 'succeeded' || status === 'failed') {
       return { outcome: 'too_late', message: `The job had already ${status === 'succeeded' ? 'finished' : 'failed'}.` };
     }

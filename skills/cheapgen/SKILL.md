@@ -65,9 +65,10 @@ Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
 - `--seed N`: a seed, to repeat a result. Only providers that take a seed for the model are
   used: Replicate for Seedance, fal for Seedance 2.5 with references, Replicate, WaveSpeed and fal
   for FLUX 2 Pro, fal for Nano Banana. It can rule out the cheapest provider; check the quote.
-- `--input-seconds SECONDS`: the total length of input videos given as URLs. An input video
-  changes the price on most providers; without it those providers can't be priced and are left
-  out. A local video's length is read from the file.
+- `--input-seconds SECONDS`: the total length of input videos given as URLs (at least 2 seconds
+  for each reference video). An input video changes the price on most providers; without it those
+  providers show "price unknown" and a run on one of them needs `--yes`. A local video's length is
+  read from the file.
   - Limits: 9 images and 3 audio files on the `seedance-2.0` models, 30 and 10 on
     `seedance-2.5`, 10 and 5 on `seedance-2.5-flash` (`cheapgen models --json` has them under
     `references`). Audio is WAV or MP3, at least 2 seconds, and at most 15 seconds in total on

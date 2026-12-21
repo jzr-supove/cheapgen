@@ -259,12 +259,14 @@ function buildRequestWithoutOptions(modelId, flags, catalog, { cwd, requirePromp
     throw usageError('--input-seconds is the length of input videos given as URLs; no video was given');
   }
   if (typeof inputSeconds === 'number' && flags['input-seconds'] !== undefined) {
-    checkGivenLength(modelId, model, source, inputSeconds);
+    checkGivenLength(modelId, model, source, inputSeconds, videos);
   }
   if (source?.mode === EDIT_MODE) {
     // The edited video is as long as the input, and never shorter than the model's shortest video
     // (a 2 s input on the 2.0 models gives 4 s).
-    duration = inputSeconds === null ? null : Math.max(Math.ceil(inputSeconds - 1e-9), model.durations.min);
+    // An input a little over the longest video (within the slack) gives the longest video.
+    duration = inputSeconds === null ? null
+      : Math.min(Math.max(Math.ceil(inputSeconds - 1e-9), model.durations.min), model.durations.max);
   }
 
   return withMode(model, {
@@ -358,13 +360,20 @@ function sourceInput(modelId, model, source, cwd) {
 }
 
 /** Holds a length that includes --input-seconds to the limits a measured file meets. */
-function checkGivenLength(modelId, model, source, seconds) {
+function checkGivenLength(modelId, model, source, seconds, videos) {
   if (source) {
     const { min, max } = (source.mode === EDIT_MODE ? model.videoInput?.editSeconds : model.videoInput?.extendSeconds) ?? {};
     if ((min && seconds < min - VIDEO_SLACK_SECONDS) || (max && seconds > max + VIDEO_SLACK_SECONDS)) {
       throw usageError(`--input-seconds ${seconds} is outside what ${modelId} takes for ${source.flag}: ${min ?? 0} to ${max} seconds`);
     }
     return;
+  }
+  const urls = videos.filter((v) => !v.isLocal).length;
+  const urlSeconds = Math.round((seconds - videos.reduce((sum, v) => sum + (v.isLocal ? v.seconds : 0), 0)) * 1000) / 1000;
+  const min = model.references?.minVideoSeconds ?? 2;
+  if (urlSeconds < urls * min - VIDEO_SLACK_SECONDS) {
+    throw usageError(`--input-seconds ${urlSeconds} is too short for ${urls} reference video${urls > 1 ? 's' : ''} given as URLs: `
+      + `each is at least ${min} seconds long, so at least ${urls * min} seconds in total`);
   }
   const max = model.references?.maxVideoSeconds;
   if (max && seconds > max + VIDEO_SLACK_SECONDS) {

@@ -37,6 +37,23 @@ describe('Replicate', () => {
       assert.equal(sent[0].headers.authorization?.startsWith('Bearer '), true);
     });
   }
+
+  // Replicate's billing page: a cancelled run of an official model "may still be charged" for the
+  // time it ran. The prediction it returns says whether it had started (started_at).
+  test('answer "canceled" for a prediction that had started is requested: the time it ran may be charged', async (t) => {
+    const e = env(t, 'replicate', [{ method: 'POST', url: REP_CANCEL,
+      json: { id: 'pred_1', status: 'canceled', started_at: '2026-11-21T10:00:05Z' } }]);
+    const r = await cancel(e, 'replicate:pred_1');
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    assert.equal(r.json.outcome, 'requested');
+    assert.match(r.json.message, /charged/);
+  });
+
+  test('answer "canceled" with started_at null is cancelled', async (t) => {
+    const e = env(t, 'replicate', [{ method: 'POST', url: REP_CANCEL, json: { id: 'pred_1', status: 'canceled', started_at: null } }]);
+    const r = await cancel(e, 'replicate:pred_1');
+    assert.equal(r.json.outcome, 'cancelled');
+  });
 });
 
 describe('fal', () => {

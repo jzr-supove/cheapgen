@@ -101,9 +101,20 @@ describe('billed seconds', () => {
     approx(cost(ext, { ...edit(40), mode: 'video-extend', duration: 5 }, FRAMES), 0.198 * (30 + 5));
   });
 
-  test('URL clips measured only as a total count as one clip for minClipSeconds', () => {
+  test('a URL clip measured only by --input-seconds takes minClipSeconds like any clip', () => {
     const p = { type: 'perSecond', usd: 0.1, billedSeconds: 'inputPlusOutput', minClipSeconds: 2 };
     const r = { ...withVideo(5, [1]), refVideos: [{ source: 'https://x.example/a.mp4', isLocal: false }], inputSeconds: 1 };
     approx(cost(p, r, FRAMES), 0.1 * (5 + 2));
+  });
+
+  test('several URL clips measured only as a total share it evenly, and minClipSeconds applies to each', () => {
+    const p = { type: 'perSecond', usd: 0.1, billedSeconds: 'inputPlusOutput', minClipSeconds: 3 };
+    const url = (n) => ({ source: `https://x.example/${n}.mp4`, isLocal: false });
+    // two URL clips, 5 s together: 2.5 s each, each billed as 3 s
+    const r = { ...withVideo(5, [5]), refVideos: [url(1), url(2)], inputSeconds: 5 };
+    approx(cost(p, r, FRAMES), 0.1 * (5 + 6));
+    // beside a measured 4 s clip, the URLs share what is left: (9 - 4) / 2 = 2.5 s each
+    const mixed = { ...withVideo(5, [5]), refVideos: [url(1), { ...url(2), isLocal: true, seconds: 4 }, url(3)], inputSeconds: 9 };
+    approx(cost(p, mixed, FRAMES), 0.1 * (5 + 4 + 6));
   });
 });

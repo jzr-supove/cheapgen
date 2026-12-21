@@ -26,6 +26,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createEnvironment } from './helpers/harness.js';
 import { SNAPSHOT_DATA_DIR } from './helpers/snapshot.js';
+import { DEFAULT_DATA_DIR } from '../src/catalog.js';
 import {
   envFor, quote, VIDEO_MODELS, FAMILY_2_0, IMG, imgs, auds, COMMANDS, refuse, accept,
   videoBytes, mp4Bytes, movBytes, writeVideo, writeLargeVideo, NOT_A_VIDEO,
@@ -577,6 +578,48 @@ describe('--input-seconds and the total length of the input videos', () => {
     const unknown = await quote(e, 'seedance-2.5', '--edit-video', VID(1));
     assert.equal(unknown.code, 0, unknown.stdout + unknown.stderr);
     assert.equal(unknown.json.params.duration, null);
+  });
+
+  test('an edit input a little over the model\'s longest video (within the slack) gives the longest video, not one more second', async (t) => {
+    const e = envFor(t);
+    clip(e, 'over.mp4', { seconds: 15.1 });
+    const local = await quote(e, 'seedance-2.0', '--edit-video', 'over.mp4');
+    assert.equal(local.code, 0, local.stdout + local.stderr);
+    assert.equal(local.json.params.duration, 15);
+    const given = await quote(e, 'seedance-2.0', '--edit-video', VID(1), '--input-seconds', '15.1');
+    assert.equal(given.code, 0, given.stdout + given.stderr);
+    assert.equal(given.json.params.duration, 15);
+  });
+
+  test('--input-seconds for URL reference videos is held to the shortest reference video (2 s) for each URL', async (t) => {
+    const e = envFor(t, ALL);
+    clip(e, 'six.mp4', { seconds: 6 });
+    // one URL: at least 2 s
+    await acceptThenRefuse(e, 'seedance-2.0', [...refVideos(VID(1)), '--input-seconds', '2'],
+      [...refVideos(VID(1)), '--input-seconds', '0.5'], ['--input-seconds']);
+    // two URLs: at least 4 s between them
+    await acceptThenRefuse(e, 'seedance-2.5', [...refVideos(VID(1), VID(2)), '--input-seconds', '4'],
+      [...refVideos(VID(1), VID(2)), '--input-seconds', '3'], ['--input-seconds']);
+    // a local file's measured length doesn't count towards the URLs' minimum
+    await acceptThenRefuse(e, 'seedance-2.5', [...refVideos(VID(1), 'six.mp4'), '--input-seconds', '2'],
+      [...refVideos(VID(1), 'six.mp4'), '--input-seconds', '1'], ['--input-seconds']);
+  });
+});
+
+describe('models --json shows the input-video limits', () => {
+  test('reference video and audio lengths, and the edit and extend ranges', async (t) => {
+    const e = createEnvironment(t, { dataDir: DEFAULT_DATA_DIR });
+    const r = await e.run(['models', '--json']);
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    const byId = Object.fromEntries(r.json.models.map((m) => [m.id, m]));
+    const s20 = byId['seedance-2.0'];
+    assert.equal(s20.references.maxVideos, 3);
+    assert.equal(s20.references.minVideoSeconds, 2);
+    assert.equal(s20.references.maxVideoSeconds, 15);
+    assert.equal(s20.references.maxAudioSeconds, 15);
+    assert.deepEqual(s20.videoInput, { editSeconds: { min: 2, max: 15 }, extendSeconds: { min: 2, max: 15 } });
+    assert.deepEqual(byId['seedance-2.5'].videoInput.editSeconds, { min: 4, max: 30 });
+    assert.equal(has(byId['flux-2-pro'], 'videoInput'), false);
   });
 });
 
