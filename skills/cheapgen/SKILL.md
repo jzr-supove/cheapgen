@@ -49,11 +49,26 @@ Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
   so tell the user before sending a file they haven't asked you to send.
 - `--last-image FILE|URL`: video only, with `--image`: the last frame. The video runs from the
   first frame to the last.
-- `--ref-image FILE|URL` and `--ref-audio FILE|URL`: video only, each repeatable: reference
-  images (a character, product or style) and reference audio (a voice or music), which makes it
-  reference-to-video. They can't be combined with `--image` or `--last-image`.
-  - Name them in the prompt by position: `@image1` is the first `--ref-image`, `@audio1` the
-    first `--ref-audio`. cheapgen rewrites the names for the provider that gets the job.
+- `--ref-image FILE|URL`, `--ref-video FILE|URL` and `--ref-audio FILE|URL`: video only, each
+  repeatable: reference images (a character, product or style), reference videos (motion, a
+  camera move) and reference audio (a voice or music), which makes it reference-to-video. They
+  can't be combined with `--image` or `--last-image`.
+  - Name them in the prompt by position: `@image1` is the first `--ref-image`, `@video1` the
+    first `--ref-video`, `@audio1` the first `--ref-audio`. cheapgen rewrites the names for the
+    provider that gets the job.
+  - Reference videos: MP4 or MOV, at least 2 seconds each, at most 15 seconds in total on the
+    2.0 models (3 videos) or 30 on the 2.5 models (10 on seedance-2.5, 5 on -flash).
+- `--edit-video FILE|URL`: video only: a video to change, keeping its length and shape (no
+  `--duration` or `--aspect`). 2 to 15 seconds on the 2.0 models, 4 to 30 on the 2.5 models.
+- `--extend-video FILE|URL`: video only: a video to continue; `--duration` is the length of the
+  new part. Neither edit nor extend combines with other inputs.
+- `--seed N`: a seed, to repeat a result. Only providers that take a seed for the model are
+  used: Replicate for Seedance, fal for Seedance 2.5 with references, Replicate, WaveSpeed and fal
+  for FLUX 2 Pro, fal for Nano Banana. It can rule out the cheapest provider; check the quote.
+- `--input-seconds SECONDS`: the total length of input videos given as URLs (at least 2 seconds
+  for each reference video). An input video changes the price on most providers; without it those
+  providers show "price unknown" and a run on one of them needs `--yes`. A local video's length is
+  read from the file.
   - Limits: 9 images and 3 audio files on the `seedance-2.0` models, 30 and 10 on
     `seedance-2.5`, 10 and 5 on `seedance-2.5-flash` (`cheapgen models --json` has them under
     `references`). Audio is WAV or MP3, at least 2 seconds, and at most 15 seconds in total on
@@ -116,5 +131,9 @@ With `--json`, errors are `{ "error": { code, message, provider, job } }` on std
 - `cheapgen spend [--since YYYY-MM-DD]`: what past runs cost (`charged` where the provider
   reports it, otherwise `estimate`; the provider's bill is authoritative).
 - `cheapgen status <job>`: one status check without waiting.
+- `cheapgen cancel <job>`: stops a job the user no longer wants. Replicate and fal stop it
+  (a running job may still be charged for the time it ran); Higgsfield cancels it only while it
+  is queued, and refunds it; Kie and WaveSpeed can't cancel. `outcome` is `cancelled`,
+  `requested` or `too_late`. Cancel only a job the user asked to stop.
 
 Prices are estimates. Say so when it matters, and never promise an exact charge.

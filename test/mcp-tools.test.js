@@ -10,7 +10,7 @@ import { routesFor } from './helpers/providers.js';
 import { startMcp, TOOL_NAMES } from './helpers/mcp.js';
 
 const MINI = { model: 'seedance-2.0-mini', prompt: 'a calm lake at dawn', resolution: '480p', duration: 5 };
-const READ_ONLY = TOOL_NAMES.filter((n) => n !== 'run');
+const READ_ONLY = TOOL_NAMES.filter((n) => n !== 'run' && n !== 'cancel_job');
 
 const toolsOf = async (h) => (await h.request('tools/list')).result.tools;
 const parsedText = (r) => JSON.parse(r.content.find((c) => c.type === 'text').text);
@@ -28,7 +28,7 @@ function propertyNames(schema, out = []) {
 
 describe('tools/list', () => {
   for (const era of ['legacy', 'modern']) {
-    test(`${era}: exactly the seven tools in a fixed order`, async (t) => {
+    test(`${era}: exactly the eight tools in a fixed order`, async (t) => {
       const h = await startMcp(t);
       if (era === 'legacy') await h.useLegacy(); else h.useModern();
       const tools = await toolsOf(h);
@@ -364,5 +364,18 @@ describe('wait_job', () => {
     assert.equal(r.structuredContent.state, 'running');
     const waited = h.e.clock.ms - before;
     assert.ok(waited >= 120_000 && waited < 180_000, `waited ${waited} ms on the fake clock`);
+  });
+});
+
+describe('cancel_job', () => {
+  test('is annotated as a write that changes a job, and asks the CLI to cancel it', async (t) => {
+    const h = await startMcp(t);
+    await h.useLegacy();
+    const tool = (await toolsOf(h)).find((x) => x.name === 'cancel_job');
+    assert.equal(tool.annotations.readOnlyHint, false);
+    assert.equal(tool.annotations.destructiveHint, true);
+    assert.deepEqual(tool.inputSchema.required, ['job']);
+    const r = await h.call('cancel_job', { job: 'kie:task_kie_001' });
+    assert.match(JSON.stringify(r), /no way to cancel/);
   });
 });

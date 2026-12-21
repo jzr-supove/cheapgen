@@ -116,6 +116,8 @@ Start from `cheapgen run <model> --prompt "..."` and add:
 | A video that starts from an image | `--image boat.png` | [Video inputs](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md) |
 | A video between two frames | `--image day.png --last-image night.png` | [Video inputs](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md) |
 | A video from reference images and audio | `--ref-image hero.png --ref-audio voice.wav` | [Video inputs](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md) |
+| A video from a reference video | `--ref-video dance.mp4` | [Video inputs](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md) |
+| An edited video, or a longer one | `--edit-video drive.mp4`, or `--extend-video drive.mp4 --duration 5` | [Video inputs](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md) |
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/video-inputs.svg" alt="Three ways to steer a video: a first frame, a first and a last frame, or reference images and audio" width="100%">

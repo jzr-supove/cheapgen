@@ -8,6 +8,9 @@ import { entryFor, variantFor } from '../catalog.js';
 
 export const ADAPTERS = Object.freeze({ kie, replicate, wavespeed, fal, higgsfield });
 
+/** Modes that take a video to change or continue. */
+const VIDEO_SOURCE_MODES = new Set(['video-edit', 'video-extend']);
+
 /**
  * Does `providerId` offer this request, according to data/models.json? A provider-level
  * `modes`, `resolutions`, `durations`, `sizes` or `aspectRatios` entry narrows the model's options, and
@@ -23,11 +26,19 @@ export function supports(catalog, providerId, r) {
   if (r.mode === 'image-edit') {
     const why = editProblem(r, entry.edit);
     if (why) return no(why);
-  } else if (entry.modes && typeof entry.modes[r.mode] !== 'string') return no(`doesn't offer ${r.model} as ${r.mode}`);
+  } else if ((entry.modes || VIDEO_SOURCE_MODES.has(r.mode)) && typeof entry.modes?.[r.mode] !== 'string') {
+    // Editing and extending a video need an endpoint of their own on record; no provider gets them by default.
+    return no(`doesn't offer ${r.model} as ${r.mode}`);
+  }
   if (r.mode === 'reference-to-video') {
     const why = referenceProblem(r, entry, ADAPTERS[providerId]);
     if (why) return no(why);
   }
+  if (r.videoInput) {
+    const why = videoProblem(r, entry, ADAPTERS[providerId]);
+    if (why) return no(why);
+  }
+  if (r.seed !== undefined && !takesSeed(entry, r.mode)) return no(`doesn't take --seed for ${r.model}${seedModeNote(entry)}`);
   if (r.resolution && entry.resolutions && !entry.resolutions.includes(r.resolution)) {
     return no(`doesn't offer ${r.model} at ${r.resolution}`);
   }
@@ -50,7 +61,7 @@ export function supports(catalog, providerId, r) {
 
 /** Why a provider can't take these reference inputs, or null when it can. */
 function referenceProblem(r, entry, adapter) {
-  if (!r.refImages?.length && !entry.references?.audioAlone) {
+  if (r.refAudio?.length && !r.refImages?.length && !r.refVideos?.length && !entry.references?.audioAlone) {
     return `doesn't say it takes reference audio alone for ${r.model} (add a reference image)`;
   }
   const types = adapter?.audioUploadTypes;
@@ -58,6 +69,29 @@ function referenceProblem(r, entry, adapter) {
   if (refused) {
     return `can't take a local ${refused.type.toUpperCase()} file: its upload accepts ${types.map((t) => t.toUpperCase()).join(', ')} `
       + 'audio only (give the file as a URL instead)';
+  }
+  return null;
+}
+
+/** True when the provider entry documents a seed for this mode: `seed: true`, or a list of modes. */
+const takesSeed = (entry, mode) => entry.seed === true || (Array.isArray(entry.seed) && entry.seed.includes(mode));
+const seedModeNote = (entry) => (Array.isArray(entry.seed) ? ` except as ${entry.seed.join(', ')}` : '');
+
+/** Why a provider can't take these input videos (upload type and size, total size), or null when it can. */
+function videoProblem(r, entry, adapter) {
+  const videos = r.sourceVideo ? [r.sourceVideo] : r.refVideos ?? [];
+  const local = videos.filter((v) => v.isLocal);
+  const types = adapter?.videoUploadTypes;
+  const refused = types && local.find((v) => !types.includes(v.type));
+  if (refused) {
+    return `can't take a local ${refused.type.toUpperCase()} video: its upload accepts ${types.map((t) => t.toUpperCase()).join(', ')} `
+      + 'only (give the file as a URL instead)';
+  }
+  const max = adapter?.maxUploadBytes;
+  if (max && local.some((v) => v.bytes > max)) return `uploads files up to ${max / 1e6} MB (give the video as a URL instead)`;
+  const totalMB = entry.references?.maxVideoTotalMB;
+  if (totalMB && r.refVideos && local.reduce((sum, v) => sum + v.bytes, 0) > totalMB * 1e6) {
+    return `takes reference videos up to ${totalMB} MB in total for ${r.model}`;
   }
   return null;
 }

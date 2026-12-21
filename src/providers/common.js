@@ -40,7 +40,8 @@ export function readError(message, status) {
   return err;
 }
 
-const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif' };
+const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
+  '.mp4': 'video/mp4', '.mov': 'video/quicktime' };
 
 /**
  * Reads a local file into a Blob for uploads. The MIME type is `contentType` when the caller
@@ -51,8 +52,12 @@ export function fileBlob(filePath, contentType) {
   return { blob: new Blob([fs.readFileSync(filePath)], { type }), name: path.basename(filePath), type };
 }
 
-/** What an upload is called in an error message: "the image" or "the audio file". */
-export const uploadLabel = (contentType) => (contentType?.startsWith('audio/') ? 'the audio file' : 'the image');
+/** The strict options a request carries (--seed), under the field name every provider uses. */
+export const optionFields = (r) => (r.seed === undefined ? {} : { seed: r.seed });
+
+/** What an upload is called in an error message: "the image", "the audio file" or "the video". */
+export const uploadLabel = (contentType) => (contentType?.startsWith('audio/') ? 'the audio file'
+  : contentType?.startsWith('video/') ? 'the video' : 'the image');
 
 /** Wraps an upload so any failure counts as a clear rejection: no job exists yet. */
 export async function asRejection(what, fn) {
@@ -79,6 +84,12 @@ export function videoFields(r, { durationAsString = false, entry } = {}) {
   if (r.autoDuration) duration = durationAsString ? 'auto' : -1;
   else if (durationAsString) duration = String(r.duration);
   const fields = { resolution: r.resolution, duration, aspect_ratio: r.aspectRatio, generate_audio: r.audio };
+  // An edited video keeps the input's length and shape; an extension keeps its shape.
+  if (r.mode === 'video-edit') {
+    delete fields.duration;
+    delete fields.aspect_ratio;
+  }
+  if (r.mode === 'video-extend') delete fields.aspect_ratio;
   const req = entry?.request;
   if (r.mode === 'image-to-video' && req && Object.hasOwn(req, 'imageToVideoAspect')) {
     if (req.imageToVideoAspect === null) delete fields.aspect_ratio;
@@ -89,16 +100,27 @@ export function videoFields(r, { durationAsString = false, entry } = {}) {
 
 /**
  * The media fields of a video request under one provider's field names (`names`: first, last,
- * refImages, refAudio). A reference list with nothing in it is left out, and the entry's
- * `request.referenceFields` (a task type, where the provider has one) is added to a
- * reference-to-video request.
+ * refImages, refAudio, refVideos, source). A reference list with nothing in it is left out, and
+ * the entry's `request.referenceFields` (a task type, where the provider has one) is added to a
+ * reference-to-video request. The video to edit or extend goes in `names.source`: a field name,
+ * or `{ field, list: true }` for a provider that takes it as a one-item list; the entry's
+ * `request.editFields` or `request.extendFields` is added.
  */
-export function videoMedia(r, entry, names, { imageUrl, lastImageUrl, refImageUrls, refAudioUrls } = {}) {
+export function videoMedia(r, entry, names, { imageUrl, lastImageUrl, refImageUrls, refAudioUrls, refVideoUrls, sourceVideoUrl } = {}) {
   if (r.mode === 'reference-to-video') {
     return {
       ...(refImageUrls?.length ? { [names.refImages]: refImageUrls } : {}),
+      ...(refVideoUrls?.length ? { [names.refVideos]: refVideoUrls } : {}),
       ...(refAudioUrls?.length ? { [names.refAudio]: refAudioUrls } : {}),
       ...(entry?.request?.referenceFields ?? {}),
+    };
+  }
+  if (r.mode === 'video-edit' || r.mode === 'video-extend') {
+    const source = typeof names.source === 'string' ? { field: names.source, list: false } : names.source;
+    if (!source) throw new Error(`no field for the video to ${r.mode === 'video-edit' ? 'edit' : 'extend'}`);
+    return {
+      ...(sourceVideoUrl ? { [source.field]: source.list ? [sourceVideoUrl] : sourceVideoUrl } : {}),
+      ...((r.mode === 'video-edit' ? entry?.request?.editFields : entry?.request?.extendFields) ?? {}),
     };
   }
   return { ...(imageUrl ? { [names.first]: imageUrl } : {}), ...(lastImageUrl ? { [names.last]: lastImageUrl } : {}) };

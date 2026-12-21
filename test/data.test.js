@@ -54,7 +54,8 @@ describe('data/models.json', () => {
   test('Higgsfield offers seedance-2.5 as bytedance/seedance-2.5 up to 1080p only, with no auto duration and no i2v aspect ratio', () => {
     assert.deepEqual(catalog.models['seedance-2.5'].providers.higgsfield, {
       id: 'bytedance/seedance-2.5',
-      modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video', 'reference-to-video': 'reference-to-video' },
+      modes: { 'text-to-video': 'text-to-video', 'image-to-video': 'image-to-video', 'reference-to-video': 'reference-to-video',
+        'video-edit': 'video-edit', 'video-extend': 'video-extend' },
       resolutions: ['480p', '720p', '1080p'],
       autoDuration: false,
       request: { imageToVideoAspect: null },
@@ -142,7 +143,13 @@ describe('data/prices.json', () => {
       for (const v of Object.values(hint.tier)) assert.ok(v === null || typeof v === 'string', label);
       assert.equal(typeof catalog.models[e.model].providers.replicate?.id, 'string', label);
     }
-    assert.equal(rows.filter((e) => e.live?.replicate).length, 20);
+    const tiers = rows.filter((e) => e.live?.replicate).map((e) => e.live.replicate.tier['model variant']);
+    assert.equal(tiers.filter((t) => t !== 'video_in').length, 20);
+    // With a reference video: the video_in tier, one row per model and resolution Replicate lists.
+    assert.equal(tiers.filter((t) => t === 'video_in').length, 11);
+    for (const e of rows.filter((r) => r.live?.replicate?.tier['model variant'] === 'video_in')) {
+      assert.equal(e.when.videoInput, true, `${e.model} ${e.when.resolution}`);
+    }
   });
 
   test('every entry has an https sourceUrl and a YYYY-MM-DD verifiedOn that is not in the future', () => {
@@ -201,19 +208,27 @@ describe('data/prices.json', () => {
     let checked = 0;
     const missing = [];
     const oneReference = { refImages: [{ source: 'https://example.com/reference.png', isLocal: false }], refAudio: [] };
+    const url = (name) => ({ source: `https://example.com/${name}.mp4`, isLocal: false, type: 'mp4' });
+    // A reference video, and the video to edit or extend, each 8 s long (given with --input-seconds).
+    const withVideo = { refImages: [], refAudio: [], refVideos: [url('reference')], videoInput: true, inputSeconds: 8 };
+    const source = { sourceVideo: url('source'), videoInput: true, inputSeconds: 8 };
+    const extraFor = (mode) => (mode === 'reference-to-video' ? [oneReference, withVideo]
+      : mode === 'video-edit' ? [{ ...source, duration: 8 }] : mode === 'video-extend' ? [source] : [{}]);
     for (const [model, m] of Object.entries(catalog.models)) {
       for (const providerId of Object.keys(ADAPTERS)) {
         const options = m.kind === 'video' ? m.resolutions : m.sizes;
         for (const mode of m.modes) for (const option of options) for (const aspectRatio of m.aspectRatios) {
-          const request = m.kind === 'video'
-            ? { model, kind: 'video', frameSeries: m.frameSeries ?? model, mode, resolution: option, aspectRatio,
-              duration: 5, audio: true, count: 1, ...(mode === 'reference-to-video' ? oneReference : {}) }
-            : { model, kind: 'image', frameSeries: m.frameSeries ?? model, mode, size: option, aspectRatio, count: 1 };
-          if (!supports(catalog, providerId, request).ok) continue;
-          checked += 1;
-          const p = bundledPrice(catalog, providerId, request, NOW);
-          if (typeof p.usd !== 'number' || !Number.isFinite(p.usd) || p.usd <= 0) {
-            missing.push(`${providerId} ${model} ${mode} ${option} ${aspectRatio}: ${p.reason ?? p.usd}`);
+          for (const extra of m.kind === 'video' ? extraFor(mode) : [{}]) {
+            const request = m.kind === 'video'
+              ? { model, kind: 'video', frameSeries: m.frameSeries ?? model, mode, resolution: option, aspectRatio,
+                duration: 5, audio: true, count: 1, ...extra }
+              : { model, kind: 'image', frameSeries: m.frameSeries ?? model, mode, size: option, aspectRatio, count: 1 };
+            if (!supports(catalog, providerId, request).ok) continue;
+            checked += 1;
+            const p = bundledPrice(catalog, providerId, request, NOW);
+            if (typeof p.usd !== 'number' || !Number.isFinite(p.usd) || p.usd <= 0) {
+              missing.push(`${providerId} ${model} ${mode}${extra.videoInput ? ' with video' : ''} ${option} ${aspectRatio}: ${p.reason ?? p.usd}`);
+            }
           }
         }
       }
@@ -245,10 +260,11 @@ describe('data/prices.json: Higgsfield', () => {
     assert.deepEqual([...new Set(entries.map((e) => e.model))].sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
   });
 
+  const noVideo = (list) => list.filter((e) => e.mode === '*' && !e.when.videoInput);
   for (const [model, resolutions] of Object.entries(VIDEO_RESOLUTIONS)) {
     test(`${model} has one per-second entry for each resolution, for every mode, from its dashboard page`, () => {
-      assert.deepEqual(of(model).map((e) => e.when.resolution).sort(), [...resolutions].sort());
-      for (const e of of(model)) {
+      assert.deepEqual(noVideo(of(model)).map((e) => e.when.resolution).sort(), [...resolutions].sort());
+      for (const e of noVideo(of(model))) {
         assert.equal(e.mode, '*');
         assert.deepEqual(Object.keys(e.when), ['resolution']);
         assert.equal(e.pricing.type, 'perSecond', e.when.resolution);
@@ -256,6 +272,20 @@ describe('data/prices.json: Higgsfield', () => {
       }
     });
   }
+
+  test('with an input video: a reference rate per resolution on both models, edit and extend rates on seedance-2.5', () => {
+    for (const [model, resolutions] of Object.entries(VIDEO_RESOLUTIONS)) {
+      const ref = of(model).filter((e) => e.when.videoInput);
+      assert.deepEqual(ref.map((e) => e.when.resolution).sort(), [...resolutions].sort(), model);
+      for (const e of ref) assert.equal(e.sourceUrl, SOURCE(`bytedance/${model}/reference-to-video`));
+    }
+    for (const mode of ['video-edit', 'video-extend']) {
+      const rows = of('seedance-2.5').filter((e) => e.mode === mode);
+      assert.deepEqual(rows.map((e) => e.when.resolution).sort(), ['1080p', '480p', '720p'], mode);
+      for (const e of rows) assert.equal(e.sourceUrl, SOURCE(`bytedance/seedance-2.5/${mode}`));
+    }
+    assert.equal(of('seedance-2.0').filter((e) => e.mode !== '*').length, 0);
+  });
 
   test('seedream-5-pro has one per-image entry at 1K and one at 2K, whatever the aspect ratio', () => {
     assert.deepEqual(of('seedream-5-pro').map((e) => e.when.size).sort(), ['1K', '2K']);

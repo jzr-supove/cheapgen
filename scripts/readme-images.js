@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { main } from '../src/cli/main.js';
+import { isInputVideoPrice } from '../src/pricing/check.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const DEFAULT_DATA_DIR = path.join(ROOT, 'data');
@@ -38,9 +39,12 @@ const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The latest date in the price table: the images' "as of" date, and the clock for the quotes. */
+/**
+ * The latest date among the prices the images can show (none has an input video): the images'
+ * "as of" date, and the clock for the quotes.
+ */
 export function asOf(prices) {
-  return prices.entries.map((e) => e.verifiedOn).sort().at(-1);
+  return prices.entries.filter((e) => !isInputVideoPrice(e)).map((e) => e.verifiedOn).sort().at(-1);
 }
 
 /** Runs the CLI offline on the data dir, with every provider connected and no price updates. */

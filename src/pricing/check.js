@@ -13,6 +13,9 @@ const STATUSES = ['same', 'changed', 'missing', 'unavailable', 'unchecked'];
 
 const UNIT = { perSecond: 'second', perImage: 'image', perToken: '1k tokens' };
 
+/** A price for a request with an input video: a with-video rate, or an edit or extend price. */
+export const isInputVideoPrice = (e) => e.when?.videoInput === true || e.mode === 'video-edit' || e.mode === 'video-extend';
+
 /** The entry's unit price (per second, per image or per 1k tokens), or null for other types. */
 export function unitPriceOf(pricing) {
   if (pricing.type === 'perSecond' || pricing.type === 'perImage') return pricing.usd;
@@ -72,7 +75,7 @@ export async function checkPrices(app, entries) {
   return results;
 }
 
-const falComparable = (app, e) => e.provider === 'fal' && unitPriceOf(e.pricing) !== null && hasLivePrice(e)
+const falComparable = (app, e) => e.provider === 'fal' && !isInputVideoPrice(e) && unitPriceOf(e.pricing) !== null && hasLivePrice(e)
   && Boolean(app.catalog.models[e.model]?.providers.fal);
 
 const falEndpoint = (app, e) => {
@@ -99,6 +102,11 @@ function falUnavailable(failure) {
 }
 
 async function checkOne(app, e, base, out, compare, falPrices) {
+  // The check prices a request with no input video, which would compare a with-video, edit or
+  // extend price against the plain rate. Replicate's video_in tier is checked directly.
+  if (e.provider !== 'replicate' && isInputVideoPrice(e)) {
+    return out('unchecked', { reason: 'an input-video price is checked by hand' });
+  }
   if (e.provider === 'kie') {
     const description = e.live?.kieDescription;
     if (!description) return out('unchecked', { reason: 'no Kie price-list row on record' });

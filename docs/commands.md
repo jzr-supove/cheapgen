@@ -13,6 +13,7 @@ page. Add `--json` to any command for scripts.
 | `cheapgen run <model> --prompt TEXT [parameters] [options]` | Sends the request to the cheapest provider |
 | `cheapgen status <job>` | Checks a job |
 | `cheapgen wait <job>` | Waits for a job, then downloads the result |
+| `cheapgen cancel <job>` | Stops a job: on Replicate and fal, or on Higgsfield while it is queued |
 | `cheapgen spend [--since DATE]` | Summarizes your runs from the local spend log |
 | `cheapgen prices [model] [--check]` | Shows the bundled prices and how old they are |
 | `cheapgen config ...` | Keys and settings, see [below](#keys-and-settings) |
@@ -44,6 +45,7 @@ provider's own id, such as `kie:task_123`.
 cheapgen run seedance-2.0-fast --prompt "a lighthouse at night"
 cheapgen status kie:task_123
 cheapgen wait kie:task_123
+cheapgen cancel fal:9f3c...
 ```
 
 ## Parameters
@@ -62,10 +64,15 @@ These describe what to generate. `quote` and `run` take the same ones.
 | `--last-image FILE\|URL` | Video: the last frame, together with `--image` | |
 | `--ref-image FILE\|URL` | Video: a reference image; repeat it | |
 | `--ref-audio FILE\|URL` | Video: reference audio; repeat it | |
+| `--ref-video FILE\|URL` | Video: a reference video; repeat it | |
+| `--edit-video FILE\|URL` | Video: a video to edit | |
+| `--extend-video FILE\|URL` | Video: a video to extend by `--duration` seconds | |
+| `--input-seconds SECONDS` | The total length of input videos given as URLs, for the price | |
+| `--seed N` | A seed (0 to 2147483647), to repeat a result. Only providers that take one are used | |
 | `--allow-auto-duration` | Allows `--duration auto`, where the provider picks the length. The price then assumes the longest video | off |
 
 Input files are covered in [Editing images](image-editing.md) and
-[Video from frames and references](video-inputs.md).
+[Video from frames, references and other videos](video-inputs.md).
 
 ## Run options
 

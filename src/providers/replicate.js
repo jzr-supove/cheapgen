@@ -2,13 +2,17 @@
 // Replicate has no balance or price API.
 import { http, describeBody } from '../http.js';
 import { SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, modelId } from './common.js';
+import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, optionFields, modelId } from './common.js';
 import { promptFor } from '../request.js';
 
 const BASE = 'https://api.replicate.com/v1';
 const auth = (ctx) => ({ Authorization: `Bearer ${ctx.key}` });
 
-const VIDEO_INPUTS = { first: 'image', last: 'last_frame_image', refImages: 'reference_images', refAudio: 'reference_audios' };
+const VIDEO_INPUTS = { first: 'image', last: 'last_frame_image', refImages: 'reference_images', refAudio: 'reference_audios',
+  refVideos: 'reference_videos' };
+
+/** Replicate's own upload takes files under 100 MB. */
+const MAX_UPLOAD_BYTES = 100_000_000;
 
 const STATES = { starting: 'queued', processing: 'running', succeeded: 'succeeded', failed: 'failed', canceled: 'cancelled' };
 
@@ -19,13 +23,14 @@ export default {
   // failedJobFree: Replicate reports no charges, but never bills a failed run of these models
   // (a cancelled one may be billed), so `spend` counts it as $0.
   billing: { failedJobCharged: false, validationErrorMayCharge: false, failedJobFree: true },
+  maxUploadBytes: MAX_UPLOAD_BYTES,
 
   buildRequest(r, inputs) {
     const { entry, imageUrls } = inputs;
     // Replicate names inputs in the prompt as [Image1], [Audio1].
     const input = r.kind === 'image'
-      ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, imageUrls) }
-      : { prompt: promptFor(r, 'bracket'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
+      ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, imageUrls), ...optionFields(r) }
+      : { prompt: promptFor(r, 'bracket'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs), ...optionFields(r) };
     return { method: 'POST', url: `${BASE}/models/${modelId(r, entry)}/predictions`, body: { input } };
   },
 
@@ -63,5 +68,21 @@ export default {
           providerFault: false }
       : undefined;
     return { state, outputs, ...(error ? { error } : {}) };
+  },
+
+  /** Asks Replicate to stop a prediction; its answer is the prediction as it now stands. */
+  async cancel(nativeId, ctx) {
+    const res = await http(ctx, { method: 'POST', url: `${BASE}/predictions/${encodeURIComponent(nativeId)}/cancel`,
+      headers: auth(ctx), timeoutMs: 30_000 });
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${describeBody(res)}`);
+    const status = res.json?.status;
+    if (status === 'canceled' && res.json?.started_at) {
+      return { outcome: 'requested', message: 'Replicate stopped the job after it had started. The time it ran may be charged.' };
+    }
+    if (status === 'canceled') return { outcome: 'cancelled', message: 'Replicate cancelled the job before it started.' };
+    if (status === 'succeeded' || status === 'failed') {
+      return { outcome: 'too_late', message: `The job had already ${status === 'succeeded' ? 'finished' : 'failed'}.` };
+    }
+    return { outcome: 'requested', message: 'Replicate was asked to stop the job. The time it ran may be charged.' };
   },
 };

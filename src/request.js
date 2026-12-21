@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { usageError } from './errors.js';
 import { frameSize } from './pricing/formulas.js';
-import { probeImage, probeAudio, nearestRatio } from './media.js';
+import { probeImage, probeAudio, probeVideo, nearestRatio } from './media.js';
 import { variantFor } from './catalog.js';
 
 /**
@@ -13,13 +13,17 @@ import { variantFor } from './catalog.js';
  * @property {string} model
  * @property {'video'|'image'} kind
  * @property {string} [frameSeries]
- * @property {'text-to-video'|'image-to-video'|'reference-to-video'|'text-to-image'|'image-edit'} mode
+ * @property {'text-to-video'|'image-to-video'|'reference-to-video'|'video-edit'|'video-extend'|'text-to-image'|'image-edit'} mode
  * @property {string} [prompt]
  * @property {string} [image]          URL, or absolute local path when imageIsLocal
  * @property {boolean} [imageIsLocal]
  * @property {InputImage} [lastImage]  image-to-video: the last frame
  * @property {InputImage[]} [refImages]  reference-to-video: the reference images, in the order given
  * @property {InputAudio[]} [refAudio]   reference-to-video: the reference audio files, in the order given
+ * @property {InputVideo[]} [refVideos]  reference-to-video: the reference videos, in the order given
+ * @property {InputVideo} [sourceVideo]  video-edit and video-extend: the video to change or continue
+ * @property {boolean} [videoInput]    true when the request carries any input video
+ * @property {number|null} [inputSeconds]  total length of the input videos; null when a URL video's length is unknown
  * @property {InputImage[]} [images]   image-edit: the input images, in the order given
  * @property {number|null} [inputPixels]  image-edit: total pixels of the inputs; null when any is a URL
  * @property {string|null} [effectiveAspect]  image-edit with aspect "auto": the model's ratio closest to
@@ -53,6 +57,17 @@ import { variantFor } from './catalog.js';
  * @property {number|null} [seconds]  null when the file doesn't state its length
  */
 
+/**
+ * @typedef {object} InputVideo
+ * @property {string} source    URL, or absolute local path when isLocal
+ * @property {boolean} isLocal
+ * @property {'mp4'|'mov'} [type]  local files only, read from the file's bytes
+ * @property {number} [bytes]
+ * @property {number} [seconds]
+ * @property {number} [width]
+ * @property {number} [height]
+ */
+
 /** No provider takes a larger input image. */
 export const MAX_INPUT_IMAGE_BYTES = 30_000_000;
 /** What the video models accept as a first frame, last frame or reference image. */
@@ -63,6 +78,12 @@ const MIN_AUDIO_SECONDS = 2;
 /** Encoders pad a clip by a few hundredths of a second; providers allow about this much. */
 const AUDIO_SLACK_SECONDS = 0.2;
 const REFERENCE_MODE = 'reference-to-video';
+const EDIT_MODE = 'video-edit';
+const EXTEND_MODE = 'video-extend';
+/** ByteDance's limit for an input video. */
+export const MAX_INPUT_VIDEO_BYTES = 200_000_000;
+/** Slack on input video lengths, as for audio: containers round a clip's length. */
+const VIDEO_SLACK_SECONDS = 0.2;
 export const AUTO_ASPECT = 'auto';
 
 export const DEFAULTS = Object.freeze({ resolution: '720p', duration: 5, aspectRatio: '16:9', audio: true, size: '1K' });
@@ -77,7 +98,26 @@ const isUrl = (s) => /^https?:\/\//i.test(s);
  *        accepts a resolution that only a provider's variant of the model sells
  * @returns {CanonicalRequest}
  */
-export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePrompt, allowVariants = false }) {
+export function buildCanonicalRequest(modelId, flags, catalog, options) {
+  const request = buildRequestWithoutOptions(modelId, flags, catalog, options);
+  const seed = parseSeed(flags.seed);
+  return seed === undefined ? request : Object.freeze({ ...request, seed });
+}
+
+/** The largest seed taken: every provider that documents a seed takes a 32-bit signed integer. */
+export const MAX_SEED = 2_147_483_647;
+
+/** --seed as an integer from 0 to MAX_SEED, or undefined when it isn't given. */
+function parseSeed(value) {
+  if (value === undefined) return undefined;
+  const text = String(value).trim();
+  if (!/^\d+$/.test(text) || Number(text) > MAX_SEED) {
+    throw usageError(`--seed must be a whole number from 0 to ${MAX_SEED}, got "${value}"`);
+  }
+  return Number(text);
+}
+
+function buildRequestWithoutOptions(modelId, flags, catalog, { cwd, requirePrompt, allowVariants = false }) {
   if (!modelId) throw usageError('name a model, for example: cheapgen quote seedance-2.0-mini');
   const model = catalog.models[modelId];
   if (!model) {
@@ -99,10 +139,17 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
   const lastGiven = [flags['last-image'] ?? []].flat();
   const refImagesGiven = [flags['ref-image'] ?? []].flat();
   const refAudioGiven = [flags['ref-audio'] ?? []].flat();
+  const refVideosGiven = [flags['ref-video'] ?? []].flat();
+  const editGiven = [flags['edit-video'] ?? []].flat();
+  const extendGiven = [flags['extend-video'] ?? []].flat();
   if (model.kind === 'image') {
-    const flag = lastGiven.length ? '--last-image' : refImagesGiven.length ? '--ref-image' : refAudioGiven.length ? '--ref-audio' : null;
+    const flag = [['--last-image', lastGiven], ['--ref-image', refImagesGiven], ['--ref-audio', refAudioGiven],
+      ['--ref-video', refVideosGiven], ['--edit-video', editGiven], ['--extend-video', extendGiven],
+      ['--input-seconds', flags['input-seconds'] === undefined ? [] : [1]]].find(([, v]) => v.length)?.[0];
     if (flag) throw usageError(`${flag} applies to video models; ${modelId} is an image model`);
   }
+  const source = model.kind === 'image' ? null : sourceFlag(modelId, flags, { given, lastGiven, refImagesGiven, refAudioGiven,
+    refVideosGiven, editGiven, extendGiven });
 
   let image;
   let imageIsLocal = false;
@@ -118,7 +165,8 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
     }
   }
 
-  const aspectRatio = flags.aspect ?? (editing ? AUTO_ASPECT : DEFAULTS.aspectRatio);
+  // An edited or extended video keeps the input's shape; 16:9 stands in only for pricing by frame size.
+  const aspectRatio = source ? DEFAULTS.aspectRatio : flags.aspect ?? (editing ? AUTO_ASPECT : DEFAULTS.aspectRatio);
   if (aspectRatio === AUTO_ASPECT && !editing) {
     throw usageError('--aspect auto follows an input image, so it needs --image on an image model. '
       + `Choose one of: ${model.aspectRatios.join(', ')}`);
@@ -171,7 +219,7 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
 
   let duration = DEFAULTS.duration;
   let autoDuration = false;
-  if (flags.duration !== undefined) {
+  if (flags.duration !== undefined && source?.mode !== EDIT_MODE) {
     const raw = String(flags.duration).trim().toLowerCase();
     if (raw === 'auto' || raw === '-1') {
       if (!flags['allow-auto-duration']) {
@@ -186,7 +234,7 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
     }
   }
   const { min, max } = model.durations;
-  if (!autoDuration && (duration < min || duration > max)) {
+  if (source?.mode !== EDIT_MODE && !autoDuration && (duration < min || duration > max)) {
     throw usageError(`${modelId} supports durations from ${min} to ${max} seconds, got ${duration}`);
   }
 
@@ -194,38 +242,62 @@ export function buildCanonicalRequest(modelId, flags, catalog, { cwd, requirePro
   const audio = flags['no-audio'] ? false : DEFAULTS.audio;
 
   // The model takes a first frame, a first and last frame, or references: never a mix.
-  const referencing = refImagesGiven.length + refAudioGiven.length > 0;
+  const referencing = refImagesGiven.length + refAudioGiven.length + refVideosGiven.length > 0;
   if (lastGiven.length > 1) throw usageError(`${modelId} takes one --last-image, got ${lastGiven.length}`);
   if (referencing && (given.length || lastGiven.length)) {
-    throw usageError('--ref-image and --ref-audio can\'t be combined with --image or --last-image: the model takes a first '
-      + 'frame, a first and last frame, or references, not a mix');
+    throw usageError('--ref-image, --ref-video and --ref-audio can\'t be combined with --image or --last-image: the model '
+      + 'takes a first frame, a first and last frame, or references, not a mix');
   }
   if (lastGiven.length && !given.length) throw usageError('--last-image needs --image (the first frame)');
   const lastImage = lastGiven.length ? frameImage(lastGiven[0], cwd, '--last-image') : undefined;
-  const references = referencing ? referenceInputs(modelId, model, refImagesGiven, refAudioGiven, prompt, cwd) : {};
+  const references = referencing
+    ? referenceInputs(modelId, model, { refImagesGiven, refAudioGiven, refVideosGiven }, prompt, cwd) : {};
+  const sourceVideo = source ? sourceInput(modelId, model, source, cwd) : undefined;
+  const videos = sourceVideo ? [sourceVideo] : references.refVideos ?? [];
+  const inputSeconds = videos.length ? totalInputSeconds(videos, flags['input-seconds']) : undefined;
+  if (!videos.length && flags['input-seconds'] !== undefined) {
+    throw usageError('--input-seconds is the length of input videos given as URLs; no video was given');
+  }
+  if (typeof inputSeconds === 'number' && flags['input-seconds'] !== undefined) {
+    checkGivenLength(modelId, model, source, inputSeconds, videos);
+  }
+  if (source?.mode === EDIT_MODE) {
+    // The edited video is as long as the input, and never shorter than the model's shortest video
+    // (a 2 s input on the 2.0 models gives 4 s).
+    // An input a little over the longest video (within the slack) gives the longest video.
+    duration = inputSeconds === null ? null
+      : Math.min(Math.max(Math.ceil(inputSeconds - 1e-9), model.durations.min), model.durations.max);
+  }
 
   return withMode(model, {
     model: modelId, kind: 'video', frameSeries: model.frameSeries ?? modelId,
-    mode: referencing ? REFERENCE_MODE : image ? 'image-to-video' : 'text-to-video',
+    mode: source ? source.mode : referencing ? REFERENCE_MODE : image ? 'image-to-video' : 'text-to-video',
     prompt, image, imageIsLocal, resolution, aspectRatio, duration, autoDuration, maxDuration: max, audio, count: 1,
     ...(lastImage ? { lastImage } : {}),
     ...references,
+    ...(sourceVideo ? { sourceVideo } : {}),
+    ...(videos.length ? { videoInput: true, inputSeconds } : {}),
     ...(variant ? { variant: Object.freeze({ id: variant.id, provider: variant.provider, label: variant.label, note: variant.note }) } : {}),
   });
 }
 
-/** The reference images and audio of a reference-to-video request, checked against the model's limits. */
-function referenceInputs(modelId, model, imagesGiven, audioGiven, prompt, cwd) {
+/** The reference images, videos and audio of a reference-to-video request, checked against the model's limits. */
+function referenceInputs(modelId, model, { refImagesGiven: imagesGiven, refAudioGiven: audioGiven, refVideosGiven: videosGiven },
+  prompt, cwd) {
   const limits = model.references;
-  if (!limits || !model.modes.includes(REFERENCE_MODE)) throw usageError(`${modelId} doesn't take reference images or audio`);
+  if (!limits || !model.modes.includes(REFERENCE_MODE)) throw usageError(`${modelId} doesn't take reference inputs`);
+  if (videosGiven.length && !limits.maxVideos) throw usageError(`${modelId} doesn't take reference videos`);
+  if (videosGiven.length > (limits.maxVideos ?? 0)) {
+    throw usageError(`${modelId} takes at most ${limits.maxVideos} reference videos, got ${videosGiven.length}`);
+  }
   if (imagesGiven.length > limits.maxImages) {
     throw usageError(`${modelId} takes at most ${limits.maxImages} reference images, got ${imagesGiven.length}`);
   }
   if (audioGiven.length > limits.maxAudio) {
     throw usageError(`${modelId} takes at most ${limits.maxAudio} reference audio files, got ${audioGiven.length}`);
   }
-  if (!imagesGiven.length && !limits.audioAlone) {
-    throw usageError(`${modelId} can't use reference audio alone: add at least one reference image (--ref-image)`);
+  if (audioGiven.length && !imagesGiven.length && !videosGiven.length && !limits.audioAlone) {
+    throw usageError(`${modelId} can't use reference audio alone: add at least one reference image (--ref-image) or video (--ref-video)`);
   }
   const refImages = imagesGiven.map((src) => frameImage(src, cwd, '--ref-image'));
   const maxSeconds = limits.maxAudioSeconds;
@@ -235,19 +307,118 @@ function referenceInputs(modelId, model, imagesGiven, audioGiven, prompt, cwd) {
     throw usageError(`the --ref-audio files add up to ${total.toFixed(1)} seconds. ${modelId} takes at most ${maxSeconds} `
       + 'seconds of reference audio in total.');
   }
+  const { min: minVideo, max: maxVideo } = { min: limits.minVideoSeconds ?? 2, max: limits.maxVideoSeconds };
+  const refVideos = videosGiven.map((src) => inputVideo(src, cwd, '--ref-video', modelId, { min: minVideo, max: maxVideo }));
+  const videoTotal = refVideos.reduce((sum, v) => sum + (v.seconds ?? 0), 0);
+  if (maxVideo && videoTotal > maxVideo + VIDEO_SLACK_SECONDS) {
+    throw usageError(`the --ref-video files add up to ${videoTotal.toFixed(1)} seconds. ${modelId} takes at most ${maxVideo} `
+      + 'seconds of reference video in total.');
+  }
+  const counts = { image: refImages.length, audio: refAudio.length, video: refVideos.length };
+  const what = { image: 'reference image', audio: 'reference audio file', video: 'reference video' };
   for (const name of promptNames(prompt)) {
-    const have = name.kind === 'image' ? refImages.length : refAudio.length;
+    const have = counts[name.kind];
     if (name.number < 1 || name.number > have) {
-      const what = name.kind === 'image' ? 'reference image' : 'reference audio file';
-      throw usageError(`the prompt names @${name.kind}${name.number}, but ${have === 0 ? `no ${what} was` : `only ${have} ${what}${have === 1 ? ' was' : 's were'}`} given`);
+      const w = what[name.kind];
+      throw usageError(`the prompt names @${name.kind}${name.number}, but ${have === 0 ? `no ${w} was` : `only ${have} ${w}${have === 1 ? ' was' : 's were'}`} given`);
     }
   }
-  return { refImages: Object.freeze(refImages), refAudio: Object.freeze(refAudio) };
+  return { refImages: Object.freeze(refImages), refAudio: Object.freeze(refAudio),
+    ...(refVideos.length ? { refVideos: Object.freeze(refVideos) } : {}) };
+}
+
+/**
+ * Which of --edit-video and --extend-video was given, checked against the other flags, or null.
+ * @returns {{ mode: 'video-edit'|'video-extend', flag: string, src: string } | null}
+ */
+function sourceFlag(modelId, flags, g) {
+  if (g.editGiven.length && g.extendGiven.length) throw usageError('pass either --edit-video or --extend-video, not both');
+  const [flag, list, mode] = g.editGiven.length ? ['--edit-video', g.editGiven, EDIT_MODE]
+    : g.extendGiven.length ? ['--extend-video', g.extendGiven, EXTEND_MODE] : [];
+  if (!flag) return null;
+  if (list.length > 1) throw usageError(`${flag} takes one video, got ${list.length}`);
+  const other = [['--image', g.given], ['--last-image', g.lastGiven], ['--ref-image', g.refImagesGiven],
+    ['--ref-audio', g.refAudioGiven], ['--ref-video', g.refVideosGiven]].find(([, v]) => v.length)?.[0];
+  if (other) throw usageError(`${flag} can't be combined with ${other}`);
+  if (mode === EDIT_MODE && flags.duration !== undefined) {
+    throw usageError('--duration doesn\'t apply to --edit-video: the edited video is as long as the input');
+  }
+  if (mode === EXTEND_MODE && flags.duration !== undefined && ['auto', '-1'].includes(String(flags.duration).trim().toLowerCase())) {
+    throw usageError('--duration auto doesn\'t apply to --extend-video: give the length of the new part in seconds');
+  }
+  if (flags.aspect !== undefined) throw usageError(`--aspect doesn't apply to ${flag}: the result keeps the input video's shape`);
+  return { mode, flag, src: list[0] };
+}
+
+/** The video to edit or extend, checked against the model's limits for that use. */
+function sourceInput(modelId, model, source, cwd) {
+  if (!model.modes.includes(source.mode)) {
+    throw usageError(`${modelId} doesn't support ${source.mode}. It supports: ${model.modes.join(', ')}`);
+  }
+  const range = source.mode === EDIT_MODE ? model.videoInput?.editSeconds : model.videoInput?.extendSeconds;
+  return inputVideo(source.src, cwd, source.flag, modelId, range ?? {});
+}
+
+/** Holds a length that includes --input-seconds to the limits a measured file meets. */
+function checkGivenLength(modelId, model, source, seconds, videos) {
+  if (source) {
+    const { min, max } = (source.mode === EDIT_MODE ? model.videoInput?.editSeconds : model.videoInput?.extendSeconds) ?? {};
+    if ((min && seconds < min - VIDEO_SLACK_SECONDS) || (max && seconds > max + VIDEO_SLACK_SECONDS)) {
+      throw usageError(`--input-seconds ${seconds} is outside what ${modelId} takes for ${source.flag}: ${min ?? 0} to ${max} seconds`);
+    }
+    return;
+  }
+  const urls = videos.filter((v) => !v.isLocal).length;
+  const urlSeconds = Math.round((seconds - videos.reduce((sum, v) => sum + (v.isLocal ? v.seconds : 0), 0)) * 1000) / 1000;
+  const min = model.references?.minVideoSeconds ?? 2;
+  if (urlSeconds < urls * min - VIDEO_SLACK_SECONDS) {
+    throw usageError(`--input-seconds ${urlSeconds} is too short for ${urls} reference video${urls > 1 ? 's' : ''} given as URLs: `
+      + `each is at least ${min} seconds long, so at least ${urls * min} seconds in total`);
+  }
+  const max = model.references?.maxVideoSeconds;
+  if (max && seconds > max + VIDEO_SLACK_SECONDS) {
+    throw usageError(`the --ref-video videos add up to ${seconds} seconds with --input-seconds. ${modelId} takes at most ${max} `
+      + 'seconds of reference video in total.');
+  }
+}
+
+/** The input videos' total length: measured local files plus --input-seconds for the URLs; null when unknown. */
+function totalInputSeconds(videos, given) {
+  const urls = videos.filter((v) => !v.isLocal).length;
+  if (given !== undefined) {
+    if (!urls) throw usageError('--input-seconds is the length of input videos given as URLs; every video given is a local file, which is measured');
+    const n = Number(String(given).trim());
+    if (!Number.isFinite(n) || n <= 0) throw usageError(`--input-seconds must be a number of seconds above 0, got "${given}"`);
+  }
+  if (urls && given === undefined) return null;
+  const local = videos.reduce((sum, v) => sum + (v.isLocal ? v.seconds : 0), 0);
+  return Math.round((local + (urls ? Number(given) : 0)) * 1000) / 1000;
+}
+
+/** An input video: a URL is passed through unread; a local MP4 or MOV is measured and checked. */
+function inputVideo(src, cwd, flag, modelId, { min, max } = {}) {
+  if (isUrl(src)) return Object.freeze({ source: src, isLocal: false });
+  const file = path.resolve(cwd, src);
+  if (!fs.existsSync(file)) throw usageError(`${flag} file not found: ${src}`);
+  let info = null;
+  try { info = probeVideo(file); } catch { info = null; }
+  if (!info) throw usageError(`${flag} ${src} isn't an MP4 or MOV video cheapgen can read. Input videos must be MP4 or MOV.`);
+  if (info.bytes > MAX_INPUT_VIDEO_BYTES) {
+    throw usageError(`${flag} ${src} is ${(info.bytes / 1e6).toFixed(1)} MB. Input videos can be at most ${MAX_INPUT_VIDEO_BYTES / 1e6} MB.`);
+  }
+  if (Math.min(info.width, info.height) < FRAME_SIDE.min || Math.max(info.width, info.height) > FRAME_SIDE.max) {
+    throw usageError(`${flag} ${src} is ${info.width}×${info.height} pixels. Each side must be between ${FRAME_SIDE.min} and `
+      + `${FRAME_SIDE.max} pixels.`);
+  }
+  if ((min && info.seconds < min - VIDEO_SLACK_SECONDS) || (max && info.seconds > max + VIDEO_SLACK_SECONDS)) {
+    throw usageError(`${flag} ${src} is ${info.seconds.toFixed(1)} seconds long. ${modelId} takes ${min ?? 0} to ${max} seconds here.`);
+  }
+  return Object.freeze({ source: file, isLocal: true, ...info });
 }
 
 // An input named in the prompt: "@image1", "@Image 1" or "[Image1]" (the spellings fal,
 // WaveSpeed and Replicate document), and the same for audio.
-const PROMPT_NAME = /(?<![\w@])@(image|audio) ?(\d+)(?!\w)|\[(image|audio) ?(\d+)\]/gi;
+const PROMPT_NAME = /(?<![\w@])@(image|audio|video) ?(\d+)(?!\w)|\[(image|audio|video) ?(\d+)\]/gi;
 const PROMPT_NAME_STYLES = Object.freeze({
   plain: (kind, n) => `@${kind}${n}`,
   spaced: (kind, n) => `@${kind} ${n}`,
@@ -255,7 +426,7 @@ const PROMPT_NAME_STYLES = Object.freeze({
 });
 const capitalized = (kind) => kind[0].toUpperCase() + kind.slice(1).toLowerCase();
 
-/** The inputs a prompt names, as `{ kind: 'image'|'audio', number }`. */
+/** The inputs a prompt names, as `{ kind: 'image'|'audio'|'video', number }`. */
 export function promptNames(prompt) {
   if (typeof prompt !== 'string') return [];
   return [...prompt.matchAll(PROMPT_NAME)].map((m) => ({ kind: (m[1] ?? m[3]).toLowerCase(), number: Number(m[2] ?? m[4]) }));
@@ -365,9 +536,10 @@ export function pricedRequest(request) {
 
 /** Parameters written to the spend log. Never the prompt. */
 export function logParams(request) {
+  const seed = request.seed === undefined ? {} : { seed: request.seed };
   if (request.kind === 'image') {
     return { size: request.size, aspectRatio: request.aspectRatio, count: request.count,
-      ...(request.images ? { inputImages: request.images.length } : {}) };
+      ...(request.images ? { inputImages: request.images.length } : {}), ...seed };
   }
   return {
     resolution: request.resolution,
@@ -377,25 +549,43 @@ export function logParams(request) {
     ...(request.image ? { image: true } : {}),
     ...(request.lastImage ? { lastImage: true } : {}),
     ...(request.mode === REFERENCE_MODE ? { refImages: request.refImages.length, refAudio: request.refAudio.length } : {}),
+    ...(request.refVideos ? { refVideos: request.refVideos.length } : {}),
+    ...(request.sourceVideo ? { sourceVideo: true } : {}),
+    ...(request.videoInput ? { inputSeconds: request.inputSeconds === null ? null : Math.round(request.inputSeconds * 10) / 10 } : {}),
+    ...seed,
   };
 }
+
+/** "12.0s" for a known length, "length unknown" otherwise. */
+const lengthOf = (seconds) => (typeof seconds === 'number' ? `${seconds.toFixed(1)}s` : 'length unknown');
 
 /** What a video request was given besides the prompt, e.g. "first + last frame" or "2 images, 1 audio". */
 function describeInputs(r) {
   if (r.lastImage) return ['first + last frame'];
+  if (r.sourceVideo) return [`${lengthOf(r.inputSeconds) === 'length unknown' ? 'input length unknown' : `${lengthOf(r.inputSeconds)} input`}`];
   if (r.mode !== REFERENCE_MODE) return [];
   const images = r.refImages.length;
+  const videos = r.refVideos?.length ?? 0;
   const counts = [...(images ? [`${images} image${images === 1 ? '' : 's'}`] : []),
+    ...(videos ? [`${videos} video${videos === 1 ? '' : 's'} (${lengthOf(r.inputSeconds)})`] : []),
     ...(r.refAudio.length ? [`${r.refAudio.length} audio`] : [])];
   return [counts.join(', ')];
 }
 
 /** A one-line description, e.g. "seedance-2.0-mini · text-to-video · 480p · 5s · 16:9 · audio on". */
 export function describeRequest(r) {
+  const line = describeWithoutOptions(r);
+  return r.seed === undefined ? line : `${line} · seed ${r.seed}`;
+}
+
+function describeWithoutOptions(r) {
   if (r.kind === 'image') {
     const inputs = r.images ? [`${r.images.length} image${r.images.length === 1 ? '' : 's'}`] : [];
     return [r.model, r.mode, ...inputs, r.size, r.aspectRatio].join(' · ');
   }
+  const audio = r.audio ? 'audio on' : 'audio off';
+  if (r.mode === EDIT_MODE) return [r.model, r.mode, ...describeInputs(r), r.resolution, audio].join(' · ');
+  if (r.mode === EXTEND_MODE) return [r.model, r.mode, ...describeInputs(r), r.resolution, `+${r.duration}s`, audio].join(' · ');
   return [r.model, r.mode, ...describeInputs(r), r.resolution, r.autoDuration ? `auto (up to ${r.maxDuration}s)` : `${r.duration}s`,
-    r.aspectRatio, r.audio ? 'audio on' : 'audio off'].join(' · ');
+    r.aspectRatio, audio].join(' · ');
 }

@@ -37,7 +37,11 @@ export async function models(app) {
       ...(m.kind === 'video' ? { resolutions: m.resolutions, durations: m.durations } : { sizes: m.sizes ?? [] }),
       aspectRatios: m.aspectRatios,
       ...(m.references ? { references: { maxImages: m.references.maxImages, maxAudio: m.references.maxAudio,
-        audioAlone: m.references.audioAlone } } : {}),
+        ...(m.references.maxAudioSeconds ? { maxAudioSeconds: m.references.maxAudioSeconds } : {}),
+        audioAlone: m.references.audioAlone,
+        ...(m.references.maxVideos ? { maxVideos: m.references.maxVideos, minVideoSeconds: m.references.minVideoSeconds ?? 2,
+          maxVideoSeconds: m.references.maxVideoSeconds } : {}) } } : {}),
+      ...(m.videoInput ? { videoInput: m.videoInput } : {}),
       ...(m.variants ? { variants: Object.entries(m.variants)
         .map(([vid, v]) => ({ id: vid, provider: v.provider, resolutions: v.resolutions, note: v.note })) } : {}),
       providers: Object.keys(m.providers ?? {}).filter((p) => PROVIDER_IDS.includes(p))

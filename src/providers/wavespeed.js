@@ -2,7 +2,7 @@
 // WaveSpeed refunds jobs that fail on its side, and has balance and price APIs.
 import { http, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, endpointPath } from './common.js';
+import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, optionFields, endpointPath } from './common.js';
 import { pricedRequest, promptFor } from '../request.js';
 
 const BASE = 'https://api.wavespeed.ai/api/v3';
@@ -13,13 +13,14 @@ const STATES = { created: 'queued', pending: 'queued', processing: 'running', co
 
 const modelPath = endpointPath;
 
-const VIDEO_INPUTS = { first: 'image', last: 'last_image', refImages: 'reference_images', refAudio: 'reference_audios' };
+const VIDEO_INPUTS = { first: 'image', last: 'last_image', refImages: 'reference_images', refAudio: 'reference_audios',
+  refVideos: 'reference_videos', source: 'video' };
 
 /** WaveSpeed names inputs in the prompt as "@Image 1", "@Audio 1". */
 function body(r, entry, inputs = {}) {
   return r.kind === 'image'
-    ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, inputs.imageUrls) }
-    : { prompt: promptFor(r, 'spaced'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
+    ? { prompt: r.prompt, ...imageFields(r, entry, 'size'), ...editImages(r, entry, inputs.imageUrls), ...optionFields(r) }
+    : { prompt: promptFor(r, 'spaced'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs), ...optionFields(r) };
 }
 
 export default {
@@ -27,12 +28,17 @@ export default {
   displayName: 'WaveSpeed',
   envVar: 'WAVESPEED_API_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: false },
+  /** The upload cheapgen uses (media/upload/binary) takes files up to 100 MB. */
+  maxUploadBytes: 100_000_000,
 
   buildRequest(r, inputs) {
     return { method: 'POST', url: `${BASE}/${modelPath(r, inputs.entry)}`, body: body(r, inputs.entry, inputs) };
   },
 
   async livePrice(r, ctx, { entry }) {
+    // The price API fetches and measures every input video, so a request with one is priced from
+    // the table: the files may not be uploaded yet, and the user's own addresses needn't be sent.
+    if (r.videoInput) return null;
     // The price API prices the request as it will be sent. Files that aren't uploaded yet stand
     // in as placeholder addresses: the price depends on how many inputs there are, not on which.
     // A video's frames, reference images and audio are left out: they don't change the price,

@@ -102,7 +102,7 @@ on to the servers it starts.
 
 ### Tools
 
-It has seven tools: `models`, `providers`, `quote`, `run`, `job_status`, `wait_job` and `spend`.
+It has eight tools: `models`, `providers`, `quote`, `run`, `job_status`, `cancel_job`, `wait_job` and `spend`.
 
 - **`run` only takes a quote.** The agent calls `quote` first, and `run` starts exactly the
   request that was priced. A quote lasts 10 minutes and starts one job. If the price went up

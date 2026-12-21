@@ -110,8 +110,12 @@ export async function rankCandidates(app, request, { provider, exclude = [] } = 
       else dropped.push({ provider: id, reason: s.reason });
     }
     if (list.length === 0) {
+      // A strict option is named when it is what ruled providers out.
+      const noSeed = dropped.filter((d) => /--seed\b/.test(d.reason)).map((d) => d.provider);
+      const note = noSeed.length ? ` ${noSeed.join(', ')} ${noSeed.length === 1 ? 'doesn\'t' : 'don\'t'} take --seed for `
+        + `${request.model}${request.mode ? ` as ${request.mode}` : ''}; without --seed ${noSeed.length === 1 ? 'it' : 'they'} can be used.` : '';
       throw new CliError(EXIT.NO_PROVIDER, 'unsupported',
-        `no connected, enabled provider offers ${describeRequest(request)}.`);
+        `no connected, enabled provider offers ${describeRequest(request)}.${note}`);
     }
   }
 
