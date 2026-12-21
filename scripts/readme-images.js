@@ -22,15 +22,16 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const DEFAULT_DATA_DIR = path.join(ROOT, 'data');
 export const IMAGES_DIR = path.join(ROOT, 'docs', 'images');
 
-/** The request the terminal image shows: a Seedance model where Replicate beats Higgsfield. */
+/** The request the terminal image shows: a Seedance model sold by every video provider. */
 export const DEMO = ['seedance-2.5', '--res', '720p', '--duration', '5'];
 export const PROVIDERS = [['kie', 'Kie'], ['replicate', 'Replicate'], ['wavespeed', 'WaveSpeed'], ['fal', 'fal'],
-  ['higgsfield', 'Higgsfield']];
+  ['higgsfield', 'Higgsfield'], ['openrouter', 'OpenRouter'], ['krea', 'Krea']];
 
 // Obviously fake keys, so every provider counts as connected. They never leave this process.
 const FAKE_KEYS = { KIE_API_KEY: 'readme-image-kie-key-000000', REPLICATE_API_TOKEN: 'r8_readmeimagereplicate000000',
   WAVESPEED_API_KEY: 'readme-image-wavespeed-key-000000', FAL_KEY: 'readme-image-fal-id:readme-image-fal-secret-000000',
-  HIGGSFIELD_API_KEY: 'readme-image-hf-id-000000:readme-image-hf-secret-000000' };
+  HIGGSFIELD_API_KEY: 'readme-image-hf-id-000000:readme-image-hf-secret-000000',
+  OPENROUTER_API_KEY: 'readme-image-openrouter-key-000000', KREA_API_KEY: 'readme-image-krea-key-000000' };
 
 const C = { bg: '#16110D', panel: '#1F1813', line: '#3A2C21', text: '#FBF1E6', muted: '#B8A696', dim: '#8A7767',
   accent: '#FF7A1A', accentSoft: '#FFB273', win: '#2E1D10' };
@@ -128,7 +129,11 @@ export function gridSvg({ kind, title, note, date, rows }) {
   const W = 960;
   const modelX = 40;
   const optX = 250;
-  const colX = [370, 486, 602, 718, 834];      // centres of the provider columns
+  // Only the providers that offer something of this kind get a column, spread between x 370 and 834.
+  const providers = PROVIDERS.filter(([id]) => rows.some((r) => r.prices[id] !== undefined));
+  const step = providers.length > 1 ? 464 / (providers.length - 1) : 0;
+  const colX = providers.map((_, c) => Math.round(370 + c * step)); // centres of the provider columns
+  const cell = providers.length > 1 ? Math.min(100, Math.floor(step) - 10) : 100;
   const rowH = 30;
   const head = 104;
   const H = head + rows.length * rowH + 64;
@@ -142,24 +147,24 @@ export function gridSvg({ kind, title, note, date, rows }) {
     if (r.model !== prevModel) out.push(`<text x="${modelX}" y="${y + 19}" font-family="${MONO}" fill="${C.text}">${esc(r.model)}</text>`);
     prevModel = r.model;
     out.push(`<text x="${optX}" y="${y + 19}" fill="${C.muted}">${esc(r.option)}</text>`);
-    PROVIDERS.forEach(([id], c) => {
+    providers.forEach(([id], c) => {
       const usd = r.prices[id];
       if (usd === undefined) {
         out.push(`<text x="${colX[c]}" y="${y + 19}" text-anchor="middle" fill="${C.dim}">—</text>`);
         return;
       }
       const win = usd === best;
-      if (win) out.push(`<rect x="${colX[c] - 50}" y="${y + 2}" width="100" height="${rowH - 4}" rx="6" fill="${C.win}" stroke="${C.accent}"/>`);
+      if (win) out.push(`<rect x="${colX[c] - cell / 2}" y="${y + 2}" width="${cell}" height="${rowH - 4}" rx="6" fill="${C.win}" stroke="${C.accent}"/>`);
       out.push(`<text x="${colX[c]}" y="${y + 19}" text-anchor="middle" font-family="${MONO}" fill="${win ? C.accent : C.text}"`
         + `${win ? ' font-weight="700"' : ''}>${money(usd)}</text>`);
     });
   });
-  const wins = Object.fromEntries(PROVIDERS.map(([id]) => [id, 0]));
+  const wins = Object.fromEntries(providers.map(([id]) => [id, 0]));
   for (const r of rows) {
     const best = Math.min(...Object.values(r.prices));
     for (const [id, usd] of Object.entries(r.prices)) if (usd === best) wins[id] += 1;
   }
-  const desc = `${title}, ${note}, as of ${date}. Cheapest: ${PROVIDERS.map(([id, name]) => `${name} ${wins[id]}`).join(', ')} of ${rows.length}.`;
+  const desc = `${title}, ${note}, as of ${date}. Cheapest: ${providers.map(([id, name]) => `${name} ${wins[id]}`).join(', ')} of ${rows.length}.`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="${kind}-title ${kind}-desc">
   <title id="${kind}-title">${esc(title)}</title>
   <desc id="${kind}-desc">${esc(desc)}</desc>
@@ -169,7 +174,7 @@ export function gridSvg({ kind, title, note, date, rows }) {
     <text x="${W - 40}" y="46" text-anchor="end" fill="${C.muted}">${esc(note)}</text>
     <text x="${modelX}" y="88" font-weight="600" fill="${C.muted}">Model</text>
     <text x="${optX}" y="88" font-weight="600" fill="${C.muted}">${kind === 'video' ? 'Resolution' : 'Size'}</text>
-    ${PROVIDERS.map(([, name], c) => `<text x="${colX[c]}" y="88" text-anchor="middle" font-weight="600" fill="${C.muted}">${name}</text>`).join('\n    ')}
+    ${providers.map(([, name], c) => `<text x="${colX[c]}" y="88" text-anchor="middle" font-weight="600" fill="${C.muted}">${name}</text>`).join('\n    ')}
     <line x1="32" x2="${W - 32}" y1="${head - 6}" y2="${head - 6}" stroke="${C.line}"/>
     ${out.join('\n    ')}
     <text x="40" y="${H - 26}" fill="${C.dim}">Cheapest highlighted. — means not offered. From the daily-checked price table, as of ${esc(date)}. Your account's price may differ.</text>

@@ -190,7 +190,7 @@ describe('who offers which mode', () => {
       assert.equal(r.json.mode, 'reference-to-video');
       assert.deepEqual(providersOf(r), OFFERS['reference-to-video'][model]);
       assert.deepEqual(unavailableIds(r), [], 'no provider that carries the model is left out');
-      assert.deepEqual(providersOf(r), carriers(model).filter((p) => p !== 'kie').sort());
+      assert.deepEqual(providersOf(r), [...carriers(model).filter((p) => p !== 'kie'), 'krea', 'openrouter'].sort());
     });
 
     test(`${model}: video edit and video extend only where offered`, async (t) => {
@@ -344,7 +344,7 @@ describe('provider limits on local videos', () => {
 
   describe('a local video over 100 MB leaves WaveSpeed and Replicate out', () => {
     for (const [name, model, flags, left] of [
-      ['reference video', 'seedance-2.5', (f) => ['--ref-video', f], ['fal', 'higgsfield']],
+      ['reference video', 'seedance-2.5', (f) => ['--ref-video', f], ['fal', 'higgsfield', 'krea']], // Krea's upload takes 250 MB; OpenRouter has none
       ['video edit', 'seedance-2.5', (f) => ['--edit-video', f], ['fal', 'higgsfield']],
       ['video extend', 'seedance-2.5', (f) => ['--extend-video', f, '--duration', '5'], ['fal', 'higgsfield']],
     ]) {

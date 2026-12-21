@@ -273,6 +273,7 @@ function buildRequestWithoutOptions(modelId, flags, catalog, { cwd, requirePromp
     model: modelId, kind: 'video', frameSeries: model.frameSeries ?? modelId,
     mode: source ? source.mode : referencing ? REFERENCE_MODE : image ? 'image-to-video' : 'text-to-video',
     prompt, image, imageIsLocal, resolution, aspectRatio, duration, autoDuration, maxDuration: max, audio, count: 1,
+    ...(image && !referencing && !source ? { aspectChosen: flags.aspect !== undefined } : {}),
     ...(lastImage ? { lastImage } : {}),
     ...references,
     ...(sourceVideo ? { sourceVideo } : {}),

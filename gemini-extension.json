@@ -1,7 +1,7 @@
 {
   "name": "cheapgen",
   "version": "0.3.0",
-  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield). Quotes first and asks before spending.",
+  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield, OpenRouter, Krea). Quotes first and asks before spending.",
   "mcpServers": {
     "cheapgen": {
       "command": "npx",
@@ -41,6 +41,18 @@
       "name": "Higgsfield API key",
       "description": "Optional, as KEY_ID:KEY_SECRET. Leave empty to use a key stored with `cheapgen config set-key higgsfield`.",
       "envVar": "HIGGSFIELD_API_KEY",
+      "sensitive": true
+    },
+    {
+      "name": "OpenRouter API key",
+      "description": "Optional. Leave empty to use a key stored with `cheapgen config set-key openrouter`.",
+      "envVar": "OPENROUTER_API_KEY",
+      "sensitive": true
+    },
+    {
+      "name": "Krea API key",
+      "description": "Optional. Leave empty to use a key stored with `cheapgen config set-key krea`.",
+      "envVar": "KREA_API_KEY",
       "sensitive": true
     }
   ]

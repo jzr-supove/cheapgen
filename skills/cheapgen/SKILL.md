@@ -1,6 +1,6 @@
 ---
 name: cheapgen
-description: Generate AI videos (Seedance 2.0 / 2.5) and images (Seedream 5, Nano Banana, FLUX 2 Pro) through the cheapest provider the user has a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield), using the cheapgen CLI. Use when the user asks to make, generate or price a video or image with one of these models, or asks what a generation would cost.
+description: Generate AI videos (Seedance 2.0 / 2.5) and images (Seedream 5, Nano Banana, FLUX 2 Pro) through the cheapest provider the user has a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield, OpenRouter, Krea), using the cheapgen CLI. Use when the user asks to make, generate or price a video or image with one of these models, or asks what a generation would cost.
 ---
 
 # cheapgen
@@ -27,7 +27,8 @@ If the `cheapgen` command isn't found (for example when it came with a plugin), 
    another provider. Tell the user to check that provider's dashboard and let them decide.
 5. **Keys are the user's.** Never ask for a key in the chat, and never put one in a command.
    If no provider is connected (exit 3, `no_keys`), tell the user to set `KIE_API_KEY`,
-   `REPLICATE_API_TOKEN`, `WAVESPEED_API_KEY`, `FAL_KEY` or `HIGGSFIELD_API_KEY`, or to run
+   `REPLICATE_API_TOKEN`, `WAVESPEED_API_KEY`, `FAL_KEY`, `HIGGSFIELD_API_KEY`,
+   `OPENROUTER_API_KEY` or `KREA_API_KEY`, or to run
    `cheapgen config set-key <provider>` themselves in a terminal (it asks for
    the key and hides it). A Higgsfield key has the form `KEY_ID:KEY_SECRET` and is for the
    Higgsfield API, which has its own balance; a higgsfield.ai subscription doesn't pay for it.
@@ -63,8 +64,9 @@ Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
 - `--extend-video FILE|URL`: video only: a video to continue; `--duration` is the length of the
   new part. Neither edit nor extend combines with other inputs.
 - `--seed N`: a seed, to repeat a result. Only providers that take a seed for the model are
-  used: Replicate for Seedance, fal for Seedance 2.5 with references, Replicate, WaveSpeed and fal
-  for FLUX 2 Pro, fal for Nano Banana. It can rule out the cheapest provider; check the quote.
+  used: Replicate, OpenRouter and Krea for Seedance, fal for Seedance 2.5 with references,
+  Replicate, WaveSpeed and fal for FLUX 2 Pro, fal for Nano Banana. It can rule out the cheapest
+  provider; check the quote.
 - `--input-seconds SECONDS`: the total length of input videos given as URLs (at least 2 seconds
   for each reference video). An input video changes the price on most providers; without it those
   providers show "price unknown" and a run on one of them needs `--yes`. A local video's length is
@@ -133,7 +135,8 @@ With `--json`, errors are `{ "error": { code, message, provider, job } }` on std
 - `cheapgen status <job>`: one status check without waiting.
 - `cheapgen cancel <job>`: stops a job the user no longer wants. Replicate and fal stop it
   (a running job may still be charged for the time it ran); Higgsfield cancels it only while it
-  is queued, and refunds it; Kie and WaveSpeed can't cancel. `outcome` is `cancelled`,
+  is queued, and refunds it; Krea cancels any unfinished job and doesn't bill it; Kie, WaveSpeed
+  and OpenRouter can't cancel. `outcome` is `cancelled`,
   `requested` or `too_late`. Cancel only a job the user asked to stop.
 
 Prices are estimates. Say so when it matters, and never promise an exact charge.

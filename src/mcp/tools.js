@@ -46,7 +46,7 @@ const REQUEST_PROPERTIES = {
   audio: { type: 'boolean', description: 'Generate audio with the video (models that support it). Default true.' },
   seed: { type: 'integer', minimum: 0, maximum: 2147483647, description: 'A seed, to repeat a result. Only providers that '
     + 'take a seed for the model are used (none on Kie or Higgsfield), so it can make a request more expensive or impossible.' },
-  provider: str('Use only this provider: kie, replicate, wavespeed, fal or higgsfield.'),
+  provider: str('Use only this provider: kie, replicate, wavespeed, fal, higgsfield, openrouter or krea.'),
   exclude: { type: 'array', items: { type: 'string' }, description: 'Providers to skip.' },
 };
 
@@ -63,7 +63,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'providers',
     title: 'List providers',
-    description: 'Lists the providers (Kie, Replicate, WaveSpeed, fal, Higgsfield), whether each has a key, and their balances where the provider reports one.',
+    description: 'Lists the providers (Kie, Replicate, WaveSpeed, fal, Higgsfield, OpenRouter, Krea), whether each has a key, and their balances where the provider reports one.',
     inputSchema: closed({}),
     annotations: { title: 'List providers', ...READ_ONLY },
   },
@@ -95,7 +95,8 @@ export const TOOL_DEFINITIONS = [
     name: 'cancel_job',
     title: 'Cancel a job',
     description: 'Asks the provider to stop a job. Replicate and fal stop it (a running job may still be charged for the time it ran); '
-      + 'Higgsfield cancels only a queued job, and refunds it; Kie and WaveSpeed can\'t cancel. Returns outcome "cancelled", '
+      + 'Higgsfield cancels only a queued job, and refunds it; Krea cancels any unfinished job and doesn\'t bill it; '
+      + 'Kie, WaveSpeed and OpenRouter can\'t cancel. Returns outcome "cancelled", '
       + '"requested" (it was running) or "too_late". Only cancel a job the user asked to stop.',
     inputSchema: closed({ job: str('Job id from `run`, e.g. fal:9f3c.') }, ['job']),
     annotations: { title: 'Cancel a job', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },

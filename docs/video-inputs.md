@@ -37,6 +37,9 @@ cheapgen run seedance-2.5 --prompt "make the car red" --edit-video drive.mp4 --w
 cheapgen run seedance-2.5 --prompt "the car drives into the sunset" --extend-video drive.mp4 --duration 5 --wait
 ```
 
+With a first frame and no `--aspect`, most providers make the video the shape of the image. Krea
+can't, so it is used for a first frame only when you give `--aspect`.
+
 ## Naming references in the prompt
 
 Name a reference by its position: `@image1` is the first `--ref-image`, `@video1` the first
@@ -102,6 +105,8 @@ video's length:
 | WaveSpeed | input + output seconds, at a lower rate | 2.0: input + output; 2.5: input seconds | 2.0: new seconds; 2.5: input + new seconds |
 | fal | input + output, per token, at a lower rate | the same | the same |
 | Higgsfield | output seconds, at its with-video rate | input seconds | new seconds |
+| OpenRouter, Krea | input + output, per token, at a lower rate | — | — |
 
 WaveSpeed counts each input clip as at least 2 seconds, and never less input than two thirds of
-the output. `cheapgen quote` with the same flags shows what each provider would charge.
+the output. OpenRouter and Krea also count at least two thirds of the output, rounded up.
+OpenRouter has no upload, so a local reference video or audio file leaves it out of the quote. `cheapgen quote` with the same flags shows what each provider would charge.

@@ -3703,6 +3703,978 @@
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
       "verifiedOn": "2026-12-21",
       "notes": "Rate × the extension seconds only."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0035,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0021,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0035,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0021,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0056,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0033,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0056,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0033,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0043,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0043,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0077,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0047,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.004,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0024,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0043,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0043,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0107,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0064,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0107,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0064,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0117,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024), from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0035,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0021,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0035,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0-mini",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0021,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0056,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0033,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0056,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0-fast",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0033,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0043,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0043,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0077,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0047,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.004,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.0",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0024,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0043,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0043,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0107,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "480p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0064,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0107,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0064,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0117,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.007,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0047,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "ByteDance list price per token (W x H x seconds x 24 / 1024); Krea charges 0% markup. Krea's table shows per-second prices at 854x480 for 480p."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0029,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/app/api/pricing",
+      "verifiedOn": "2026-12-21",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
     }
   ]
 }

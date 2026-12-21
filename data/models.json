@@ -75,6 +75,30 @@
         "references": {
           "maxVideoTotalMB": 50
         }
+      },
+      "openrouter": {
+        "id": "bytedance/seedance-2.0-mini",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "imageToVideoAspect": null
+        }
+      },
+      "krea": {
+        "id": "bytedance/seedance-2-mini",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "audioAlways": true
       }
     },
     "variants": {
@@ -164,6 +188,35 @@
         },
         "references": {
           "maxVideoTotalMB": 50
+        }
+      },
+      "openrouter": {
+        "id": "bytedance/seedance-2.0-fast",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "imageToVideoAspect": null
+        }
+      },
+      "krea": {
+        "id": "bytedance/seedance-2-fast",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "audioAlways": true,
+        "request": {
+          "fixedFields": {
+            "enhance_prompt": false
+          }
         }
       }
     },
@@ -269,6 +322,35 @@
         "request": {
           "imageToVideoAspect": null
         }
+      },
+      "openrouter": {
+        "id": "bytedance/seedance-2.0",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "imageToVideoAspect": null
+        }
+      },
+      "krea": {
+        "id": "bytedance/seedance-2",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "audioAlways": true,
+        "request": {
+          "fixedFields": {
+            "enhance_prompt": false
+          }
+        }
       }
     }
   },
@@ -360,6 +442,33 @@
           "video-edit",
           "video-extend"
         ]
+      },
+      "openrouter": {
+        "id": "bytedance/seedance-2.5-flash",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "seed": true,
+        "request": {
+          "imageToVideoAspect": null
+        }
+      },
+      "krea": {
+        "id": "bytedance/seedance-2-5-flash",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "fixedFields": {
+            "enhance_prompt": false
+          }
+        }
       }
     },
     "variants": {
@@ -497,6 +606,38 @@
         },
         "references": {
           "audioAlone": true
+        }
+      },
+      "openrouter": {
+        "id": "bytedance/seedance-2.5",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "resolutions": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "seed": true,
+        "request": {
+          "imageToVideoAspect": null
+        }
+      },
+      "krea": {
+        "id": "bytedance/seedance-2-5",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "fixedFields": {
+            "enhance_prompt": false
+          }
         }
       }
     }

@@ -31,11 +31,11 @@ describe('data/models.json', () => {
     assert.equal(catalog.models['seedream-5.5'].providers.replicate, undefined);
   });
 
-  test('every other model is offered by the four original providers (Kie for images only), and only seedance-2.0, seedance-2.5 and seedream-5-pro by Higgsfield', () => {
+  test('every other model is offered by the four original providers (Kie for images only), and only seedance-2.0, seedance-2.5 and seedream-5-pro by Higgsfield; every video model also by OpenRouter and Krea, no image model', () => {
     for (const id of [...VIDEO, ...IMAGE]) {
       if (id === 'seedance-2.5-flash' || id === 'seedream-5.5') continue;
       const offered = Object.keys(catalog.models[id].providers).filter((p) => p !== 'higgsfield').sort();
-      const expected = VIDEO.includes(id) ? ['fal', 'replicate', 'wavespeed'] : ['fal', 'kie', 'replicate', 'wavespeed'];
+      const expected = VIDEO.includes(id) ? ['fal', 'krea', 'openrouter', 'replicate', 'wavespeed'] : ['fal', 'kie', 'replicate', 'wavespeed'];
       assert.deepEqual(offered, expected, id);
     }
     const onHiggsfield = Object.entries(catalog.models).filter(([, m]) => m.providers.higgsfield).map(([id]) => id);
@@ -461,12 +461,12 @@ describe('the real CLI on the real data', () => {
     return r;
   };
 
-  test('quote seedance-2.0-mini --res 480p --duration 5 with no keys: three bundled quotes with a price, no network', async (t) => {
+  test('quote seedance-2.0-mini --res 480p --duration 5 with no keys: five bundled quotes with a price, no network', async (t) => {
     const r = await quote(t, DEFAULT_DATA_DIR);
-    assert.equal(r.json.quotes.length, 3);
-    assert.deepEqual(r.json.quotes.map((q) => q.source), ['bundled', 'bundled', 'bundled']);
+    assert.equal(r.json.quotes.length, 5);
+    assert.deepEqual(r.json.quotes.map((q) => q.source), ['bundled', 'bundled', 'bundled', 'bundled', 'bundled']);
     for (const q of r.json.quotes) assert.ok(typeof q.usd === 'number' && q.usd > 0, q.provider);
-    assert.deepEqual(r.json.quotes.map((q) => q.provider).sort(), ['fal', 'replicate', 'wavespeed']);
+    assert.deepEqual(r.json.quotes.map((q) => q.provider).sort(), ['fal', 'krea', 'openrouter', 'replicate', 'wavespeed']);
     assert.equal(r.calls.length, 0);
   });
 

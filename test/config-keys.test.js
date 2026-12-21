@@ -6,8 +6,9 @@ import fs from 'node:fs';
 import { PassThrough } from 'node:stream';
 import { createEnvironment, KEYS, keysFor } from './helpers/harness.js';
 
-const ORDER = ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield'];
-const ENV_NAME = { kie: 'KIE_API_KEY', replicate: 'REPLICATE_API_TOKEN', wavespeed: 'WAVESPEED_API_KEY', fal: 'FAL_KEY', higgsfield: 'HIGGSFIELD_API_KEY' };
+const ORDER = ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield', 'openrouter', 'krea'];
+const ENV_NAME = { kie: 'KIE_API_KEY', replicate: 'REPLICATE_API_TOKEN', wavespeed: 'WAVESPEED_API_KEY', fal: 'FAL_KEY', higgsfield: 'HIGGSFIELD_API_KEY',
+  openrouter: 'OPENROUTER_API_KEY', krea: 'KREA_API_KEY' };
 const allText = (r) => r.stdout + r.stderr;
 const mask = (key) => (key.length < 12 ? '****' : `****${key.slice(-4)}`);
 const prompter = (answer) => {
@@ -126,7 +127,7 @@ describe('config list', () => {
     const e = createEnvironment(t);
     const r = await e.run(['config', 'list', '--json']);
     assert.equal(r.code, 0, allText(r));
-    assert.equal(r.json.keys.length, 5);
+    assert.equal(r.json.keys.length, ORDER.length);
     assert.ok(r.json.keys.every((k) => k.set === false && k.source === null && k.masked === null));
   });
 

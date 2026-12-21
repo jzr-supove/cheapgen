@@ -39,11 +39,11 @@ export const writeClip = (dir, name, seconds = 5, opts = {}) => writeVideo(dir, 
 /** The providers that take reference videos, edits and extensions of each model. */
 export const OFFERS = {
   'reference-to-video': {
-    'seedance-2.0-mini': ['fal', 'replicate', 'wavespeed'],
-    'seedance-2.0-fast': ['fal', 'replicate', 'wavespeed'],
-    'seedance-2.0': ['fal', 'higgsfield', 'replicate', 'wavespeed'],
-    'seedance-2.5-flash': ['fal', 'wavespeed'],
-    'seedance-2.5': ['fal', 'higgsfield', 'replicate', 'wavespeed'],
+    'seedance-2.0-mini': ['fal', 'krea', 'openrouter', 'replicate', 'wavespeed'],
+    'seedance-2.0-fast': ['fal', 'krea', 'openrouter', 'replicate', 'wavespeed'],
+    'seedance-2.0': ['fal', 'higgsfield', 'krea', 'openrouter', 'replicate', 'wavespeed'],
+    'seedance-2.5-flash': ['fal', 'krea', 'openrouter', 'wavespeed'],
+    'seedance-2.5': ['fal', 'higgsfield', 'krea', 'openrouter', 'replicate', 'wavespeed'],
   },
   edit: {
     'seedance-2.0-mini': ['wavespeed'],

@@ -21,9 +21,11 @@ export const KEYS = {
   WAVESPEED_API_KEY: 'test-wavespeed-key-CCCC3333',
   FAL_KEY: 'test-fal-id:test-fal-secret-DDDD4444',
   HIGGSFIELD_API_KEY: 'test-hf-keyid-EEEE5555:test-hf-secret-FFFF6666',
+  OPENROUTER_API_KEY: 'sk-or-v1-test-openrouter-key-GGGG7777',
+  KREA_API_KEY: 'test-krea-key-HHHH8888',
 };
 export const KEY_ENV = { kie: 'KIE_API_KEY', replicate: 'REPLICATE_API_TOKEN', wavespeed: 'WAVESPEED_API_KEY', fal: 'FAL_KEY',
-  higgsfield: 'HIGGSFIELD_API_KEY' };
+  higgsfield: 'HIGGSFIELD_API_KEY', openrouter: 'OPENROUTER_API_KEY', krea: 'KREA_API_KEY' };
 export const keysFor = (...providers) => Object.fromEntries(providers.map((p) => [KEY_ENV[p], KEYS[KEY_ENV[p]]]));
 
 const tryJson = (s) => {

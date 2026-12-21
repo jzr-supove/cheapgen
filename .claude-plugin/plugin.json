@@ -1,7 +1,7 @@
 {
   "name": "cheapgen",
   "version": "0.3.0",
-  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield). Quotes first and asks before spending.",
+  "description": "Sends each AI video or image generation to the cheapest provider you have a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield, OpenRouter, Krea). Quotes first and asks before spending.",
   "author": {
     "name": "jzr-supove",
     "url": "https://github.com/jzr-supove"
@@ -52,6 +52,20 @@
       "description": "Optional, as KEY_ID:KEY_SECRET. Leave empty to use a key stored with `cheapgen config set-key higgsfield`.",
       "sensitive": true,
       "required": false
+    },
+    "openrouter_api_key": {
+      "type": "string",
+      "title": "OpenRouter API key",
+      "description": "Optional. Leave empty to use a key stored with `cheapgen config set-key openrouter`.",
+      "sensitive": true,
+      "required": false
+    },
+    "krea_api_key": {
+      "type": "string",
+      "title": "Krea API key",
+      "description": "Optional. Leave empty to use a key stored with `cheapgen config set-key krea`.",
+      "sensitive": true,
+      "required": false
     }
   },
   "mcpServers": {
@@ -67,7 +81,9 @@
         "REPLICATE_API_TOKEN": "${user_config.replicate_api_token}",
         "WAVESPEED_API_KEY": "${user_config.wavespeed_api_key}",
         "FAL_KEY": "${user_config.fal_key}",
-        "HIGGSFIELD_API_KEY": "${user_config.higgsfield_api_key}"
+        "HIGGSFIELD_API_KEY": "${user_config.higgsfield_api_key}",
+        "OPENROUTER_API_KEY": "${user_config.openrouter_api_key}",
+        "KREA_API_KEY": "${user_config.krea_api_key}"
       }
     }
   }

@@ -5,7 +5,8 @@
 // changes are still tested against the real catalog) together with the frozen prices from
 // test/fixtures/prices-snapshot.json (a byte-identical copy of data/prices.json as of v0.2.0).
 // Kie's Seedance blocks, gone from the real catalog, are added back from
-// test/fixtures/kie-seedance-providers.json to match those prices.
+// test/fixtures/kie-seedance-providers.json to match those prices. OpenRouter and Krea, which
+// came after the snapshot, are taken out: the snapshot has no prices for them.
 //
 // Files are copied into a temp dir once per test process (each test file runs in its own process)
 // and removed again when the process exits. Tests that only check the structure of the real data
@@ -19,6 +20,8 @@ import { loadCatalog, DEFAULT_DATA_DIR } from '../../src/catalog.js';
 export const SNAPSHOT_PRICES = fileURLToPath(new URL('../fixtures/prices-snapshot.json', import.meta.url));
 const KIE_SEEDANCE = fileURLToPath(new URL('../fixtures/kie-seedance-providers.json', import.meta.url));
 
+const AFTER_SNAPSHOT = ['openrouter', 'krea'];
+
 /**
  * The real models with Kie put back, first, on the Seedance models. Kie stopped selling Seedance
  * on 2026-12-19, but the snapshot prices date from before that, and the Kie video request code
@@ -30,6 +33,8 @@ function withKieSeedance(models) {
     if (id.startsWith('_') || !models[id]) continue;
     models[id].providers = { kie, ...models[id].providers };
   }
+  // OpenRouter and Krea came after the snapshot prices (v0.2.0), so they have no price in it.
+  for (const m of Object.values(models)) for (const p of AFTER_SNAPSHOT) delete m.providers[p];
   return models;
 }
 

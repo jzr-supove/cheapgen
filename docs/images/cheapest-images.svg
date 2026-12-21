@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 648" width="960" height="648" role="img" aria-labelledby="images-title images-desc">
   <title id="images-title">Images: price of one image</title>
-  <desc id="images-desc">Images: price of one image, 16:9, text-to-image, as of 2026-12-18. Cheapest: Kie 15, Replicate 0, WaveSpeed 1, fal 0, Higgsfield 0 of 16.</desc>
+  <desc id="images-desc">Images: price of one image, 16:9, text-to-image, as of 2026-12-21. Cheapest: Kie 15, Replicate 0, WaveSpeed 1, fal 0, Higgsfield 0 of 16.</desc>
   <rect width="960" height="648" rx="16" fill="#16110D"/>
   <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
     <text x="40" y="46" font-size="18" font-weight="700" fill="#FBF1E6">Images: price of one image</text>
@@ -136,6 +136,6 @@
     <text x="602" y="573" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.030</text>
     <text x="718" y="573" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.060</text>
     <text x="834" y="573" text-anchor="middle" fill="#8A7767">—</text>
-    <text x="40" y="622" fill="#8A7767">Cheapest highlighted. — means not offered. From the daily-checked price table, as of 2026-12-18. Your account's price may differ.</text>
+    <text x="40" y="622" fill="#8A7767">Cheapest highlighted. — means not offered. From the daily-checked price table, as of 2026-12-21. Your account's price may differ.</text>
   </g>
 </svg>
