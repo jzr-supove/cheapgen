@@ -7,7 +7,8 @@
 #   checking account's own price), go into one pull request from the price-refresh branch. Close
 #   it by hand when it is no longer needed; the next run with held changes opens a new one.
 # - Rows that went missing at a provider, or a provider that gave no price at all (usually a
-#   missing, expired or under-permitted key), open or update the price-check issue.
+#   missing, expired or under-permitted key), open or update the price-check issue. So does an
+#   image or video model that is new, or back, on Kie; scripts/kie-models.json lists those seen.
 #
 # Kie and Replicate need no key. Add WAVESPEED_API_KEY, FAL_API_KEY and HIGGSFIELD_API_KEY (as
 # KEY_ID:KEY_SECRET) as repository secrets to check those providers too. The lookups spend no
@@ -62,6 +63,13 @@ jobs:
         id: refresh
         run: node scripts/refresh-prices.js check.json data/prices.json full-prices.json report.md >> "$GITHUB_OUTPUT"
 
+      - name: Look for new models on Kie
+        id: kie
+        env:
+          # The price check left Kie's price list in this home folder's cache.
+          HOME: ${{ runner.temp }}/home
+        run: node scripts/kie-models.js scripts/kie-models.json report.md >> "$GITHUB_OUTPUT"
+
       - name: Redraw the README price images
         run: node scripts/readme-images.js
 
@@ -69,13 +77,20 @@ jobs:
         run: npm test
 
       - name: Commit small changes to main
-        if: steps.refresh.outputs.committed == 'true'
+        if: steps.refresh.outputs.committed == 'true' || steps.kie.outputs.changed == 'true'
+        env:
+          PRICES: ${{ steps.refresh.outputs.committed }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/prices.json docs/images
-          git commit -m "Refresh prices from the providers ($(date -u +%F))" \
-            -m "Price changes within 50%, from the daily price-refresh workflow."
+          git add data/prices.json docs/images scripts/kie-models.json
+          if [ "$PRICES" = true ]; then
+            git commit -m "Refresh prices from the providers ($(date -u +%F))" \
+              -m "Price changes within 50%, from the daily price-refresh workflow."
+          else
+            git commit -m "Update the list of models on Kie ($(date -u +%F))" \
+              -m "From the daily price-refresh workflow."
+          fi
           # Someone may have pushed to main during the run: replay this commit on top.
           git pull --rebase origin main
           git push origin HEAD:main
@@ -109,10 +124,13 @@ jobs:
           (steps.refresh.outputs.held != '0' && steps.pr.outcome == 'failure')
           || (steps.refresh.outputs.held == '0' && steps.refresh.outputs.missing != '0')
           || steps.refresh.outputs.silent != ''
+          || steps.kie.outputs.new != '0'
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ steps.refresh.outputs.title }}
+          NEW: ${{ steps.kie.outputs.new }}
         run: |
+          if [ "$NEW" != 0 ]; then TITLE="$TITLE, $NEW new on Kie"; fi
           gh label create price-check --color FBCA04 --description "The price refresh needs a person" 2>/dev/null || true
           number=$(gh issue list --label price-check --state open --json number --jq '.[0].number')
           if [ -n "$number" ]; then
