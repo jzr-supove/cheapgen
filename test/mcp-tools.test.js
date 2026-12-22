@@ -28,7 +28,7 @@ function propertyNames(schema, out = []) {
 
 describe('tools/list', () => {
   for (const era of ['legacy', 'modern']) {
-    test(`${era}: exactly the eight tools in a fixed order`, async (t) => {
+    test(`${era}: exactly the nine tools in a fixed order`, async (t) => {
       const h = await startMcp(t);
       if (era === 'legacy') await h.useLegacy(); else h.useModern();
       const tools = await toolsOf(h);
@@ -123,7 +123,7 @@ describe('unknown arguments are rejected', () => {
     test(`${name}`, async (t) => {
       const h = await startMcp(t, { env: keysFor('kie'), routes: routesFor({ kie: {} }) });
       await h.useLegacy();
-      const base = { models: {}, providers: {}, quote: { model: 'seedance-2.0-mini' }, run: { quoteId: 'q' },
+      const base = { models: {}, providers: {}, quote: { model: 'seedance-2.0-mini' }, run: { quoteId: 'q' }, quote_finish: { job: 'kie:task_kie_001' },
         job_status: { job: 'kie:task_kie_001' }, wait_job: { job: 'kie:task_kie_001' }, spend: {} }[name];
       rejected(await h.callRaw(name, { ...base, apiKey: 'sk-should-not-be-accepted' }));
       assert.equal(h.submits(), 0);

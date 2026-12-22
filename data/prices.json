@@ -1607,7 +1607,7 @@
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
       "verifiedOn": "2026-12-07",
-      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. cheapgen uses Higgsfield's 4K only to finish drafts."
     },
     {
       "provider": "higgsfield",
@@ -1622,7 +1622,7 @@
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
       "verifiedOn": "2026-12-07",
-      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. cheapgen uses Higgsfield's 4K only to finish drafts."
     },
     {
       "provider": "higgsfield",
@@ -1637,7 +1637,22 @@
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
       "verifiedOn": "2026-12-07",
-      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. No 4K on Higgsfield."
+      "notes": "Standard self-serve rate, the same for text-to-video and image-to-video and with or without audio. Higgsfield's estimate endpoint returns these same rates. cheapgen uses Higgsfield's 4K only to finish drafts."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.1052
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Used to finish a draft at 4k: rate × the draft's seconds."
     },
     {
       "provider": "kie",
@@ -4742,6 +4757,22 @@
     {
       "provider": "higgsfield",
       "model": "seedance-2.5",
+      "mode": "*",
+      "when": {
+        "resolution": "4k",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.2309
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Used to finish a draft at 4k: rate × the draft's seconds."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
       "mode": "video-edit",
       "when": {
         "resolution": "480p"
@@ -4796,6 +4827,24 @@
     {
       "provider": "higgsfield",
       "model": "seedance-2.5",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.2309,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Used to finish a draft at 4k: rate × the source video's length rounded up to whole seconds."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
       "mode": "video-extend",
       "when": {
         "resolution": "480p"
@@ -4837,6 +4886,21 @@
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/video-extend/llms.txt",
       "verifiedOn": "2026-12-21",
       "notes": "Rate × the extension seconds only."
+    },
+    {
+      "provider": "higgsfield",
+      "model": "seedance-2.5",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "4k"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 1.2309
+      },
+      "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedance-2.5/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Used to finish a draft at 4k: rate × the draft's seconds."
     },
     {
       "provider": "openrouter",

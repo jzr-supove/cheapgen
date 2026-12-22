@@ -35,7 +35,7 @@ describe('data/models.json: seedance-2.6', () => {
 
   test('a video model with seedance-2.5\'s frame sizes, modes, limits and ratios, at 720p, 1080p and 4k for 4 to 30 s', () => {
     const { providers, ...own } = model26();
-    const { providers: _, ...base } = realCatalog.models['seedance-2.5'];
+    const { providers: _, draft: _drafts, ...base } = realCatalog.models['seedance-2.5'];
     assert.deepEqual(own, { ...base, kind: 'video', frameSeries: 'seedance-2.5', resolutions: ['720p', '1080p', '4k'],
       durations: { min: 4, max: 30 } });
   });
@@ -48,7 +48,11 @@ describe('data/models.json: seedance-2.6', () => {
 
   test('each entry is its seedance-2.5 entry with the new id, except Replicate\'s resolutions and OpenRouter\'s 4k', () => {
     const { providers } = model26();
-    const from25 = (p) => ({ ...realCatalog.models['seedance-2.5'].providers[p], id: IDS[p] });
+    // Only seedance-2.5 makes drafts.
+    const from25 = (p) => {
+      const { draft, ...entry } = realCatalog.models['seedance-2.5'].providers[p];
+      return { ...entry, id: IDS[p] };
+    };
     for (const p of ['wavespeed', 'fal', 'krea']) assert.deepEqual(providers[p], from25(p), p);
     assert.deepEqual(providers.replicate, { ...from25('replicate'), resolutions: ['720p', '4k'] });
     const { resolutions, ...openrouter } = from25('openrouter');

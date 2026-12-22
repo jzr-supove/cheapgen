@@ -61,6 +61,7 @@ describe('data/models.json', () => {
       autoDuration: false,
       request: { imageToVideoAspect: null },
       references: { audioAlone: true },
+      draft: { days: 7, finishId: 'bytedance/seedance-2.5/finalize-draft', idField: 'draft_id' },
     });
   });
 
@@ -252,10 +253,12 @@ describe('data/prices.json: Higgsfield', () => {
   const entries = entriesIn(catalog);
   const of = (model, list = entries) => list.filter((e) => e.model === model);
   const SOURCE = (path) => `https://dash.higgsfield.ai/models/${path}/llms.txt`;
+  // seedance-2.5's 4k rows price only the finishing of a draft; the entry's resolutions stop at 1080p.
   const VIDEO_RESOLUTIONS = {
     'seedance-2.0': ['480p', '720p', '1080p', '4k'],
-    'seedance-2.5': ['480p', '720p', '1080p'],
+    'seedance-2.5': ['480p', '720p', '1080p', '4k'],
   };
+  const finishingOnly = (model, e) => model === 'seedance-2.5' && e.when.resolution === '4k';
 
   test('only seedance-2.0, seedance-2.5 and seedream-5-pro are priced', () => {
     assert.deepEqual([...new Set(entries.map((e) => e.model))].sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
@@ -269,7 +272,7 @@ describe('data/prices.json: Higgsfield', () => {
         assert.equal(e.mode, '*');
         assert.deepEqual(Object.keys(e.when), ['resolution']);
         assert.equal(e.pricing.type, 'perSecond', e.when.resolution);
-        assert.equal(e.sourceUrl, SOURCE(`bytedance/${model}/text-to-video`));
+        if (!finishingOnly(model, e)) assert.equal(e.sourceUrl, SOURCE(`bytedance/${model}/text-to-video`));
       }
     });
   }
@@ -278,12 +281,16 @@ describe('data/prices.json: Higgsfield', () => {
     for (const [model, resolutions] of Object.entries(VIDEO_RESOLUTIONS)) {
       const ref = of(model).filter((e) => e.when.videoInput);
       assert.deepEqual(ref.map((e) => e.when.resolution).sort(), [...resolutions].sort(), model);
-      for (const e of ref) assert.equal(e.sourceUrl, SOURCE(`bytedance/${model}/reference-to-video`));
+      for (const e of ref.filter((x) => !finishingOnly(model, x))) {
+        assert.equal(e.sourceUrl, SOURCE(`bytedance/${model}/reference-to-video`));
+      }
     }
     for (const mode of ['video-edit', 'video-extend']) {
       const rows = of('seedance-2.5').filter((e) => e.mode === mode);
-      assert.deepEqual(rows.map((e) => e.when.resolution).sort(), ['1080p', '480p', '720p'], mode);
-      for (const e of rows) assert.equal(e.sourceUrl, SOURCE(`bytedance/seedance-2.5/${mode}`));
+      assert.deepEqual(rows.map((e) => e.when.resolution).sort(), ['1080p', '480p', '4k', '720p'], mode);
+      for (const e of rows.filter((x) => !finishingOnly('seedance-2.5', x))) {
+        assert.equal(e.sourceUrl, SOURCE(`bytedance/seedance-2.5/${mode}`));
+      }
     }
     assert.equal(of('seedance-2.0').filter((e) => e.mode !== '*').length, 0);
   });

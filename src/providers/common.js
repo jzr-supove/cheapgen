@@ -83,7 +83,8 @@ export function videoFields(r, { durationAsString = false, entry } = {}) {
   let duration = r.duration;
   if (r.autoDuration) duration = durationAsString ? 'auto' : -1;
   else if (durationAsString) duration = String(r.duration);
-  const fields = { resolution: r.resolution, duration, aspect_ratio: r.aspectRatio, generate_audio: r.audio };
+  const fields = { resolution: r.resolution, duration, aspect_ratio: r.aspectRatio, generate_audio: r.audio,
+    ...(r.draft ? { draft: true } : {}) };
   // An edited video keeps the input's length and shape; an extension keeps its shape.
   if (r.mode === 'video-edit') {
     delete fields.duration;
@@ -158,11 +159,15 @@ export function imageFields(r, entry, defaultSizeField) {
 export const editImages = (r, entry, imageUrls) =>
   (r.mode === 'image-edit' ? { [entry.edit.field]: imageUrls ?? [] } : {});
 
-/** The provider's model id: its edit id for an edit when it has a separate one. */
-export const modelId = (r, entry) => (r.mode === 'image-edit' ? entry.edit?.id ?? entry.id : entry.id);
+/** The body that finishes a draft: its id, under the provider's name for it, and the resolution. */
+export const finishFields = (r, entry) => ({ [entry.draft.idField]: r.finish.draftId, resolution: r.resolution });
 
-/** "<id>/<suffix>", or the id alone when the entry maps the mode to "". An edit has its own path. */
+/** The provider's model id: its edit id for an edit when it has a separate one, or the one that finishes a draft. */
+export const modelId = (r, entry) => (r.finish ? entry.draft.finishId : r.mode === 'image-edit' ? entry.edit?.id ?? entry.id : entry.id);
+
+/** "<id>/<suffix>", or the id alone when the entry maps the mode to "". An edit, and finishing a draft, have their own path. */
 export function endpointPath(r, entry) {
+  if (r.finish) return entry.draft.finishId;
   if (r.mode === 'image-edit' && entry.edit?.id) return entry.edit.id;
   const suffix = entry.modes?.[r.mode] ?? r.mode;
   return suffix ? `${entry.id}/${suffix}` : entry.id;

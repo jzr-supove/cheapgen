@@ -12,6 +12,9 @@
   so. Files with a `_synthetic` field were built from each provider's docs (the field names the page); replace them with recorded responses.
   Header values such as Higgsfield's `X-Correlation-ID` and `Retry-After` live in `test/helpers/providers.js`, not in the JSON.
   Every URL and field assumption lives in `test/helpers/providers.js` (routes) and these files.
+- `fal/result-draft.json`: the result of a fal draft, which carries the `draft_id` that finishing sends (synthetic).
+  `test/helpers/draft.js` serves it to the draft mode tests, and holds their other assumptions: the finishing URLs and
+  bodies, and frozen seedance-2.5 price rows next to the real `models.json`.
 - `data-live/`: tiny catalog for the Kie live-price and `prices --check` tests: Kie entries with
   `live.kieDescription`, one entry each for the other providers, one stale entry. Don't change
   the numbers without updating `test/kie-live-price.test.js` and `test/prices-check.test.js`.

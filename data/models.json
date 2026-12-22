@@ -592,6 +592,13 @@
       "3:4",
       "21:9"
     ],
+    "draft": {
+      "resolution": "480p",
+      "finishResolutions": [
+        "1080p",
+        "4k"
+      ]
+    },
     "providers": {
       "kie": {
         "id": "bytedance/seedance-2-5",
@@ -622,6 +629,11 @@
             "min": 409600,
             "max": 927408
           }
+        },
+        "draft": {
+          "days": 7,
+          "finishId": "bytedance/seedance-2-5-draft",
+          "idField": "draft_task_id"
         }
       },
       "replicate": {
@@ -677,7 +689,12 @@
           "reference-to-video",
           "video-edit",
           "video-extend"
-        ]
+        ],
+        "draft": {
+          "days": 14,
+          "finishId": "bytedance/seedance-2.5/draft/complete",
+          "idField": "draft_id"
+        }
       },
       "higgsfield": {
         "id": "bytedance/seedance-2.5",
@@ -699,6 +716,11 @@
         },
         "references": {
           "audioAlone": true
+        },
+        "draft": {
+          "days": 7,
+          "finishId": "bytedance/seedance-2.5/finalize-draft",
+          "idField": "draft_id"
         }
       },
       "openrouter": {
@@ -731,6 +753,11 @@
           "fixedFields": {
             "enhance_prompt": false
           }
+        },
+        "draft": {
+          "days": 14,
+          "finishId": "bytedance/seedance-2-5",
+          "idField": "draft_job_id"
         }
       }
     }

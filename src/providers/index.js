@@ -25,6 +25,9 @@ export function supports(catalog, providerId, r) {
   const entry = entryFor(catalog, providerId, r);
   const no = (reason) => ({ ok: false, reason: `${providerId} ${reason}` });
   if (!entry) return no(`doesn't offer ${r.model}`);
+  if (r.draft && !entry.draft) return no(`doesn't make drafts of ${r.model}`);
+  // Only the provider that made a draft is asked to finish it, and it has checked the rest already.
+  if (r.finish) return entry.draft ? { ok: true, entry } : no(`doesn't finish drafts of ${r.model}`);
   if (r.mode === 'image-edit') {
     const why = editProblem(r, entry.edit);
     if (why) return no(why);

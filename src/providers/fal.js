@@ -3,7 +3,7 @@
 // The balance needs a key with billing:usage:read; without it the balance is unknown.
 import { http, describeBody } from '../http.js';
 import { SubmitUnknown } from './errors.js';
-import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, optionFields, endpointPath } from './common.js';
+import { postJob, getJson, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, optionFields, endpointPath, finishFields } from './common.js';
 import { cost } from '../pricing/formulas.js';
 import { pricedRequest, promptFor } from '../request.js';
 
@@ -58,11 +58,13 @@ export default {
   displayName: 'fal',
   envVar: 'FAL_KEY',
   billing: { failedJobCharged: false, validationErrorMayCharge: true },
+  /** A draft is finished by the `draft_id` in its result, not by its request id. */
+  draftIdInResult: true,
 
   buildRequest(r, inputs) {
     const { entry, imageUrls } = inputs;
     // fal names inputs in the prompt as @Image1, @Audio1.
-    const body = r.kind === 'image'
+    const body = r.finish ? finishFields(r, entry) : r.kind === 'image'
       ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls), ...optionFields(r) }
       : { prompt: promptFor(r, 'plain'), ...videoFields(r, { durationAsString: true, entry }),
           ...videoMedia(r, entry, VIDEO_INPUTS, inputs), ...optionFields(r) };
@@ -191,7 +193,7 @@ export default {
     const j = res.json ?? {};
     const outputs = [j.video?.url, j.image?.url, ...(j.images ?? []).map((i) => i?.url), ...(j.videos ?? []).map((v) => v?.url)]
       .filter((u) => typeof u === 'string');
-    return { state: 'succeeded', outputs };
+    return { state: 'succeeded', outputs, ...(typeof j.draft_id === 'string' && j.draft_id ? { draftId: j.draft_id } : {}) };
   },
 
   /** Asks fal to remove a queued request, or to signal a running one to stop. */

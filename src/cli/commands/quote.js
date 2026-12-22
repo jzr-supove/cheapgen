@@ -6,6 +6,7 @@ import { supports } from '../../providers/index.js';
 import { rankCandidates, priceOf, compareQuotes, isEnabled } from '../../router.js';
 import { staleWarnings } from '../../pricing/index.js';
 import { describeRequest, logParams, variantWarning } from '../../request.js';
+import { finishRequest } from '../../drafts.js';
 import { usd, table } from '../output.js';
 import { requestFrom, excludeList, providerFlag } from './shared.js';
 
@@ -39,9 +40,10 @@ export async function quote(app) {
     }
     if (!connected && !app.config.showUnconnected) continue;
     const p = await priceOf(app, id, request);
+    const finishUsd = request.draft ? await finishPrices(app, id, request) : null;
     quotes.push({ provider: id, usd: p.usd, source: p.source, verifiedOn: p.verifiedOn ?? null, ageDays: p.ageDays ?? null,
       connected, enabled: isEnabled(app, id), chosen: id === chosen, ...(p.reason ? { reason: p.reason } : {}),
-      ...(request.variant ? { variant: request.variant.id } : {}) });
+      ...(request.variant ? { variant: request.variant.id } : {}), ...(finishUsd ? { finishUsd } : {}) });
   }
   quotes.sort((a, b) => compareQuotes(a, b, { prefer: app.config.prefer }));
   const warnings = staleWarnings(quotes, { tableFetchedAt: app.priceTableFetchedAt, now: app.io.now() });
@@ -53,6 +55,7 @@ export async function quote(app) {
     `  ${q.provider}`,
     usd(q.usd),
     q.source ? `${q.source} ${q.verifiedOn}` : '',
+    ...(q.finishUsd ? [`finish: ${Object.entries(q.finishUsd).map(([res, x]) => `${res} ${usd(x)}`).join(', ')}`] : []),
     [q.chosen ? '← run would use this' : '', !q.connected ? '(not connected)' : '', q.connected && !q.enabled ? '(disabled)' : '',
       q.variant ? `(${request.variant.label})` : '']
       .filter(Boolean).join(' '),
@@ -64,4 +67,15 @@ export async function quote(app) {
   app.out.result({ model: request.model, mode: request.mode, params: logParams(request), quotes, chosen, warnings,
     ...(unavailable.length ? { unavailable } : {}), ...(note ? { note } : {}) }, text);
   return EXIT.OK;
+}
+
+/** What the provider charges to finish this draft, by resolution. Billed on top of the draft. */
+async function finishPrices(app, id, request) {
+  const prices = {};
+  for (const resolution of app.catalog.models[request.model].draft.finishResolutions) {
+    const finishing = finishRequest(app.catalog, { model: request.model, mode: request.mode, params: logParams(request) },
+      { resolution, job: null, draftId: null });
+    prices[resolution] = (await priceOf(app, id, finishing)).usd;
+  }
+  return prices;
 }
