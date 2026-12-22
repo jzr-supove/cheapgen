@@ -35,6 +35,8 @@ import { variantFor } from './catalog.js';
  * @property {boolean} [autoDuration]  the provider picks the length; priced at the maximum
  * @property {number} [maxDuration]
  * @property {boolean} [audio]
+ * @property {boolean} [draft]        a 480p draft the provider can finish at a higher resolution
+ * @property {{ job: string, draftId: string }} [finish]  finishes this draft (see drafts.js)
  * @property {number} count
  */
 
@@ -99,9 +101,27 @@ const isUrl = (s) => /^https?:\/\//i.test(s);
  * @returns {CanonicalRequest}
  */
 export function buildCanonicalRequest(modelId, flags, catalog, options) {
-  const request = buildRequestWithoutOptions(modelId, flags, catalog, options);
+  const draft = flags.draft ? draftResolution(modelId, flags, catalog) : null;
+  const request = buildRequestWithoutOptions(modelId, draft ? { ...flags, res: draft } : flags, catalog, options);
   const seed = parseSeed(flags.seed);
-  return seed === undefined ? request : Object.freeze({ ...request, seed });
+  if (seed === undefined && !draft) return request;
+  return Object.freeze({ ...request, ...(draft ? { draft: true } : {}), ...(seed === undefined ? {} : { seed }) });
+}
+
+/** The resolution of a --draft request, or null for an unknown model (reported with the other checks). */
+function draftResolution(modelId, flags, catalog) {
+  const model = catalog.models[modelId];
+  if (!model) return null;
+  if (!model.draft) {
+    const having = Object.keys(catalog.models).filter((id) => catalog.models[id].draft);
+    throw usageError(`${modelId} has no drafts${having.length ? `; --draft works with ${having.join(', ')}` : ''}`);
+  }
+  const { resolution, finishResolutions } = model.draft;
+  if (flags.res !== undefined && flags.res !== resolution) {
+    throw usageError(`a draft is always ${resolution}: leave out --res ${flags.res}. Finishing the draft makes it `
+      + `${finishResolutions.join(' or ')}.`);
+  }
+  return resolution;
 }
 
 /** The largest seed taken: every provider that documents a seed takes a 32-bit signed integer. */
@@ -549,12 +569,19 @@ export function logParams(request) {
     audio: request.audio,
     ...(request.image ? { image: true } : {}),
     ...(request.lastImage ? { lastImage: true } : {}),
-    ...(request.mode === REFERENCE_MODE ? { refImages: request.refImages.length, refAudio: request.refAudio.length } : {}),
+    ...(request.refImages ? { refImages: request.refImages.length, refAudio: request.refAudio.length } : {}),
     ...(request.refVideos ? { refVideos: request.refVideos.length } : {}),
     ...(request.sourceVideo ? { sourceVideo: true } : {}),
-    ...(request.videoInput ? { inputSeconds: request.inputSeconds === null ? null : Math.round(request.inputSeconds * 10) / 10 } : {}),
+    ...(request.videoInput ? { inputSeconds: loggedSeconds(request) } : {}),
+    ...(request.draft ? { draft: true } : {}),
+    ...(request.finish ? { draftJob: request.finish.job } : {}),
     ...seed,
   };
+}
+
+/** The input videos' length for the log. A draft's is exact, because finishing the draft is priced from it. */
+function loggedSeconds({ inputSeconds, draft, finish }) {
+  return inputSeconds === null || draft || finish ? inputSeconds : Math.round(inputSeconds * 10) / 10;
 }
 
 /** "12.0s" for a known length, "length unknown" otherwise. */
@@ -575,9 +602,12 @@ function describeInputs(r) {
 
 /** A one-line description, e.g. "seedance-2.0-mini · text-to-video · 480p · 5s · 16:9 · audio on". */
 export function describeRequest(r) {
-  const line = describeWithoutOptions(r);
-  return r.seed === undefined ? line : `${line} · seed ${r.seed}`;
+  if (r.finish) return `${r.model} · finish draft ${r.finish.job} · ${r.resolution}${describeLength(r)}`;
+  return [describeWithoutOptions(r), ...(r.seed === undefined ? [] : [`seed ${r.seed}`]), ...(r.draft ? ['draft'] : [])].join(' · ');
 }
+
+const describeLength = (r) => (r.autoDuration ? ` · auto (up to ${r.maxDuration}s)`
+  : typeof r.duration === 'number' ? ` · ${r.duration}s` : '');
 
 function describeWithoutOptions(r) {
   if (r.kind === 'image') {

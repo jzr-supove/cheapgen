@@ -66,6 +66,8 @@ Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
   and 2.6 models.
 - `--extend-video FILE|URL`: video only: a video to continue; `--duration` is the length of the
   new part. Neither edit nor extend combines with other inputs.
+- `--draft`: `seedance-2.5` only, always 480p: a draft that the same provider can later turn into the
+  same shot at 1080p or 4k. See [Drafts](#drafts).
 - `--seed N`: a seed, to repeat a result. Only providers that take a seed for the model are
   used: Replicate, OpenRouter and Krea for Seedance, fal for Seedance 2.5 and 2.6 with references,
   Replicate, WaveSpeed and fal for FLUX 2 Pro, fal for Nano Banana. It can rule out the cheapest
@@ -115,6 +117,21 @@ Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
    `job` id, and what it cost: `actualUsd` (the charge) if present, otherwise the estimate.
 4. Long video jobs: run without `--wait`, tell the user the job id, and later run
    `cheapgen wait <job> --json`.
+
+## Drafts
+
+Offer a draft when the user wants 1080p or 4k from `seedance-2.5` and expects to try more than once.
+A draft costs the same as any 480p video, and finishing it is billed on top at the full 1080p or 4k
+price, so for a single try it costs more, not less. Say so.
+
+1. `cheapgen quote seedance-2.5 [params] --draft --json`: `finishUsd` in each quote is the price of
+   finishing there. Tell the user both prices.
+2. After a yes: `cheapgen run seedance-2.5 --prompt '...' [params] --draft --wait --json`. Show the
+   user the draft and give them the `job` id and `draft.finishBefore`, the time limit.
+3. If they like it: `cheapgen finish <job> --res 1080p --dry-run --json` (or `4k`) for the price, and
+   after another yes (rule 2) `cheapgen finish <job> --res 1080p --wait --json`. It takes no prompt,
+   inputs or length: they come from the draft. To change any of them, make a new draft.
+4. A warning that the draft was already finished means it would be billed again. Ask first.
 
 ## Exit codes
 

@@ -36,7 +36,7 @@ export function joinJobs(lines) {
     if (!l?.job) continue;
     const j = jobs.get(l.job) ?? { job: l.job, actualUsd: null };
     if (l.event === 'submitted') {
-      Object.assign(j, { provider: l.provider ?? l.job.split(':')[0], model: l.model, params: l.params,
+      Object.assign(j, { provider: l.provider ?? l.job.split(':')[0], model: l.model, mode: l.mode, params: l.params,
         estimateUsd: l.estimateUsd ?? null, priceSource: l.priceSource ?? null, submittedAt: l.at, meta: l.meta });
     } else if (l.event === 'finished') {
       Object.assign(j, { state: l.state, finishedAt: l.at, files: l.files ?? [] });

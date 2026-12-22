@@ -1,12 +1,13 @@
 import { quote } from './quote.js';
 import { run } from './run.js';
+import { finish } from './finish.js';
 import { status, wait, cancel } from './jobs.js';
 import { providers, models, spend, prices } from './info.js';
 import { config } from './config.js';
 import { skill } from './skill.js';
 import { mcp } from './mcp.js';
 
-export const COMMANDS = { providers, models, quote, run, status, wait, cancel, spend, prices, config, skill, mcp };
+export const COMMANDS = { providers, models, quote, run, finish, status, wait, cancel, spend, prices, config, skill, mcp };
 
 export const HELP = `cheapgen: send each AI video or image request to the cheapest connected provider.
 
@@ -15,6 +16,8 @@ Usage:
   cheapgen models [--search TEXT]    list the supported models
   cheapgen quote <model> [params]    price a request on every provider
   cheapgen run <model> --prompt TEXT [params] [options]
+  cheapgen finish <job> [--res 1080p|4k] [options]
+                                     turn a draft into a full-quality video
   cheapgen status <job>              check a job (job ids look like kie:task_123)
   cheapgen cancel <job>              stop a job (Replicate, fal; Higgsfield while queued)
   cheapgen wait <job>                wait for a job, then download it
@@ -54,10 +57,12 @@ Parameters:
                                               default when editing an image)
   --audio | --no-audio (default on)           --allow-auto-duration (accept the maximum cost)
   --seed N           repeat a result; only providers that take a seed for the model are used
+  --draft            seedance-2.5: a 480p draft that \`cheapgen finish <job>\` can turn into the same
+                     video at 1080p or 4k, on the same provider (Kie, fal, Higgsfield or Krea)
   1080p and 4k on seedance-2.0-mini, -fast and seedance-2.5-flash are WaveSpeed's upscaled 720p,
   off by default. Allow them with: cheapgen config set allowVariants true
 
-Run options:
+Run options (finish takes them too, except --provider and --exclude):
   --provider ID      use this provider only     --exclude ID   skip a provider for this run
   --max-cost USD     cost limit for this run     --yes          start even if over the limit
   --dry-run          show the request and estimate, send nothing

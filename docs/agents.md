@@ -102,9 +102,9 @@ on to the servers it starts.
 
 ### Tools
 
-It has eight tools: `models`, `providers`, `quote`, `run`, `job_status`, `cancel_job`, `wait_job` and `spend`.
+It has nine tools: `models`, `providers`, `quote`, `quote_finish`, `run`, `job_status`, `cancel_job`, `wait_job` and `spend`.
 
-- **`run` only takes a quote.** The agent calls `quote` first, and `run` starts exactly the
+- **`run` only takes a quote.** The agent calls `quote` first (or `quote_finish`, to finish a [draft](drafts.md)), and `run` starts exactly the
   request that was priced. A quote lasts 10 minutes and starts one job. If the price went up
   since the quote, `run` stops and asks for a new quote.
 - **The cost limit stays yours.** No tool can raise it. Above the limit, apps that support it ask

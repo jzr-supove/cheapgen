@@ -37,6 +37,8 @@ cheapgen run seedance-2.5 --prompt "make the car red" --edit-video drive.mp4 --w
 cheapgen run seedance-2.5 --prompt "the car drives into the sunset" --extend-video drive.mp4 --duration 5 --wait
 ```
 
+To try a shot cheaply first, add `--draft`; see [Drafts](drafts.md).
+
 With a first frame and no `--aspect`, most providers make the video the shape of the image. Krea
 can't, so it is used for a first frame only when you give `--aspect`.
 

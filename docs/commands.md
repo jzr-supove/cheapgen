@@ -11,6 +11,7 @@ page. Add `--json` to any command for scripts.
 | `cheapgen models [--search TEXT]` | Lists the models, their resolutions or sizes, and who offers them |
 | `cheapgen quote <model> [parameters]` | Prices a request on every provider. Sends nothing to generate |
 | `cheapgen run <model> --prompt TEXT [parameters] [options]` | Sends the request to the cheapest provider |
+| `cheapgen finish <job> [--res 1080p\|4k] [options]` | Turns a finished draft into a full-quality video, see [Drafts](drafts.md) |
 | `cheapgen status <job>` | Checks a job |
 | `cheapgen wait <job>` | Waits for a job, then downloads the result |
 | `cheapgen cancel <job>` | Stops a job: on Replicate, fal and Krea, or on Higgsfield while it is queued |
@@ -68,6 +69,7 @@ These describe what to generate. `quote` and `run` take the same ones.
 | `--edit-video FILE\|URL` | Video: a video to edit | |
 | `--extend-video FILE\|URL` | Video: a video to extend by `--duration` seconds | |
 | `--input-seconds SECONDS` | The total length of input videos given as URLs, for the price | |
+| `--draft` | Video: a 480p draft that `cheapgen finish` can turn into 1080p or 4k (`seedance-2.5`), see [Drafts](drafts.md) | off |
 | `--seed N` | A seed (0 to 2147483647), to repeat a result. Only providers that take one are used | |
 | `--allow-auto-duration` | Allows `--duration auto`, where the provider picks the length. The price then assumes the longest video | off |
 
@@ -75,6 +77,8 @@ Input files are covered in [Editing images](image-editing.md) and
 [Video from frames, references and other videos](video-inputs.md).
 
 ## Run options
+
+`finish` takes the same options except `--provider` and `--exclude`.
 
 | Option | Meaning |
 |---|---|

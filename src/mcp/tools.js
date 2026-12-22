@@ -46,6 +46,9 @@ const REQUEST_PROPERTIES = {
   audio: { type: 'boolean', description: 'Generate audio with the video (models that support it). Default true.' },
   seed: { type: 'integer', minimum: 0, maximum: 2147483647, description: 'A seed, to repeat a result. Only providers that '
     + 'take a seed for the model are used (none on Kie or Higgsfield), so it can make a request more expensive or impossible.' },
+  draft: { type: 'boolean', description: 'seedance-2.5 only. Makes a 480p draft that the same provider can later finish as the '
+    + 'same video at 1080p or 4k (`quote_finish`). A draft costs the same as any 480p video and finishing is billed on top, at the '
+    + 'full price, so it saves money only when the user expects several tries. Leave out `resolution`.' },
   provider: str('Use only this provider: kie, replicate, wavespeed, fal, higgsfield, openrouter or krea.'),
   exclude: { type: 'array', items: { type: 'string' }, description: 'Providers to skip.' },
 };
@@ -76,12 +79,24 @@ export const TOOL_DEFINITIONS = [
     annotations: { title: 'Price a generation', ...READ_ONLY },
   },
   {
+    name: 'quote_finish',
+    title: 'Price finishing a draft',
+    description: 'Prices turning a finished draft into the same video at 1080p or 4k, on the provider that made it. Spends nothing. '
+      + 'Returns a quoteId, valid for 10 minutes, that `run` needs. Tell the user the price before running. The prompt, inputs, '
+      + 'length, shape and sound come from the draft.',
+    inputSchema: closed({
+      job: str('Job id of a draft that succeeded, from a `run` whose quote had `draft: true`.'),
+      resolution: str('1080p or 4k. Default 1080p.'),
+    }, ['job']),
+    annotations: { title: 'Price finishing a draft', ...READ_ONLY },
+  },
+  {
     name: 'run',
     title: 'Start a generation (spends money)',
     description: 'Starts the generation priced by a quote, on the cheapest provider. This spends the user\'s money (provider credits, '
       + 'in USD). Call it only after the user agreed to the quoted price. Above the user\'s cost limit the user is asked to confirm. '
       + 'Returns a job id at once; use `wait_job` for the result. Never call it again after an unknown_outcome error.',
-    inputSchema: closed({ quoteId: str('The quoteId returned by `quote`.') }, ['quoteId']),
+    inputSchema: closed({ quoteId: str('The quoteId returned by `quote` or `quote_finish`.') }, ['quoteId']),
     annotations: { title: 'Start a generation', readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   },
   {
@@ -181,6 +196,7 @@ function requestArgs(a) {
   opt('--aspect', a.aspect);
   if (a.audio !== undefined) args.push(a.audio ? '--audio' : '--no-audio');
   opt('--seed', a.seed);
+  if (a.draft) args.push('--draft');
   opt('--provider', a.provider);
   for (const id of a.exclude ?? []) args.push('--exclude', id);
   return args;
@@ -277,18 +293,33 @@ const HANDLERS = {
     const args = requestArgs(a);
     const r = await cli(ctx.io, ['quote', ...args]);
     if (r.code !== 0) return fromCli(r);
-    const now = ctx.io.now().getTime();
-    const quoteId = `q_${crypto.randomBytes(12).toString('base64url')}`;
     const chosen = r.json.quotes?.find((q) => q.chosen) ?? null;
-    ctx.state.quotes.set(quoteId, {
-      args, hasPrompt: typeof a.prompt === 'string' && a.prompt.trim() !== '',
-      params: r.json.params ?? null, createdAt: now, used: false, usd: chosen?.usd ?? null,
-    });
-    return result({ ...r.json, quoteId, expiresAt: new Date(now + QUOTE_TTL_MS).toISOString() }, { notes: r.notes });
+    const quote = keepQuote(ctx, { args: ['run', ...args], model: a.model, params: r.json.params ?? null, usd: chosen?.usd ?? null,
+      hasPrompt: typeof a.prompt === 'string' && a.prompt.trim() !== '' });
+    return result({ ...r.json, ...quote }, { notes: r.notes });
+  },
+
+  async quote_finish(ctx, a) {
+    const args = ['finish', a.job, ...(a.resolution === undefined ? [] : ['--res', a.resolution])];
+    const r = await cli(ctx.io, [...args, '--dry-run']);
+    if (r.code !== 0) return fromCli(r);
+    const { provider, model, params, estimateUsd, priceSource, verifiedOn, limitUsd, overLimit, needsConfirmation } = r.json;
+    // The prompt comes from the draft.
+    const quote = keepQuote(ctx, { args, model, params, usd: estimateUsd, hasPrompt: true });
+    return result({ job: a.job, provider, model, params, estimateUsd, priceSource, verifiedOn, limitUsd, overLimit, needsConfirmation,
+      ...quote }, { notes: r.notes });
   },
 
   run: runQuote,
 };
+
+/** Keeps a priced command for `run`: `args` is the CLI command that starts it. Returns the quote's id and expiry. */
+function keepQuote(ctx, quote) {
+  const now = ctx.io.now().getTime();
+  const quoteId = `q_${crypto.randomBytes(12).toString('base64url')}`;
+  ctx.state.quotes.set(quoteId, { ...quote, createdAt: now, used: false });
+  return { quoteId, expiresAt: new Date(now + QUOTE_TTL_MS).toISOString() };
+}
 
 /** Calls one tool. Unknown tools and a missing name are JSON-RPC errors; bad arguments are tool errors. */
 export async function callTool(ctx, params, call) {
@@ -323,7 +354,7 @@ async function runQuote(ctx, a, params, call) {
   if (!q.hasPrompt) return failure('needs_prompt', 'This quote has no prompt. Call `quote` again with a prompt.');
 
   // Price it again: live prices and balances can change after the quote.
-  const dry = await cli(ctx.io, ['run', ...q.args, '--dry-run']);
+  const dry = await cli(ctx.io, [...q.args, '--dry-run']);
   if (dry.code !== 0) return fromCli(dry);
   const d = dry.json;
   if (q.usd !== null && d.estimateUsd !== null && d.estimateUsd > q.usd + 1e-9) {
@@ -332,7 +363,7 @@ async function runQuote(ctx, a, params, call) {
   }
   if (!d.needsConfirmation) return submit(ctx, q, []);
 
-  const what = `${fmtUsd(d.estimateUsd)} on ${d.provider} for ${q.args[0]} (${describeRequest(q.params)})`;
+  const what = `${fmtUsd(d.estimateUsd)} on ${d.provider} for ${q.model} (${describeRequest(q.params)})`;
   const why = d.estimateUsd === null ? 'Its price is unknown.' : `That is over your cost limit of ${fmtUsd(d.limitUsd)}.`;
   const overrideArgs = ['--yes', ...(d.estimateUsd === null ? [] : ['--max-cost', String(d.estimateUsd)])];
   const elicitation = {
@@ -385,7 +416,7 @@ const declined = () => failure('declined', 'The run was not confirmed, so nothin
 
 async function submit(ctx, q, extra) {
   q.used = true;
-  const r = await cli(ctx.io, ['run', ...q.args, ...extra]);
+  const r = await cli(ctx.io, [...q.args, ...extra]);
   // A clean refusal before anything was sent leaves the quote usable. A submit, an unknown
   // outcome (exit 5) or an unexpected error uses it up, so it can never be charged twice.
   if ([2, 3, 4].includes(r.code)) q.used = false;

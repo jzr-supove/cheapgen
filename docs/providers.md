@@ -131,6 +131,8 @@ cheapgen is an early version. This is what has been run for real, as of 2026-12-
   since. Reference videos, edit and extend on Kie were built from its docs.
 - **Seedance 2.6, Nano Banana 3 and Seedream 5 Flash** haven't been run on any provider. They were
   added from the providers' docs on 2026-12-22.
+- **Drafts** (Seedance 2.5) haven't been made or finished on any provider yet. They were built from
+  the providers' docs on 2026-12-22.
 - **OpenRouter and Krea** have not been run with a real key. Their requests, prices and
   answers were built from their docs on 2026-12-21; the first real runs may turn up differences.
 - **fal** has been tried only for prices, balance and errors. Its generation requests were built

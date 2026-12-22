@@ -5,7 +5,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { http, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { postJob, getJson, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, modelId } from './common.js';
+import { postJob, getJson, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, modelId, finishFields } from './common.js';
 import { loadKiePriceList, kieUnitPrice, USD_PER_CREDIT } from './kie-price-list.js';
 import { cost } from '../pricing/formulas.js';
 import { pricedRequest, promptFor } from '../request.js';
@@ -55,7 +55,7 @@ export default {
   buildRequest(r, inputs) {
     const { entry, imageUrls } = inputs;
     // Kie documents no way to name an input in the prompt; it gets the plain "@Image1" form.
-    const input = r.kind === 'image'
+    const input = r.finish ? finishFields(r, entry) : r.kind === 'image'
       ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) }
       : { prompt: promptFor(r, 'plain'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
     return { method: 'POST', url: `${BASE}/api/v1/jobs/createTask`, body: { model: modelId(r, entry), input } };

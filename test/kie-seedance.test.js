@@ -45,7 +45,9 @@ describe('data/models.json: Kie on the Seedance models', () => {
       const providers = realCatalog.models[model]?.providers;
       assert.ok(providers, `${model} is in the catalog`);
       assert.equal(Object.keys(providers)[0], 'kie');
-      assert.deepEqual(providers.kie, { id: KIE_IDS[model], ...ENTRIES[model] });
+      const draft = model === 'seedance-2.5'
+        ? { draft: { days: 7, finishId: 'bytedance/seedance-2-5-draft', idField: 'draft_task_id' } } : {};
+      assert.deepEqual(providers.kie, { id: KIE_IDS[model], ...ENTRIES[model], ...draft });
     });
   }
 });

@@ -6,6 +6,7 @@ import { ADAPTERS } from '../../providers/index.js';
 import { ctxFor, connectedIds, noKeysError, notConnectedError, isEnabled } from '../../router.js';
 import { parseJobId, waitForJob, downloadOutputs, TIMEOUT_MS } from '../../jobs.js';
 import { appendSpend, findJob } from '../../spend-log.js';
+import { draftEntry, finishBefore, finishHint } from '../../drafts.js';
 import { usd } from '../output.js';
 import { noExtraArgs, timeoutFlag } from './shared.js';
 
@@ -17,7 +18,7 @@ export function downloadDirFrom(app) {
   return path.resolve(app.io.cwd, app.flags.download ?? 'cheapgen-out');
 }
 
-function requireProvider(app, id) {
+export function requireProvider(app, id) {
   if (connectedIds(app).length === 0) throw noKeysError();
   if (!app.keys[id]) throw notConnectedError(id);
   if (!isEnabled(app, id)) {
@@ -73,18 +74,22 @@ export function describeFinished(job, done) {
   return lines.join('\n');
 }
 
+/** One status check. Throws when the provider can't be read. */
+export async function readStatus(app, { job, provider, nativeId, meta }) {
+  try {
+    return await ADAPTERS[provider].status(nativeId, ctxFor(app, provider), meta);
+  } catch (err) {
+    throw new CliError(EXIT.BUG, 'status', `couldn't read the status of ${job}: ${err.message}`, { provider, job });
+  }
+}
+
 export async function status(app) {
   noExtraArgs(app, 1, 'cheapgen status <job>');
   const job = app.args[0];
   const { provider, nativeId } = parseJobId(job);
   requireProvider(app, provider);
   const record = findJob(app.io.homedir, job);
-  let s;
-  try {
-    s = await ADAPTERS[provider].status(nativeId, ctxFor(app, provider), record?.meta);
-  } catch (err) {
-    throw new CliError(EXIT.BUG, 'status', `couldn't read the status of ${job}: ${err.message}`, { provider, job });
-  }
+  const { draftId, ...s } = await readStatus(app, { job, provider, nativeId, meta: record?.meta });
   const text = [`${job}: ${s.state}`, ...s.outputs.map((u) => `  ${u}`), ...(s.error ? [`  ${s.error.message}`] : []),
     ...(s.actualUsd === undefined ? [] : [describeCharge(s)])].join('\n');
   app.out.result({ job, provider, ...s }, text);
@@ -127,6 +132,9 @@ export async function wait(app) {
   if (done.state !== 'succeeded') {
     throw new CliError(EXIT.JOB_FAILED, 'job_failed', describeFinished(job, done), { provider, job });
   }
-  app.out.result({ job, provider, ...done }, describeFinished(job, done));
+  const draft = record?.params?.draft && record.submittedAt ? draftEntry(app.catalog, provider, record.model) : undefined;
+  const before = draft && finishBefore(draft, record.submittedAt);
+  app.out.result({ job, provider, ...done, ...(before ? { draft: { finishBefore: before } } : {}) },
+    `${describeFinished(job, done)}${before ? `\n${finishHint(job, before)}` : ''}`);
   return EXIT.OK;
 }

@@ -8,7 +8,7 @@
 // `audioAlways`), so the field isn't sent for them.
 import { http, describeBody } from '../http.js';
 import { SubmitUnknown } from './errors.js';
-import { postJob, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, optionFields } from './common.js';
+import { postJob, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, optionFields, finishFields } from './common.js';
 import { promptFor } from '../request.js';
 
 const BASE = 'https://api.krea.ai';
@@ -25,6 +25,7 @@ const VIDEO_INPUTS = { first: 'start_image', last: 'end_image', refImages: 'refe
 
 /** Krea documents no way to name an input in the prompt; it gets the plain "@Image1" form. */
 function body(r, entry, inputs = {}) {
+  if (r.finish) return finishFields(r, entry);
   const fields = videoFields(r, { entry });
   if (entry.audioAlways) delete fields.generate_audio;
   return { prompt: promptFor(r, 'plain'), ...fields, ...videoMedia(r, entry, VIDEO_INPUTS, inputs), ...optionFields(r),

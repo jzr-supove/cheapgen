@@ -9,7 +9,7 @@
 import { randomUUID } from 'node:crypto';
 import { http, NetworkError, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { SUBMIT_TIMEOUT_MS, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, endpointPath } from './common.js';
+import { SUBMIT_TIMEOUT_MS, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, endpointPath, finishFields } from './common.js';
 import { pricedRequest, promptFor } from '../request.js';
 
 const BASE = 'https://api.higgsfield.ai';
@@ -32,6 +32,7 @@ const VIDEO_INPUTS = { first: 'image_url', last: 'end_image_url', refImages: 'im
 
 /** Higgsfield documents no way to name an input in the prompt; it gets the plain "@Image1" form. */
 function body(r, entry, inputs = {}) {
+  if (r.finish) return finishFields(r, entry);
   const text = r.kind === 'image' ? r.prompt : promptFor(r, 'plain');
   const prompt = typeof text === 'string' && text.trim() ? { prompt: text } : {};
   if (r.kind === 'image') return { ...prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, inputs.imageUrls) };
@@ -137,8 +138,10 @@ export default {
    */
   async livePrice(r, ctx, { entry }) {
     // Editing and extending are priced from the table: their estimate answers haven't been seen.
-    if (r.mode === 'video-edit' || r.mode === 'video-extend') return null;
-    let req = pricedRequest(r);
+    // Finishing a draft is priced from the table too: its endpoint has no estimate on record.
+    if (r.finish || r.mode === 'video-edit' || r.mode === 'video-extend') return null;
+    // A draft costs the same as any 480p video.
+    let req = { ...pricedRequest(r), draft: undefined };
     if (req.mode === 'image-to-video') {
       req = { ...req, mode: 'text-to-video', image: undefined, imageIsLocal: false, lastImage: undefined };
     }

@@ -112,6 +112,7 @@ Start from `cheapgen run <model> --prompt "..."` and add:
 | A video from reference images and audio | `--ref-image hero.png --ref-audio voice.wav` | [Video inputs](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md) |
 | A video from a reference video | `--ref-video dance.mp4` | [Video inputs](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md) |
 | An edited video, or a longer one | `--edit-video drive.mp4`, or `--extend-video drive.mp4 --duration 5` | [Video inputs](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md) |
+| A cheap 480p draft to finish at 1080p or 4k | `--draft`, then `cheapgen finish <job>` | [Drafts](https://github.com/jzr-supove/cheapgen/blob/main/docs/drafts.md) |
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/video-inputs.svg" alt="Three ways to steer a video: a first frame, a first and a last frame, or reference images and audio" width="100%">
@@ -207,6 +208,7 @@ has the full notes.
 - [Commands](https://github.com/jzr-supove/cheapgen/blob/main/docs/commands.md): every command and option, exit codes
 - [Editing images](https://github.com/jzr-supove/cheapgen/blob/main/docs/image-editing.md): edit one picture or combine several
 - [Video from frames and references](https://github.com/jzr-supove/cheapgen/blob/main/docs/video-inputs.md): first frame, last frame, reference images and audio
+- [Drafts](https://github.com/jzr-supove/cheapgen/blob/main/docs/drafts.md): a cheap 480p preview, finished at 1080p or 4k
 - [Configuration](https://github.com/jzr-supove/cheapgen/blob/main/docs/configuration.md): every setting
 - [Use with AI agents](https://github.com/jzr-supove/cheapgen/blob/main/docs/agents.md): the skill, the plugins and the MCP server
 

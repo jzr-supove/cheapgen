@@ -60,7 +60,8 @@ export function cacheKey(providerId, r) {
     ...(r.images ? [`in${r.images.length}`, r.inputPixels ?? '?', r.effectiveAspect ?? '?',
       r.images.map((i) => (i.isLocal ? `${i.width}x${i.height}` : 'url')).join(',')] : []),
     ...(r.videoInput ? [`v${r.refVideos?.length ?? 1}`, r.inputSeconds ?? '?',
-      (r.refVideos ?? [r.sourceVideo]).map((v) => v.seconds ?? 'url').join(',')] : [])].join('|');
+      (r.refVideos ?? (r.sourceVideo ? [r.sourceVideo] : [])).map((v) => v.seconds ?? 'url').join(',')] : []),
+    ...(r.finish ? ['finish'] : [])].join('|');
 }
 
 /**

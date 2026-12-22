@@ -9,6 +9,7 @@ import { TIMEOUT_MS } from '../../jobs.js';
 import { appendSpend } from '../../spend-log.js';
 import { describeRequest, logParams, variantWarning } from '../../request.js';
 import { IMAGE_MIME, AUDIO_MIME, VIDEO_MIME } from '../../media.js';
+import { finishBefore, finishHint } from '../../drafts.js';
 import { usd } from '../output.js';
 import { requestFrom, excludeList, providerFlag, maxCostFlag, timeoutFlag } from './shared.js';
 import { finishJob, describeFinished, downloadDirFrom } from './jobs.js';
@@ -18,15 +19,26 @@ const EPS = 1e-9;
 export const HEVC_NOTE = '4k video comes as 10-bit H.265/HEVC, which some players can\'t play. VLC and mpv can.';
 
 export async function run(app) {
-  const { flags, out } = app;
   const request = requestFrom(app, { requirePrompt: true });
   const provider = providerFlag(app);
   const exclude = excludeList(app);
-  const limit = maxCostFlag(app) ?? app.config.maxCostPerRun;
-  const downloadDir = downloadDirFrom(app);
-  const timeoutMs = timeoutFlag(app) ?? TIMEOUT_MS[request.kind];
-
+  const options = launchOptions(app, request.kind);
   const { ranked, pinned } = await rankCandidates(app, request, { provider, exclude });
+  return launch(app, request, ranked, { ...options, pinned });
+}
+
+/** The flags `run` and `finish` share, checked before anything is sent. */
+export function launchOptions(app, kind) {
+  return { limit: maxCostFlag(app) ?? app.config.maxCostPerRun, downloadDir: downloadDirFrom(app),
+    timeoutMs: timeoutFlag(app) ?? TIMEOUT_MS[kind] };
+}
+
+/**
+ * Sends `request` to the first provider in `ranked` that takes it: checks the cost limit, submits
+ * with fallback, logs the spend, and waits and downloads with --wait. Used by `run` and `finish`.
+ */
+export async function launch(app, request, ranked, { limit, downloadDir, timeoutMs, pinned }) {
+  const { flags, out } = app;
   // The codec note describes ByteDance's own 4k; a provider's upscaled variant may differ.
   if (request.kind === 'video' && request.resolution === '4k' && !request.variant) out.notice(`Note: ${HEVC_NOTE}`);
   if (request.variant) out.warn(variantWarning(request));
@@ -65,8 +77,9 @@ export async function run(app) {
       if (err instanceof SubmitRejected) {
         lastRejection = { provider: c.provider, message: err.message };
         if (pinned) {
-          throw new CliError(EXIT.NO_PROVIDER, 'rejected', `${c.provider} rejected the job (${err.message}). It was chosen `
-            + 'explicitly, so no other provider was tried.', { provider: c.provider });
+          throw new CliError(EXIT.NO_PROVIDER, 'rejected', `${c.provider} rejected the job (${err.message}). ${request.finish
+            ? 'Only the provider that made a draft can finish it' : 'It was chosen explicitly'}, so no other provider was tried.`,
+          { provider: c.provider });
         }
         const next = ranked[i + 1];
         out.notice(`${c.provider} rejected the job (${err.message})${next ? `; trying ${next.provider}` : ''}.`);
@@ -84,15 +97,19 @@ export async function run(app) {
     }
 
     const job = `${c.provider}:${accepted.nativeId}`;
-    appendSpend(app, { event: 'submitted', job, provider: c.provider, model: request.model, mode: request.mode,
+    const at = app.io.now().toISOString();
+    const before = request.draft ? finishBefore(c.entry.draft, at) : null;
+    const hint = before ? `\n${finishHint(job, before)}` : '';
+    appendSpend(app, { at, event: 'submitted', job, provider: c.provider, model: request.model, mode: request.mode,
       params: logParams(request), estimateUsd: c.usd, priceSource: c.source, ...(accepted.meta ? { meta: accepted.meta } : {}) });
     const base = { job, provider: c.provider, model: request.model, estimateUsd: c.usd, priceSource: c.source,
-      verifiedOn: c.verifiedOn, ...(request.variant ? { variant: request.variant.id } : {}) };
+      verifiedOn: c.verifiedOn, ...(request.variant ? { variant: request.variant.id } : {}),
+      ...(before ? { draft: { finishBefore: before } } : {}), ...(request.finish ? { draftJob: request.finish.job } : {}) };
 
     if (!flags.wait) {
       out.result({ ...base, state: 'submitted' }, `Submitted to ${c.provider}: ${job}\n`
         + `Estimate: ${usd(c.usd)}${c.source ? ` (${c.source} price, ${c.verifiedOn})` : ''}\n`
-        + `Check it with: cheapgen wait ${job}`);
+        + `Check it with: cheapgen wait ${job}${hint}`);
       return EXIT.OK;
     }
 
@@ -100,7 +117,7 @@ export async function run(app) {
     const done = await finishJob(app, { job, provider: c.provider, nativeId: accepted.nativeId, meta: accepted.meta,
       kind: request.kind, model: request.model, downloadDir, timeoutMs });
     if (done.state === 'succeeded') {
-      out.result({ ...base, ...done }, `${describeFinished(job, done)}\nEstimate: ${usd(c.usd)}`);
+      out.result({ ...base, ...done }, `${describeFinished(job, done)}\nEstimate: ${usd(c.usd)}${hint}`);
       return EXIT.OK;
     }
 
@@ -130,6 +147,7 @@ export async function run(app) {
  * in the order given, and URLs are passed through.
  */
 async function sendInputs(request, adapter, ctx) {
+  if (request.finish) return {}; // the draft has its inputs
   // One at a time, so the provider receives the files in the order given. A file whose type was
   // read from its bytes is uploaded as that type, whatever its name says.
   const send = async (files) => {
@@ -177,6 +195,8 @@ function dryRun(app, request, ranked, { limit, overLimit }) {
   ].join('\n');
   app.out.result({ dryRun: true, provider: first.provider, estimateUsd: first.usd, priceSource: first.source,
     verifiedOn: first.verifiedOn, limitUsd: limit, overLimit, needsConfirmation: overLimit || first.usd === null,
-    ...(request.variant ? { variant: request.variant.id } : {}), request: built, fallbacks }, text);
+    ...(request.variant ? { variant: request.variant.id } : {}),
+    ...(request.finish ? { draftJob: request.finish.job, model: request.model, params: logParams(request) } : {}),
+    request: built, fallbacks }, text);
   return EXIT.OK;
 }

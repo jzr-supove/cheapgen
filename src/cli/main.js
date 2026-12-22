@@ -12,7 +12,7 @@ import { readSecret } from './prompt.js';
 import { COMMANDS, HELP } from './commands/index.js';
 
 /** The commands that price a request, and so use the daily price updates. */
-const PRICED_COMMANDS = new Set(['quote', 'run', 'prices']);
+const PRICED_COMMANDS = new Set(['quote', 'run', 'finish', 'prices']);
 
 const OPTIONS = {
   prompt: { type: 'string' },
@@ -25,6 +25,7 @@ const OPTIONS = {
   'extend-video': { type: 'string', multiple: true },
   'input-seconds': { type: 'string' },
   seed: { type: 'string' },
+  draft: { type: 'boolean' },
   res: { type: 'string' },
   size: { type: 'string' },
   duration: { type: 'string' },

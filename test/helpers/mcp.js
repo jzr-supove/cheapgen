@@ -17,7 +17,7 @@ export const META = {
   server: 'io.modelcontextprotocol/serverInfo',
 };
 
-export const TOOL_NAMES = ['models', 'providers', 'quote', 'run', 'job_status', 'cancel_job', 'wait_job', 'spend'];
+export const TOOL_NAMES = ['models', 'providers', 'quote', 'quote_finish', 'run', 'job_status', 'cancel_job', 'wait_job', 'spend'];
 
 /** The injected io the CLI (and the MCP server) run with, backed by a harness environment. */
 export function buildIo(e, opts = {}) {
