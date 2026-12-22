@@ -9,8 +9,9 @@
 //   text-to-video request for the same settings, plus the media arrays (as the reference tests for
 //   images and audio do): the text-to-video fields, `duration` and `aspect_ratio` included.
 // - An edit or extend request is compared as a whole: prompt, resolution, generate_audio, the video
-//   field, `task` on fal, and `duration` on an extend. Nothing else is sent. The value of
-//   `duration` has the type the provider's own text-to-video request gives it (a string on fal).
+//   field, `task` on fal, `duration` on an extend, and on Kie the entry's task type, the adaptive
+//   ratio and (on an edit) duration -1. Nothing else is sent. The value of `duration` has the type
+//   the provider's own text-to-video request gives it (a string on fal).
 // - A provider that can't take a request is shown by `quote` in `unavailable` with a reason that
 //   names the mode (it has to say "edit" or "extend"), or by exit 3 "unsupported" when pinned.
 // - The size limits are tested with sizes that are over, or under, whether MB means 10^6 or 2^20
@@ -24,7 +25,6 @@ import { VIDEO_MODELS, PAIRS, carriers, idOf, is25, REF_FIELDS, referenceUrl, na
 import { mp4Bytes, movBytes, writeVideo, writeLargeVideo } from './helpers/video-files.js';
 import { realEnv, VID, refVideoFlags, REF_VIDEO_FIELD, videoName, writeClip, OFFERS, providersOf } from './helpers/video-providers.js';
 
-const REF_PAIRS = PAIRS.filter((p) => p.provider !== 'kie');
 const SETTINGS = {
   defaults: [],
   explicit: ['--res', '480p', '--duration', '4', '--aspect', '9:16', '--no-audio'],
@@ -37,12 +37,14 @@ const AUDIOS = [AUD('voice-a')];
 // reference videos
 
 describe('reference-to-video with videos: each provider\'s own field, in the order given, next to images and audio', () => {
-  for (const { model, provider } of REF_PAIRS) {
+  for (const { model, provider } of PAIRS) {
     test(`${model} on ${provider}`, async (t) => {
       const e = realEnv(t, [provider]);
       const { images, audio } = REF_FIELDS[provider];
       const videoField = REF_VIDEO_FIELD[provider];
-      const extra = is25(model) && provider === 'fal' ? { task: 'reference' } : {};
+      let extra = {};
+      if (is25(model) && provider === 'fal') extra = { task: 'reference' };
+      if (is25(model) && provider === 'kie') extra = { omni_reference_task_type: 'reference' };
       for (const [name, settings] of Object.entries(SETTINGS)) {
         const plain = await dryOk(e, model, provider, ...settings);
 
@@ -66,7 +68,7 @@ describe('reference-to-video with videos: each provider\'s own field, in the ord
   }
 
   test('a request with no video never has a video field', async (t) => {
-    for (const provider of ['replicate', 'wavespeed', 'fal', 'higgsfield']) {
+    for (const provider of ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']) {
       const e = realEnv(t, [provider]);
       const { input } = await dryOk(e, 'seedance-2.0', provider, ...refImageFlags(IMAGES[0]));
       assert.ok(!(REF_VIDEO_FIELD[provider] in input), `${provider} sends no ${REF_VIDEO_FIELD[provider]} without a video`);
@@ -74,7 +76,7 @@ describe('reference-to-video with videos: each provider\'s own field, in the ord
   });
 
   test('local videos show as placeholders in a dry run, URLs as given, in the order given, and nothing is uploaded', async (t) => {
-    for (const provider of ['replicate', 'wavespeed', 'fal', 'higgsfield']) {
+    for (const provider of ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']) {
       const e = realEnv(t, [provider]);
       writeClip(e.cwd, 'first.mp4', 4);
       writeClip(e.cwd, 'second.mp4', 3);
@@ -90,6 +92,10 @@ describe('reference-to-video with videos: each provider\'s own field, in the ord
 
 /** [provider, models, how the request looks at that provider]. */
 const TARGETS = [
+  { provider: 'kie', models: ['seedance-2.5-flash', 'seedance-2.5'], field: 'reference_video_urls', wrap: (u) => [u],
+    url: () => 'https://api.kie.ai/api/v1/jobs/createTask',
+    extra: { 'video-edit': { omni_reference_task_type: 'edit', aspect_ratio: 'adaptive', duration: -1 },
+      'video-extend': { omni_reference_task_type: 'extend', aspect_ratio: 'adaptive' } } },
   { provider: 'wavespeed', models: VIDEO_MODELS, field: 'video', wrap: (u) => u,
     url: (model, mode) => `https://api.wavespeed.ai/api/v3/${idOf(model, 'wavespeed')}/${mode}` },
   { provider: 'fal', models: ['seedance-2.5-flash', 'seedance-2.5'], field: 'video_urls', wrap: (u) => [u],
@@ -101,7 +107,7 @@ const TARGETS = [
 const PAIRS_OF = TARGETS.flatMap((target) => target.models.map((model) => ({ model, target })));
 const SOURCE = VID('source');
 
-describe('video-edit: the provider\'s edit endpoint, the video field, and no duration or aspect ratio', () => {
+describe('video-edit: the provider\'s edit endpoint, the video field, and no length or shape of its own', () => {
   for (const { model, target } of PAIRS_OF) {
     const { provider } = target;
     test(`${model} on ${provider}`, async (t) => {
@@ -118,7 +124,8 @@ describe('video-edit: the provider\'s edit endpoint, the video field, and no dur
           generate_audio: plain.input.generate_audio,
           [target.field]: target.wrap(SOURCE),
           ...(target.task ? { task: target.task['video-edit'] } : {}),
-        }, `${name}: only the prompt, resolution, audio setting and the video (no duration, no aspect_ratio)`);
+          ...target.extra?.['video-edit'],
+        }, `${name}: only the prompt, resolution, audio setting, the video and the provider's edit fields`);
         if (name === 'explicit') {
           assert.equal(edit.input.resolution, '480p');
           assert.equal(edit.input.generate_audio, false);
@@ -164,7 +171,8 @@ describe('video-extend: the provider\'s extend endpoint, the video field, the ne
           generate_audio: plain.input.generate_audio,
           [target.field]: target.wrap(SOURCE),
           ...(target.task ? { task: target.task['video-extend'] } : {}),
-        }, `${name}: the prompt, resolution, the length of the new part, audio setting and the video (no aspect_ratio)`);
+          ...target.extra?.['video-extend'],
+        }, `${name}: the prompt, resolution, the length of the new part, audio setting, the video and the provider's extend fields`);
         assert.equal(String(extend.input.duration), name === 'defaults' ? '5' : '7', `${name}: the duration is the one given`);
       }
     });
@@ -190,7 +198,7 @@ describe('who offers which mode', () => {
       assert.equal(r.json.mode, 'reference-to-video');
       assert.deepEqual(providersOf(r), OFFERS['reference-to-video'][model]);
       assert.deepEqual(unavailableIds(r), [], 'no provider that carries the model is left out');
-      assert.deepEqual(providersOf(r), [...carriers(model).filter((p) => p !== 'kie'), 'krea', 'openrouter'].sort());
+      assert.deepEqual(providersOf(r), [...carriers(model), 'krea', 'openrouter'].sort());
     });
 
     test(`${model}: video edit and video extend only where offered`, async (t) => {
@@ -257,7 +265,7 @@ describe('@video1 is rewritten to each provider\'s form in reference-to-video', 
   const want = (provider) => `a drone follows ${videoName(provider, 1)} past ${videoName(provider, 2)}, then ${videoName(provider, 2)} turns `
     + `while ${nameForm(provider, 'image', 1)} smiles and ${nameForm(provider, 'audio', 1)} plays`;
 
-  for (const provider of ['replicate', 'wavespeed', 'fal', 'higgsfield']) {
+  for (const provider of ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']) {
     test(`${provider}: ${videoName(provider, 1)}`, async (t) => {
       const e = realEnv(t, [provider]);
       const { input } = await dryPrompt(e, 'seedance-2.0', provider, NAMED, ...FLAGS);
@@ -276,7 +284,7 @@ describe('@video1 is rewritten to each provider\'s form in reference-to-video', 
   });
 
   test('a prompt that names no video is sent as it is', async (t) => {
-    for (const provider of ['replicate', 'wavespeed', 'fal', 'higgsfield']) {
+    for (const provider of ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']) {
       const e = realEnv(t, [provider]);
       const prompt = 'two friends laugh; a [clip] and a @movie1 stay as written';
       const { input } = await dryPrompt(e, 'seedance-2.0', provider, prompt, ...refVideoFlags(VID('a')));
@@ -285,7 +293,7 @@ describe('@video1 is rewritten to each provider\'s form in reference-to-video', 
   });
 
   test('a text-to-video prompt is never rewritten, even when it contains @video1', async (t) => {
-    for (const provider of ['replicate', 'wavespeed', 'fal', 'higgsfield']) {
+    for (const provider of ['kie', 'replicate', 'wavespeed', 'fal', 'higgsfield']) {
       const e = realEnv(t, [provider]);
       const prompt = 'the @video1 and [video2] and @Video 3';
       assert.equal((await dryPrompt(e, 'seedance-2.0', provider, prompt)).input.prompt, prompt, provider);
@@ -301,10 +309,10 @@ describe('provider limits on local videos', () => {
 
   describe('Higgsfield takes only MP4 uploads: a local MOV leaves it out, a URL does not', () => {
     for (const [name, model, flags, others] of [
-      ['reference video', 'seedance-2.0', (f) => ['--ref-video', f], ['fal', 'replicate', 'wavespeed']],
-      ['reference video', 'seedance-2.5', (f) => ['--ref-video', f], ['fal', 'replicate', 'wavespeed']],
-      ['video edit', 'seedance-2.5', (f) => ['--edit-video', f], ['fal', 'wavespeed']],
-      ['video extend', 'seedance-2.5', (f) => ['--extend-video', f, '--duration', '5'], ['fal', 'wavespeed']],
+      ['reference video', 'seedance-2.0', (f) => ['--ref-video', f], ['fal', 'kie', 'replicate', 'wavespeed']],
+      ['reference video', 'seedance-2.5', (f) => ['--ref-video', f], ['fal', 'kie', 'replicate', 'wavespeed']],
+      ['video edit', 'seedance-2.5', (f) => ['--edit-video', f], ['fal', 'kie', 'wavespeed']],
+      ['video extend', 'seedance-2.5', (f) => ['--extend-video', f, '--duration', '5'], ['fal', 'kie', 'wavespeed']],
     ]) {
       test(`${model} ${name}`, async (t) => {
         const e = realEnv(t);
@@ -344,9 +352,9 @@ describe('provider limits on local videos', () => {
 
   describe('a local video over 100 MB leaves WaveSpeed and Replicate out', () => {
     for (const [name, model, flags, left] of [
-      ['reference video', 'seedance-2.5', (f) => ['--ref-video', f], ['fal', 'higgsfield', 'krea']], // Krea's upload takes 250 MB; OpenRouter has none
-      ['video edit', 'seedance-2.5', (f) => ['--edit-video', f], ['fal', 'higgsfield']],
-      ['video extend', 'seedance-2.5', (f) => ['--extend-video', f, '--duration', '5'], ['fal', 'higgsfield']],
+      ['reference video', 'seedance-2.5', (f) => ['--ref-video', f], ['fal', 'higgsfield', 'kie', 'krea']], // Krea's upload takes 250 MB; OpenRouter has none
+      ['video edit', 'seedance-2.5', (f) => ['--edit-video', f], ['fal', 'higgsfield', 'kie']],
+      ['video extend', 'seedance-2.5', (f) => ['--extend-video', f, '--duration', '5'], ['fal', 'higgsfield', 'kie']],
     ]) {
       test(`${model} ${name}`, async (t) => {
         const e = realEnv(t);

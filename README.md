@@ -20,7 +20,7 @@ prices your request on each provider you have a key for and sends it to the chea
   <img src="https://raw.githubusercontent.com/jzr-supove/cheapgen/main/docs/images/quote.svg" alt="cheapgen quote seedance-2.5 at 720p for 5 seconds lists every provider, cheapest first, and marks the one a run would use" width="100%">
 </p>
 
-Same model, same request, six prices. Which provider is cheapest depends on the model and the
+Same model, same request, seven prices. Which provider is cheapest depends on the model and the
 resolution, so cheapgen checks every time.
 
 It works with [Kie](https://kie.ai), [Replicate](https://replicate.com),
@@ -30,12 +30,6 @@ Claude Code, Codex, GitHub Copilot or Cursor.
 
 > **Early version.** Not every feature has been run for real on every provider yet. See
 > [what has been tried](#what-has-been-tried).
-
-> [!WARNING]
-> **Kie no longer sells Seedance.** On 2026-12-19 Kie removed the Seedance 2.0 and 2.5 video
-> models from its price list and its model pages, so cheapgen no longer sends Seedance requests
-> to Kie. Kie is still used for the image models. cheapgen 0.3.0 and older still list Kie for
-> Seedance and may try it first; add `--exclude kie` to Seedance runs until you update.
 
 ## How it works
 
@@ -134,22 +128,25 @@ Start from `cheapgen run <model> --prompt "..."` and add:
 
 ## Models
 
-| Video model | Resolutions | Replicate | WaveSpeed | fal | Higgsfield | OpenRouter | Krea |
-|---|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| `seedance-2.0-mini` | 480p, 720p | ✓ | ✓ | ✓ | | ✓ | ✓ |
-| `seedance-2.0-fast` | 480p, 720p | ✓ | ✓ | ✓ | | ✓ | ✓ |
-| `seedance-2.0` | 480p, 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `seedance-2.5-flash` | 480p, 720p | | ✓ | ✓ | | ✓ | ✓ |
-| `seedance-2.5` | 480p, 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Video model | Resolutions | Kie | Replicate | WaveSpeed | fal | Higgsfield | OpenRouter | Krea |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `seedance-2.0-mini` | 480p, 720p | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ |
+| `seedance-2.0-fast` | 480p, 720p | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ |
+| `seedance-2.0` | 480p, 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `seedance-2.5-flash` | 480p, 720p | ✓ | | ✓ | ✓ | | ✓ | ✓ |
+| `seedance-2.5` | 480p, 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `seedance-2.6` | 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ |
 
-Kie no longer sells video, and OpenRouter and Krea sell no image model cheaper than Kie, so
-neither is used for images.
+Not every provider sells every resolution of a model; `cheapgen quote` shows who does. OpenRouter
+and Krea sell no image model cheaper than Kie, so neither is used for images.
 
 | Image model | Sizes | Kie | Replicate | WaveSpeed | fal | Higgsfield |
 |---|---|:-:|:-:|:-:|:-:|:-:|
 | `seedream-5.5` | 1K, 1.5K, 2K | ✓ | | ✓ | ✓ | |
 | `seedream-5-pro` | 1K, 2K | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `seedream-5-lite` | 2K, 3K, 4K | ✓ | ✓ | ✓ | ✓ | |
+| `seedream-5-flash` | 1K, 1.5K, 2K | ✓ | | ✓ | ✓ | |
+| `nano-banana-3` | 1K, 2K, 4K, 8K | ✓ | ✓ | ✓ | ✓ | |
 | `nano-banana-2.1` | 1K, 2K, 4K | ✓ | ✓ | ✓ | ✓ | |
 | `nano-banana-pro` | 1K, 2K, 4K | ✓ | ✓ | ✓ | ✓ | |
 | `flux-2-pro` | 1K, 2K | ✓ | ✓ | ✓ | ✓ | |
@@ -198,8 +195,9 @@ Real runs so far, as of 2026-12-05:
 
 fal has been tried for prices, balance and errors; its generation requests were built from its
 docs. OpenRouter and Krea haven't been run with a real key yet: everything they do was built from
-their docs. The Kie video runs were made before Kie stopped selling Seedance. On Replicate the reference
-request was accepted, but the model refused the result.
+their docs. The Kie video runs were made before Kie dropped Seedance on 2026-12-19 and brought it back
+days later; none has been made since. Seedance 2.6, Nano Banana 3 and Seedream 5 Flash haven't been
+run on any provider. On Replicate the reference request was accepted, but the model refused the result.
 [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md#what-has-been-tried-with-real-runs)
 has the full notes.
 

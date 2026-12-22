@@ -13,6 +13,7 @@ import { createEnvironment, keysFor, PROMPT } from './helpers/harness.js';
 import { routesFor } from './helpers/providers.js';
 import { pngBytes, jpegBytes, webpLossyBytes } from './helpers/images.js';
 import { wavBytes, mp3Bytes } from './helpers/audio.js';
+import { mp4Bytes, movBytes } from './helpers/video-files.js';
 
 const UPLOAD_URL = 'https://kieai.redpandaai.co/api/file-stream-upload';
 const ADDRESS = (fileName) => `https://tempfile.redpandaai.co/kieai/0000000/images/${fileName}`;
@@ -98,6 +99,8 @@ describe('Kie upload names, adapter level', () => {
     { type: 'image/webp', ext: 'webp', make: () => webpLossyBytes(64, 64) },
     { type: 'audio/wav', ext: 'wav', make: () => wavBytes(1) },
     { type: 'audio/mpeg', ext: 'mp3', make: () => mp3Bytes(1) },
+    { type: 'video/mp4', ext: 'mp4', make: () => mp4Bytes() },
+    { type: 'video/quicktime', ext: 'mov', make: () => movBytes() },
   ];
   for (const { type, ext, make } of TYPES) {
     for (const local of ['picture.dat', 'picture', 'picture.PNG.txt']) {
@@ -119,6 +122,14 @@ describe('Kie upload names, adapter level', () => {
     const kie = kieFetch();
     await upload(file, kie.fetch, 'audio/wav');
     assert.match(String(kie.uploads[0].get('fileName')), GENERATED('wav'));
+  });
+
+  test('a MOV under an .mp4 name is uploaded as .mov', async (t) => {
+    const dir = tempDir(t);
+    const file = put(dir, 'clip.mp4', movBytes());
+    const kie = kieFetch();
+    await upload(file, kie.fetch, 'video/quicktime');
+    assert.match(String(kie.uploads[0].get('fileName')), GENERATED('mov'));
   });
 
   test('the local base name appears nowhere in the form', async (t) => {

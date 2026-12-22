@@ -129,9 +129,9 @@ export function gridSvg({ kind, title, note, date, rows }) {
   const W = 960;
   const modelX = 40;
   const optX = 250;
-  // Only the providers that offer something of this kind get a column, spread between x 370 and 834.
+  // Only the providers that offer something of this kind get a column, spread between x 370 and 880.
   const providers = PROVIDERS.filter(([id]) => rows.some((r) => r.prices[id] !== undefined));
-  const step = providers.length > 1 ? 464 / (providers.length - 1) : 0;
+  const step = providers.length > 1 ? 510 / (providers.length - 1) : 0;
   const colX = providers.map((_, c) => Math.round(370 + c * step)); // centres of the provider columns
   const cell = providers.length > 1 ? Math.min(100, Math.floor(step) - 10) : 100;
   const rowH = 30;

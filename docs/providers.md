@@ -65,7 +65,8 @@ Both sell the Seedance video models at ByteDance's own list price, and no image 
   - **What it can't do:**
     - It has no upload. A local image is sent inside the request, but a local video or audio file
       can't be, so those jobs go to another provider; an https URL works.
-    - It sells Seedance 2.5 up to 1080p, has no video edit or extend, and can't cancel a job.
+    - It sells Seedance 2.5 up to 1080p (2.6 up to 4k). cheapgen doesn't edit or extend videos
+      there, and it can't cancel a job.
   - **Charges:** `cheapgen spend` shows what OpenRouter reports it charged.
 - **Krea.**
   - **Balance:** the API has its own balance, separate from a krea.ai subscription. Top it up
@@ -76,9 +77,9 @@ Both sell the Seedance video models at ByteDance's own list price, and no image 
     Prices come from cheapgen's table.
   - **Prompt and audio:** Krea's own prompt enhancement is turned off. Its Seedance 2.0, 2.0 Fast
     and Mini always add audio, so `--no-audio` skips them.
-  - **No edit or extend.** With reference videos, Seedance 2.5 and 2.5 Flash may treat a prompt
-    that reads like an edit as one. The length and shape then come from the input video, and the
-    estimate can be off.
+  - **No edit or extend.** With reference videos, Seedance 2.5, 2.5 Flash and 2.6 may treat a
+    prompt that reads like an edit as one. The length and shape then come from the input video, and
+    the estimate can be off.
   - **First frame:** Krea can't make the video follow the first image's shape. Without
     `--aspect`, image-to-video jobs go to another provider; with it, Krea is quoted too.
   - **Cancelling and billing:** `cheapgen cancel` stops an unfinished Krea job. A job that is
@@ -125,8 +126,11 @@ cheapgen is an early version. This is what has been run for real, as of 2026-12-
   no reference video has been made there yet.
 - **Last frame.** All four providers accept it. How closely each provider's video ends on it
   hasn't been measured.
-- **Kie video.** These runs were made before Kie stopped selling Seedance on 2026-12-19.
-  cheapgen no longer sends video requests to Kie.
+- **Kie video.** These runs were made before 2026-12-19, when Kie dropped the Seedance models for a
+  few days. The models, prices and request fields are the same as before, but no run has been made
+  since. Reference videos, edit and extend on Kie were built from its docs.
+- **Seedance 2.6, Nano Banana 3 and Seedream 5 Flash** haven't been run on any provider. They were
+  added from the providers' docs on 2026-12-22.
 - **OpenRouter and Krea** have not been run with a real key. Their requests, prices and
   answers were built from their docs on 2026-12-21; the first real runs may turn up differences.
 - **fal** has been tried only for prices, balance and errors. Its generation requests were built

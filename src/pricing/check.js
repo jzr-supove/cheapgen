@@ -103,8 +103,9 @@ function falUnavailable(failure) {
 
 async function checkOne(app, e, base, out, compare, falPrices) {
   // The check prices a request with no input video, which would compare a with-video, edit or
-  // extend price against the plain rate. Replicate's video_in tier is checked directly.
-  if (e.provider !== 'replicate' && isInputVideoPrice(e)) {
+  // extend price against the plain rate. Replicate's video_in tier and Kie's "with video" rows
+  // are read directly.
+  if (!['replicate', 'kie'].includes(e.provider) && isInputVideoPrice(e)) {
     return out('unchecked', { reason: 'an input-video price is checked by hand' });
   }
   if (e.provider === 'kie') {

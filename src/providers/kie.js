@@ -17,7 +17,7 @@ export { USD_PER_CREDIT };
 const auth = (ctx) => ({ Authorization: `Bearer ${ctx.key}` });
 
 const VIDEO_INPUTS = { first: 'first_frame_url', last: 'last_frame_url', refImages: 'reference_image_urls',
-  refAudio: 'reference_audio_urls' };
+  refAudio: 'reference_audio_urls', refVideos: 'reference_video_urls', source: { field: 'reference_video_urls', list: true } };
 
 const STATES = { waiting: 'queued', queuing: 'queued', generating: 'running', success: 'succeeded', fail: 'failed' };
 
@@ -32,7 +32,7 @@ function chargeOf(state, credits) {
 }
 
 const UPLOAD_EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif',
-  'audio/wav': 'wav', 'audio/mpeg': 'mp3' };
+  'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'video/mp4': 'mp4', 'video/quicktime': 'mov' };
 
 /** The extension for an upload's generated name: from its content type, else the file's own. */
 function uploadExtension(type, filePath) {
@@ -62,8 +62,9 @@ export default {
   },
 
   /**
-   * Price from Kie's public list, matched on the entry's `live.kieDescription`. An edit has its
-   * own rows: `live.kieEditDescription` for the output, and the input fee's `kieDescription`.
+   * Price from Kie's public list, matched on the entry's `live.kieDescription` (a video entry for
+   * a request with an input video names Kie's "with video" row). An image edit has its own rows:
+   * `live.kieEditDescription` for the output, and the input fee's `kieDescription`.
    */
   async livePrice(r, ctx, { bundled, frameSizes }) {
     const entry = bundled?.entry;

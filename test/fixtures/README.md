@@ -5,11 +5,8 @@
 - `prices-snapshot.json`: `data/prices.json` frozen at v0.2.0. `test/helpers/snapshot.js` puts it next to the real
   `models.json` and `frame-sizes.json` (`SNAPSHOT_DATA_DIR`, `snapshotCatalog`). Tests that assert a specific price,
   price ordering or `verifiedOn` use it, because a scheduled job rewrites the real `data/prices.json`. Don't edit it
-  to follow price changes. OpenRouter and Krea came after the snapshot, so the helper takes them out of the snapshot
-  catalog; their tests read the real `data/` files.
-- `kie-seedance-providers.json`: Kie's Seedance blocks from `data/models.json` before Kie stopped selling Seedance
-  (2026-12-19). `test/helpers/snapshot.js` adds them back to the snapshot catalog, to match the snapshot prices and
-  keep the Kie video request code tested.
+  to follow price changes. OpenRouter, Krea, seedance-2.6, nano-banana-3 and seedream-5-flash came after the snapshot,
+  so the helper takes them out of the snapshot catalog; their tests read the real `data/` files.
 - `kie/`, `replicate/`, `wavespeed/`, `fal/`, `higgsfield/`, `openrouter/`, `krea/`: provider responses. Files with a `_recorded` field
   are real responses, with ids, URLs, balances and account details replaced where the field says
   so. Files with a `_synthetic` field were built from each provider's docs (the field names the page); replace them with recorded responses.
@@ -19,6 +16,8 @@
   `live.kieDescription`, one entry each for the other providers, one stale entry. Don't change
   the numbers without updating `test/kie-live-price.test.js` and `test/prices-check.test.js`.
 - `kie/price-list-page.json`: one page of Kie's public price list, cut to a single row.
+- `kie/price-list-seedance.json`: the recorded Seedance 2.0, 2.5 and 2.6 rows of that list (2026-12-22), for the
+  live-price and `prices --check` tests of Kie's Seedance rows.
 - `replicate/page-*.html`: cut-down Replicate model pages for the `prices --check` tests. Each keeps the real
   `"billingConfig": {...}` object inside a small HTML wrapper.
   `_recorded`: seedance-2.0-mini (all four tiers; one price description was edited to contain braces, an escaped
