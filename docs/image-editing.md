@@ -32,6 +32,9 @@ the default when editing.
 Some providers can't follow an image given as a URL. `quote` says so, and `--aspect 1:1` (or any
 other ratio) brings them back.
 
+At 8K (`nano-banana-3` only) a PNG can be about 100 MB, and the job may take longer than the default
+wait of 5 minutes; `--timeout 900` waits up to 15.
+
 ## Price
 
 Some providers charge for each input image and some don't. The quote includes it, so the cheapest

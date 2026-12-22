@@ -18,26 +18,26 @@ const PRICES_FILE = new URL('../data/prices.json', import.meta.url);
 const NOW = new Date('2026-11-21T12:00:00Z');
 const VIDEO = ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.0', 'seedance-2.5-flash', 'seedance-2.5',
   'seedance-2.6'];
-const IMAGE = ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'nano-banana-2.1', 'nano-banana-pro', 'flux-2-pro'];
+const IMAGE = ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'seedream-5-flash', 'nano-banana-3', 'nano-banana-2.1',
+  'nano-banana-pro', 'flux-2-pro'];
+const NOT_ON_REPLICATE = ['seedance-2.5-flash', 'seedream-5.5', 'seedream-5-flash'];
 
 describe('data/models.json', () => {
-  test('has exactly the 12 canonical models with the right kind', () => {
+  test('has exactly the 14 canonical models with the right kind', () => {
     assert.deepEqual(Object.keys(catalog.models).sort(), [...VIDEO, ...IMAGE].sort());
     for (const id of VIDEO) assert.equal(catalog.models[id].kind, 'video', id);
     for (const id of IMAGE) assert.equal(catalog.models[id].kind, 'image', id);
   });
 
-  test('Replicate offers neither seedance-2.5-flash nor seedream-5.5', () => {
-    assert.equal(catalog.models['seedance-2.5-flash'].providers.replicate, undefined);
-    assert.equal(catalog.models['seedream-5.5'].providers.replicate, undefined);
+  test('Replicate offers none of seedance-2.5-flash, seedream-5.5 and seedream-5-flash', () => {
+    for (const id of NOT_ON_REPLICATE) assert.equal(catalog.models[id].providers.replicate, undefined, id);
   });
 
   test('every other model is offered by the four original providers, and only seedance-2.0, seedance-2.5 and seedream-5-pro by Higgsfield; every video model also by OpenRouter and Krea, no image model', () => {
     for (const id of [...VIDEO, ...IMAGE]) {
-      if (id === 'seedance-2.5-flash' || id === 'seedream-5.5') continue;
       const offered = Object.keys(catalog.models[id].providers).filter((p) => p !== 'higgsfield').sort();
       const expected = VIDEO.includes(id) ? ['fal', 'kie', 'krea', 'openrouter', 'replicate', 'wavespeed'] : ['fal', 'kie', 'replicate', 'wavespeed'];
-      assert.deepEqual(offered, expected, id);
+      assert.deepEqual(offered, NOT_ON_REPLICATE.includes(id) ? expected.filter((p) => p !== 'replicate') : expected, id);
     }
     const onHiggsfield = Object.entries(catalog.models).filter(([, m]) => m.providers.higgsfield).map(([id]) => id);
     assert.deepEqual(onHiggsfield.sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
@@ -145,7 +145,7 @@ describe('data/prices.json', () => {
       assert.equal(typeof catalog.models[e.model].providers.replicate?.id, 'string', label);
     }
     const tiers = rows.filter((e) => e.live?.replicate).map((e) => e.live.replicate.tier['model variant']);
-    assert.equal(tiers.filter((t) => t !== 'video_in').length, 22);
+    assert.equal(tiers.filter((t) => t !== 'video_in').length, 26);
     // With a reference video: the video_in tier, one row per model and resolution Replicate lists.
     assert.equal(tiers.filter((t) => t === 'video_in').length, 13);
     for (const e of rows.filter((r) => r.live?.replicate?.tier['model variant'] === 'video_in')) {
@@ -342,7 +342,7 @@ describe('data/frame-sizes.json', () => {
   });
 
   test('image pixel sizes: sides are multiples of 16 and FLUX stays within 2048 per side', () => {
-    for (const model of ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'flux-2-pro']) {
+    for (const model of ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'seedream-5-flash', 'flux-2-pro']) {
       for (const [size, byAspect] of Object.entries(catalog.frameSizes[model])) {
         for (const [aspect, [w, h]] of Object.entries(byAspect)) {
           assert.equal(w % 16, 0, `${model} ${size} ${aspect} width ${w}`);

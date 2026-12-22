@@ -145,6 +145,8 @@ and Krea sell no image model cheaper than Kie, so neither is used for images.
 | `seedream-5.5` | 1K, 1.5K, 2K | ✓ | | ✓ | ✓ | |
 | `seedream-5-pro` | 1K, 2K | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `seedream-5-lite` | 2K, 3K, 4K | ✓ | ✓ | ✓ | ✓ | |
+| `seedream-5-flash` | 1K, 1.5K, 2K | ✓ | | ✓ | ✓ | |
+| `nano-banana-3` | 1K, 2K, 4K, 8K | ✓ | ✓ | ✓ | ✓ | |
 | `nano-banana-2.1` | 1K, 2K, 4K | ✓ | ✓ | ✓ | ✓ | |
 | `nano-banana-pro` | 1K, 2K, 4K | ✓ | ✓ | ✓ | ✓ | |
 | `flux-2-pro` | 1K, 2K | ✓ | ✓ | ✓ | ✓ | |
@@ -194,8 +196,8 @@ Real runs so far, as of 2026-12-05:
 fal has been tried for prices, balance and errors; its generation requests were built from its
 docs. OpenRouter and Krea haven't been run with a real key yet: everything they do was built from
 their docs. The Kie video runs were made before Kie dropped Seedance on 2026-12-19 and brought it back
-days later; none has been made since. Seedance 2.6 hasn't been run on any provider. On Replicate the
-reference request was accepted, but the model refused the result.
+days later; none has been made since. Seedance 2.6, Nano Banana 3 and Seedream 5 Flash haven't been
+run on any provider. On Replicate the reference request was accepted, but the model refused the result.
 [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md#what-has-been-tried-with-real-runs)
 has the full notes.
 

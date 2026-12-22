@@ -1227,6 +1227,202 @@
       }
     }
   },
+  "seedream-5-flash": {
+    "kind": "image",
+    "modes": [
+      "text-to-image",
+      "image-edit"
+    ],
+    "sizes": [
+      "1K",
+      "1.5K",
+      "2K"
+    ],
+    "aspectRatios": [
+      "1:1",
+      "16:9",
+      "9:16",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "21:9"
+    ],
+    "edit": {
+      "maxImages": 10,
+      "providers": {
+        "kie": {
+          "id": "seedream/5-flash-image-to-image",
+          "field": "image_urls",
+          "maxImages": 10
+        },
+        "wavespeed": {
+          "id": "bytedance/seedream-v5.0-flash/edit",
+          "field": "images",
+          "maxImages": 10,
+          "follow": {
+            "aspect": null
+          }
+        },
+        "fal": {
+          "id": "bytedance/seedream/v5/flash/edit",
+          "field": "image_urls",
+          "maxImages": 10,
+          "follow": {
+            "size": {
+              "1K": "auto_1K",
+              "1.5K": "auto_1.5K",
+              "2K": "auto_2K"
+            }
+          }
+        }
+      }
+    },
+    "providers": {
+      "kie": {
+        "id": "seedream/5-flash-text-to-image",
+        "request": {
+          "size": {
+            "field": "size"
+          }
+        }
+      },
+      "wavespeed": {
+        "id": "bytedance/seedream-v5.0-flash",
+        "modes": {
+          "text-to-image": ""
+        },
+        "request": {
+          "size": {
+            "field": "resolution",
+            "values": {
+              "1K": "1k",
+              "1.5K": "1.5k",
+              "2K": "2k"
+            }
+          }
+        }
+      },
+      "fal": {
+        "id": "bytedance/seedream/v5/flash",
+        "modes": {
+          "text-to-image": "text-to-image"
+        },
+        "request": {
+          "size": {
+            "field": "image_size",
+            "pixels": "object"
+          },
+          "aspect": false
+        }
+      }
+    }
+  },
+  "nano-banana-3": {
+    "kind": "image",
+    "modes": [
+      "text-to-image",
+      "image-edit"
+    ],
+    "sizes": [
+      "1K",
+      "2K",
+      "4K",
+      "8K"
+    ],
+    "aspectRatios": [
+      "1:1",
+      "16:9",
+      "9:16",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "21:9"
+    ],
+    "edit": {
+      "maxImages": 14,
+      "providers": {
+        "kie": {
+          "field": "image_input",
+          "maxImages": 14,
+          "follow": {
+            "aspect": "auto"
+          }
+        },
+        "replicate": {
+          "field": "image_input",
+          "maxImages": 14,
+          "follow": {
+            "aspect": "match_input_image"
+          }
+        },
+        "wavespeed": {
+          "id": "google/nano-banana-3/edit",
+          "field": "images",
+          "maxImages": 14,
+          "follow": {
+            "aspect": null
+          }
+        },
+        "fal": {
+          "id": "google/nano-banana-3/edit",
+          "field": "image_urls",
+          "maxImages": 10,
+          "follow": {
+            "aspect": "auto"
+          }
+        }
+      }
+    },
+    "providers": {
+      "kie": {
+        "id": "nano-banana-3",
+        "request": {
+          "size": {
+            "field": "resolution"
+          }
+        }
+      },
+      "replicate": {
+        "id": "google/nano-banana-3",
+        "request": {
+          "size": {
+            "field": "resolution"
+          }
+        }
+      },
+      "wavespeed": {
+        "id": "google/nano-banana-3",
+        "modes": {
+          "text-to-image": "text-to-image"
+        },
+        "request": {
+          "size": {
+            "field": "resolution",
+            "values": {
+              "1K": "1k",
+              "2K": "2k",
+              "4K": "4k",
+              "8K": "8k"
+            }
+          }
+        }
+      },
+      "fal": {
+        "id": "google/nano-banana-3",
+        "modes": {
+          "text-to-image": ""
+        },
+        "request": {
+          "size": {
+            "field": "resolution"
+          }
+        },
+        "seed": true
+      }
+    }
+  },
   "nano-banana-2.1": {
     "kind": "image",
     "modes": [

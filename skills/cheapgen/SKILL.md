@@ -38,8 +38,8 @@ If the `cheapgen` command isn't found (for example when it came with a plugin), 
 
 Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
 `seedance-2.5-flash`, `seedance-2.5`, `seedance-2.6` (newest; no 480p).
-Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `nano-banana-2.1`,
-`nano-banana-pro`, `flux-2-pro`.
+Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
+`nano-banana-3` (up to 8K), `nano-banana-2.1`, `nano-banana-pro`, `flux-2-pro`.
 `cheapgen models` lists them with their resolutions or sizes and providers.
 
 ## Parameters

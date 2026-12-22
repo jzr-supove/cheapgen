@@ -23,7 +23,8 @@ import {
 } from './helpers/new-providers.js';
 
 const NEW = ['openrouter', 'krea'];
-const IMAGE_MODELS = ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'nano-banana-2.1', 'nano-banana-pro', 'flux-2-pro'];
+const IMAGE_MODELS = ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'seedream-5-flash', 'nano-banana-3', 'nano-banana-2.1',
+  'nano-banana-pro', 'flux-2-pro'];
 const SOURCE = { openrouter: 'https://openrouter.ai/api/v1/videos/models', krea: 'https://www.krea.ai/app/api/pricing' };
 const MODES = { 'text-to-video': '', 'image-to-video': '', 'reference-to-video': '' };
 const frame = (model, res, aspect = '16:9') => catalog.frameSizes[catalog.models[model].frameSeries][res][aspect];

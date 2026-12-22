@@ -2057,6 +2057,394 @@
     },
     {
       "provider": "kie",
+      "model": "seedream-5-flash",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0162
+      },
+      "sourceUrl": "https://kie.ai/seedream-5-0-flash",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "kieDescription": "seedream 5 Flash, Text to image, 1K",
+        "kieEditDescription": "seedream 5 Flash, Image to image, 1K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedream-5-flash",
+      "mode": "*",
+      "when": {
+        "size": "1.5K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0162
+      },
+      "sourceUrl": "https://kie.ai/seedream-5-0-flash",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "kieDescription": "seedream 5 Flash, Text to image, 1.5K",
+        "kieEditDescription": "seedream 5 Flash, Image to image, 1.5K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedream-5-flash",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0162
+      },
+      "sourceUrl": "https://kie.ai/seedream-5-0-flash",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "kieDescription": "seedream 5 Flash, Text to image, 2K",
+        "kieEditDescription": "seedream 5 Flash, Image to image, 2K"
+      }
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedream-5-flash",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0243
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedream-v5.0-flash/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.027."
+    },
+    {
+      "provider": "fal",
+      "model": "seedream-5-flash",
+      "mode": "*",
+      "when": {},
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.027
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedream/v5/flash/text-to-image/llms.txt",
+      "verifiedOn": "2026-12-22"
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.02
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-3",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "kieDescription": "nano-banana-3, 1K",
+        "kieEditDescription": "nano-banana-3, 1K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.03
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-3",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "kieDescription": "nano-banana-3, 2K",
+        "kieEditDescription": "nano-banana-3, 2K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.045
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-3",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "kieDescription": "nano-banana-3, 4K",
+        "kieEditDescription": "nano-banana-3, 4K"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "8K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.09
+      },
+      "sourceUrl": "https://kie.ai/nano-banana-3",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "kieDescription": "nano-banana-3, 8K",
+        "kieEditDescription": "nano-banana-3, 8K"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0336
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-3",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "1K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.0504
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-3",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "2K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.1134
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-3",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "4K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "8K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.3402
+      },
+      "sourceUrl": "https://replicate.com/google/nano-banana-3",
+      "verifiedOn": "2026-12-22",
+      "live": {
+        "replicate": {
+          "tier": {
+            "target resolution": "8K"
+          },
+          "metric": "image_output_count"
+        }
+      }
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.036,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-3/edit/llms.txt",
+          "verifiedOn": "2026-12-22"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-3/text-to-image/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.04."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.054,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-3/edit/llms.txt",
+          "verifiedOn": "2026-12-22"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-3/text-to-image/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.06."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.108,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-3/edit/llms.txt",
+          "verifiedOn": "2026-12-22"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-3/text-to-image/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.12."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "8K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.315,
+        "inputFee": {
+          "usdPerImage": 0.0018,
+          "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-3/edit/llms.txt",
+          "verifiedOn": "2026-12-22"
+        }
+      },
+      "sourceUrl": "https://wavespeed.ai/models/google/nano-banana-3/text-to-image/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.35."
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "1K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.04
+      },
+      "sourceUrl": "https://fal.ai/models/google/nano-banana-3/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "fal bills this model by tokens and lists no price per image. This is an estimate for one text-to-image output with a short prompt and medium thinking (about 1120 output image tokens at $35.294 per million), the figure fal gives for nano-banana-2.1 at the same rates."
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "2K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.059
+      },
+      "sourceUrl": "https://fal.ai/models/google/nano-banana-3/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "fal bills this model by tokens and lists no price per image. This is an estimate for one text-to-image output with a short prompt and medium thinking (about 1680 output image tokens at $35.294 per million), the figure fal gives for nano-banana-2.1 at the same rates.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "4K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.134
+      },
+      "sourceUrl": "https://fal.ai/models/google/nano-banana-3/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "fal bills this model by tokens and lists no price per image. This is an estimate for one text-to-image output with a short prompt and medium thinking (about 3780 output image tokens at $35.294 per million), the figure fal gives for nano-banana-2.1 at the same rates.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "nano-banana-3",
+      "mode": "*",
+      "when": {
+        "size": "8K"
+      },
+      "pricing": {
+        "type": "perImage",
+        "usd": 0.401
+      },
+      "sourceUrl": "https://fal.ai/models/google/nano-banana-3/llms.txt",
+      "verifiedOn": "2026-12-22",
+      "notes": "fal bills this model by tokens and lists no price per image. This is an estimate for one text-to-image output with a short prompt and medium thinking (about 11340 output image tokens at $35.294 per million).",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "kie",
       "model": "nano-banana-2.1",
       "mode": "*",
       "when": {

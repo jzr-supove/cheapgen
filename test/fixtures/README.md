@@ -5,8 +5,8 @@
 - `prices-snapshot.json`: `data/prices.json` frozen at v0.2.0. `test/helpers/snapshot.js` puts it next to the real
   `models.json` and `frame-sizes.json` (`SNAPSHOT_DATA_DIR`, `snapshotCatalog`). Tests that assert a specific price,
   price ordering or `verifiedOn` use it, because a scheduled job rewrites the real `data/prices.json`. Don't edit it
-  to follow price changes. OpenRouter, Krea and seedance-2.6 came after the snapshot, so the helper takes them out of
-  the snapshot catalog; their tests read the real `data/` files.
+  to follow price changes. OpenRouter, Krea, seedance-2.6, nano-banana-3 and seedream-5-flash came after the snapshot,
+  so the helper takes them out of the snapshot catalog; their tests read the real `data/` files.
 - `kie/`, `replicate/`, `wavespeed/`, `fal/`, `higgsfield/`, `openrouter/`, `krea/`: provider responses. Files with a `_recorded` field
   are real responses, with ids, URLs, balances and account details replaced where the field says
   so. Files with a `_synthetic` field were built from each provider's docs (the field names the page); replace them with recorded responses.
