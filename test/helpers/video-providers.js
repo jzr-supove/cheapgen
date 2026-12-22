@@ -24,7 +24,7 @@ export const VID = (name) => `https://media.cheapgen-test.example/in/${name}.mp4
 export const refVideoFlags = (...inputs) => inputs.flatMap((x) => ['--ref-video', x]);
 
 /** The field that carries the reference videos, per provider that takes them. */
-export const REF_VIDEO_FIELD = { replicate: 'reference_videos', wavespeed: 'reference_videos', fal: 'video_urls', higgsfield: 'video_urls' };
+export const REF_VIDEO_FIELD = { kie: 'reference_video_urls', replicate: 'reference_videos', wavespeed: 'reference_videos', fal: 'video_urls', higgsfield: 'video_urls' };
 
 /** How each provider writes the name of a video in the prompt, e.g. "@Video 2" on WaveSpeed. */
 export function videoName(provider, n) {
@@ -39,18 +39,18 @@ export const writeClip = (dir, name, seconds = 5, opts = {}) => writeVideo(dir, 
 /** The providers that take reference videos, edits and extensions of each model. */
 export const OFFERS = {
   'reference-to-video': {
-    'seedance-2.0-mini': ['fal', 'krea', 'openrouter', 'replicate', 'wavespeed'],
-    'seedance-2.0-fast': ['fal', 'krea', 'openrouter', 'replicate', 'wavespeed'],
-    'seedance-2.0': ['fal', 'higgsfield', 'krea', 'openrouter', 'replicate', 'wavespeed'],
-    'seedance-2.5-flash': ['fal', 'krea', 'openrouter', 'wavespeed'],
-    'seedance-2.5': ['fal', 'higgsfield', 'krea', 'openrouter', 'replicate', 'wavespeed'],
+    'seedance-2.0-mini': ['fal', 'kie', 'krea', 'openrouter', 'replicate', 'wavespeed'],
+    'seedance-2.0-fast': ['fal', 'kie', 'krea', 'openrouter', 'replicate', 'wavespeed'],
+    'seedance-2.0': ['fal', 'higgsfield', 'kie', 'krea', 'openrouter', 'replicate', 'wavespeed'],
+    'seedance-2.5-flash': ['fal', 'kie', 'krea', 'openrouter', 'wavespeed'],
+    'seedance-2.5': ['fal', 'higgsfield', 'kie', 'krea', 'openrouter', 'replicate', 'wavespeed'],
   },
   edit: {
     'seedance-2.0-mini': ['wavespeed'],
     'seedance-2.0-fast': ['wavespeed'],
     'seedance-2.0': ['wavespeed'],
-    'seedance-2.5-flash': ['fal', 'wavespeed'],
-    'seedance-2.5': ['fal', 'higgsfield', 'wavespeed'],
+    'seedance-2.5-flash': ['fal', 'kie', 'wavespeed'],
+    'seedance-2.5': ['fal', 'higgsfield', 'kie', 'wavespeed'],
   },
 };
 OFFERS.extend = OFFERS.edit;

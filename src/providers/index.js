@@ -105,7 +105,7 @@ export function localKindProblem(r, adapter) {
 const takesSeed = (entry, mode) => entry.seed === true || (Array.isArray(entry.seed) && entry.seed.includes(mode));
 const seedModeNote = (entry) => (Array.isArray(entry.seed) ? ` except as ${entry.seed.join(', ')}` : '');
 
-/** Why a provider can't take these input videos (upload type and size, total size), or null when it can. */
+/** Why a provider can't take these input videos (upload type and size, file size, pixels, total size), or null when it can. */
 function videoProblem(r, entry, adapter) {
   const videos = r.sourceVideo ? [r.sourceVideo] : r.refVideos ?? [];
   const local = videos.filter((v) => v.isLocal);
@@ -117,7 +117,14 @@ function videoProblem(r, entry, adapter) {
   }
   const max = adapter?.maxUploadBytes;
   if (max && local.some((v) => v.bytes > max)) return `uploads files up to ${max / 1e6} MB (give the video as a URL instead)`;
-  const totalMB = entry.references?.maxVideoTotalMB;
+  const { maxVideoMB, videoPixels, maxVideoTotalMB: totalMB } = entry.references ?? {};
+  if (maxVideoMB && local.some((v) => v.bytes > maxVideoMB * 1e6)) {
+    return `takes input videos up to ${maxVideoMB} MB each for ${r.model}`;
+  }
+  const badSize = videoPixels && local.find((v) => v.width * v.height < videoPixels.min || v.width * v.height > videoPixels.max);
+  if (badSize) {
+    return `takes input videos of about 480p to 720p for ${r.model} (this one is ${badSize.width}×${badSize.height})`;
+  }
   if (totalMB && r.refVideos && local.reduce((sum, v) => sum + v.bytes, 0) > totalMB * 1e6) {
     return `takes reference videos up to ${totalMB} MB in total for ${r.model}`;
   }

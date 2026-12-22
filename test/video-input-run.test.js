@@ -44,6 +44,14 @@ function replicateWithVideo(model, resolution) {
   return entry.pricing.usd;
 }
 
+/** Kie's with-video rate for a model and resolution, as data/prices.json has it. */
+function kieWithVideo(model, resolution) {
+  const entry = realCatalog.prices.entries.find((e) => e.provider === 'kie' && e.model === model && e.mode === '*'
+    && e.when?.videoInput === true && e.when.resolution === resolution);
+  assert.ok(entry, `data/prices.json has no Kie with-video entry for ${model} at ${resolution}`);
+  return entry.pricing.usd;
+}
+
 describe('prices with an input video (720p, worked examples)', () => {
   const price = async (t, setup, model, ...flags) => {
     const e = realEnv(t);
@@ -107,18 +115,18 @@ describe('prices with an input video (720p, worked examples)', () => {
 describe('a reference URL video without --input-seconds', () => {
   const FLAGS = ['--res', '720p', '--duration', '5', '--ref-video', VID('remote')];
 
-  test('WaveSpeed, fal, Krea and OpenRouter have an unknown price and say why; Replicate and Higgsfield still have one', async (t) => {
+  test('Kie, WaveSpeed, fal, Krea and OpenRouter have an unknown price and say why; Replicate and Higgsfield still have one', async (t) => {
     const e = realEnv(t);
     const r = await quote(e, 'seedance-2.0', ...FLAGS);
     assert.equal(r.code, 0, r.stdout + r.stderr);
     const by = quoteBy(r);
-    for (const p of ['wavespeed', 'fal', 'krea', 'openrouter']) {
+    for (const p of ['kie', 'wavespeed', 'fal', 'krea', 'openrouter']) {
       assert.equal(by[p].usd, null, `${p} price is unknown`);
       assert.match(by[p].reason, /--input-seconds/, `${p}: the reason names the flag`);
     }
     approx(by.replicate.usd, replicateWithVideo('seedance-2.0', '720p') * 5);
     approx(by.higgsfield.usd, 1.064);
-    assert.deepEqual(r.json.quotes.map((q) => q.usd === null), [false, false, true, true, true, true], 'unknown prices sort last');
+    assert.deepEqual(r.json.quotes.map((q) => q.usd === null), [false, false, true, true, true, true, true], 'unknown prices sort last');
   });
 
   test('with --input-seconds 5 they have a price: WaveSpeed 0.135 x 10 = $1.35, and the others are unchanged', async (t) => {
@@ -126,6 +134,7 @@ describe('a reference URL video without --input-seconds', () => {
     const r = await quote(e, 'seedance-2.0', ...FLAGS, '--input-seconds', '5');
     assert.equal(r.code, 0, r.stdout + r.stderr);
     const by = quoteBy(r);
+    approx(by.kie.usd, kieWithVideo('seedance-2.0', '720p') * 10);
     approx(by.wavespeed.usd, 1.35);
     approx(by.fal.usd, 0.0086016 * ((1280 * 720 * 10 * 24) / 1024 / 1000));
     approx(by.replicate.usd, replicateWithVideo('seedance-2.0', '720p') * 5);
@@ -157,7 +166,8 @@ describe('a reference URL video without --input-seconds', () => {
 // ---------------------------------------------------------------------------------------------
 // prices --check
 
-describe('prices --check reports every with-video, edit and extend row as unchecked, and asks nobody for it', () => {
+// Kie's input-video rows are compared with its price list: test/kie-seedance-prices.test.js.
+describe('prices --check reports every with-video, edit and extend row of WaveSpeed, fal and Higgsfield as unchecked', () => {
   const SOURCE = 'https://example.test/price-source';
   const row = (provider, model, mode, when, pricing, extra = {}) => ({ provider, model, mode, when, pricing, sourceUrl: SOURCE,
     verifiedOn: '2026-12-20', ...extra });
@@ -312,7 +322,7 @@ function setup(t, providers, uploads) {
 const submitted = (e, provider) => {
   const [call] = submitCalls(e.calls.filter((c) => !isUploadCall(c)), provider);
   assert.ok(call, `${provider} received no job`);
-  return provider === 'replicate' ? call.body.input : call.body;
+  return ['kie', 'replicate'].includes(provider) ? call.body.input : call.body;
 };
 
 /** Every upload finished before the job was submitted, and nothing went to another provider. */
@@ -328,7 +338,7 @@ const MP4 = 'video/mp4';
 const MOV = 'video/quicktime';
 
 describe('a run uploads each local video, in order, with the content type read from its bytes, then submits', () => {
-  for (const provider of ['replicate', 'wavespeed', 'fal']) {
+  for (const provider of ['kie', 'replicate', 'wavespeed', 'fal']) {
     test(`${provider}: reference videos, a MOV and an MP4 under the wrong names, a URL left alone`, async (t) => {
       const ups = [UP(1, 'mp4'), UP(2, 'mp4'), UP(3, 'mp4')];
       const e = setup(t, [provider], { [provider]: ups });
@@ -382,11 +392,12 @@ describe('a run uploads each local video, in order, with the content type read f
 
   for (const [mode, flag, extra, task] of [['video-edit', '--edit-video', [], 'editing'], ['video-extend', '--extend-video', ['--duration', '5'], 'extension']]) {
     const targets = {
+      kie: (up) => ({ field: 'reference_video_urls', value: [up] }),
       wavespeed: (up) => ({ field: 'video', value: up }),
       fal: (up) => ({ field: 'video_urls', value: [up] }),
       higgsfield: (up) => ({ field: 'video_url', value: up }),
     };
-    for (const provider of ['wavespeed', 'fal', 'higgsfield']) {
+    for (const provider of ['kie', 'wavespeed', 'fal', 'higgsfield']) {
       for (const [file, type] of [['source.mp4', MP4], ['source.mov', MOV]]) {
         if (provider === 'higgsfield' && type === MOV) continue; // Higgsfield takes MP4 uploads only
         test(`${mode} on ${provider}: ${file} is uploaded as ${type} and the job carries its address`, async (t) => {
@@ -403,6 +414,7 @@ describe('a run uploads each local video, in order, with the content type read f
           const body = submitted(e, provider);
           assert.deepEqual(body[field], value);
           if (provider === 'fal') assert.equal(body.task, task);
+          if (provider === 'kie') assert.equal(body.omni_reference_task_type, mode === 'video-edit' ? 'edit' : 'extend');
           assertUploadsThenSubmit(e, provider);
         });
       }

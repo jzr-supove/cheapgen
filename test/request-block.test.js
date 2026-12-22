@@ -6,11 +6,8 @@ import { loadCatalog, DEFAULT_DATA_DIR } from '../src/catalog.js';
 import { buildCanonicalRequest } from '../src/request.js';
 import { supports, ADAPTERS } from '../src/providers/index.js';
 import { DATA_DIR, PROMPT } from './helpers/harness.js';
-import { snapshotCatalog } from './helpers/snapshot.js';
 
 const real = loadCatalog(DEFAULT_DATA_DIR);
-// Kie no longer sells Seedance; its video request blocks are kept in the snapshot catalog.
-const videoCatalogFor = (provider) => (provider === 'kie' ? snapshotCatalog : real);
 const fixtureCatalog = loadCatalog(DATA_DIR);
 const IMAGE_URL = 'https://cdn.cheapgen-test.example/in/first-frame.png';
 
@@ -113,7 +110,7 @@ describe('canonical request pixels', () => {
 describe('image-to-video aspect_ratio (request.imageToVideoAspect)', () => {
   const i2v = (model, extra = {}) => canonical(real, model, { image: IMAGE_URL, aspect: '9:16', ...extra });
   const aspectOf = (provider, r) => {
-    const { body } = build(videoCatalogFor(provider), provider, r);
+    const { body } = build(real, provider, r);
     return (body.input ?? body);
   };
 
@@ -141,7 +138,7 @@ describe('image-to-video aspect_ratio (request.imageToVideoAspect)', () => {
 
   test('the image URL is still sent', () => {
     for (const p of ['kie', 'replicate', 'wavespeed', 'fal']) {
-      const text = JSON.stringify(build(videoCatalogFor(p), p, i2v('seedance-2.5')).body);
+      const text = JSON.stringify(build(real, p, i2v('seedance-2.5')).body);
       assert.ok(text.includes(IMAGE_URL), `${p} sends the first frame`);
     }
   });

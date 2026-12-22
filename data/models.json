@@ -45,6 +45,16 @@
       "21:9"
     ],
     "providers": {
+      "kie": {
+        "id": "bytedance/seedance-2-mini",
+        "references": {
+          "maxVideoMB": 50,
+          "videoPixels": {
+            "min": 409600,
+            "max": 927408
+          }
+        }
+      },
       "replicate": {
         "id": "bytedance/seedance-2.0-mini",
         "seed": true
@@ -159,6 +169,16 @@
       "21:9"
     ],
     "providers": {
+      "kie": {
+        "id": "bytedance/seedance-2-fast",
+        "references": {
+          "maxVideoMB": 50,
+          "videoPixels": {
+            "min": 409600,
+            "max": 927408
+          }
+        }
+      },
       "replicate": {
         "id": "bytedance/seedance-2.0-fast",
         "seed": true
@@ -280,6 +300,16 @@
       "21:9"
     ],
     "providers": {
+      "kie": {
+        "id": "bytedance/seedance-2",
+        "references": {
+          "maxVideoMB": 50,
+          "videoPixels": {
+            "min": 409600,
+            "max": 927408
+          }
+        }
+      },
       "replicate": {
         "id": "bytedance/seedance-2.0",
         "seed": true
@@ -400,6 +430,38 @@
       "21:9"
     ],
     "providers": {
+      "kie": {
+        "id": "bytedance/seedance-2-5-flash",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": "",
+          "video-edit": "",
+          "video-extend": ""
+        },
+        "request": {
+          "imageToVideoAspect": "adaptive",
+          "referenceFields": {
+            "omni_reference_task_type": "reference"
+          },
+          "editFields": {
+            "omni_reference_task_type": "edit",
+            "aspect_ratio": "adaptive",
+            "duration": -1
+          },
+          "extendFields": {
+            "omni_reference_task_type": "extend",
+            "aspect_ratio": "adaptive"
+          }
+        },
+        "references": {
+          "audioAlone": true,
+          "videoPixels": {
+            "min": 409600,
+            "max": 927408
+          }
+        }
+      },
       "wavespeed": {
         "id": "bytedance/seedance-2.5-flash",
         "modes": {
@@ -531,6 +593,37 @@
       "21:9"
     ],
     "providers": {
+      "kie": {
+        "id": "bytedance/seedance-2-5",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": "",
+          "video-edit": "",
+          "video-extend": ""
+        },
+        "request": {
+          "imageToVideoAspect": "adaptive",
+          "referenceFields": {
+            "omni_reference_task_type": "reference"
+          },
+          "editFields": {
+            "omni_reference_task_type": "edit",
+            "aspect_ratio": "adaptive",
+            "duration": -1
+          },
+          "extendFields": {
+            "omni_reference_task_type": "extend",
+            "aspect_ratio": "adaptive"
+          }
+        },
+        "references": {
+          "videoPixels": {
+            "min": 409600,
+            "max": 927408
+          }
+        }
+      },
       "replicate": {
         "id": "bytedance/seedance-2.5",
         "resolutions": [
@@ -627,6 +720,164 @@
       },
       "krea": {
         "id": "bytedance/seedance-2-5",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "fixedFields": {
+            "enhance_prompt": false
+          }
+        }
+      }
+    }
+  },
+  "seedance-2.6": {
+    "kind": "video",
+    "frameSeries": "seedance-2.5",
+    "modes": [
+      "text-to-video",
+      "image-to-video",
+      "reference-to-video",
+      "video-edit",
+      "video-extend"
+    ],
+    "references": {
+      "maxImages": 30,
+      "maxAudio": 10,
+      "maxAudioSeconds": 30,
+      "audioAlone": true,
+      "maxVideos": 10,
+      "minVideoSeconds": 2,
+      "maxVideoSeconds": 30
+    },
+    "videoInput": {
+      "editSeconds": {
+        "min": 4,
+        "max": 30
+      },
+      "extendSeconds": {
+        "min": 2,
+        "max": 30
+      }
+    },
+    "resolutions": [
+      "720p",
+      "1080p",
+      "4k"
+    ],
+    "durations": {
+      "min": 4,
+      "max": 30
+    },
+    "aspectRatios": [
+      "16:9",
+      "9:16",
+      "1:1",
+      "4:3",
+      "3:4",
+      "21:9"
+    ],
+    "providers": {
+      "kie": {
+        "id": "bytedance/seedance-2-6",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": "",
+          "video-edit": "",
+          "video-extend": ""
+        },
+        "request": {
+          "imageToVideoAspect": "adaptive",
+          "referenceFields": {
+            "omni_reference_task_type": "reference"
+          },
+          "editFields": {
+            "omni_reference_task_type": "edit",
+            "aspect_ratio": "adaptive",
+            "duration": -1
+          },
+          "extendFields": {
+            "omni_reference_task_type": "extend",
+            "aspect_ratio": "adaptive"
+          }
+        },
+        "references": {
+          "audioAlone": true
+        }
+      },
+      "replicate": {
+        "id": "bytedance/seedance-2.6",
+        "resolutions": [
+          "720p",
+          "4k"
+        ],
+        "request": {
+          "imageToVideoAspect": "adaptive"
+        },
+        "seed": true
+      },
+      "wavespeed": {
+        "id": "bytedance/seedance-2.6",
+        "modes": {
+          "text-to-video": "text-to-video",
+          "image-to-video": "image-to-video",
+          "reference-to-video": "reference-to-video",
+          "video-edit": "video-edit",
+          "video-extend": "video-extend"
+        },
+        "request": {
+          "imageToVideoAspect": null
+        },
+        "references": {
+          "audioAlone": true
+        }
+      },
+      "fal": {
+        "id": "bytedance/seedance-2.6",
+        "modes": {
+          "text-to-video": "text-to-video",
+          "image-to-video": "image-to-video",
+          "reference-to-video": "reference-to-video",
+          "video-edit": "reference-to-video",
+          "video-extend": "reference-to-video"
+        },
+        "request": {
+          "imageToVideoAspect": "auto",
+          "referenceFields": {
+            "task": "reference"
+          },
+          "editFields": {
+            "task": "editing"
+          },
+          "extendFields": {
+            "task": "extension"
+          }
+        },
+        "seed": [
+          "reference-to-video",
+          "video-edit",
+          "video-extend"
+        ]
+      },
+      "openrouter": {
+        "id": "bytedance/seedance-2.6",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "seed": true,
+        "request": {
+          "imageToVideoAspect": null
+        }
+      },
+      "krea": {
+        "id": "bytedance/seedance-2-6",
         "modes": {
           "text-to-video": "",
           "image-to-video": "",
