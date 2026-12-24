@@ -28,10 +28,10 @@ const urls = (n) => Array.from({ length: n }, (_, i) => IN(`u${i}`));
 const read = (file) => fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
 describe('the catalog', () => {
-  test('`models` lists 14 models, the two new ones with their modes, sizes, ratios and providers', async (t) => {
+  test('`models` lists 15 models, the two new image ones with their modes, sizes, ratios and providers', async (t) => {
     const r = await realEnv(t).run(['models', '--json']);
     assert.equal(r.code, 0, r.stdout + r.stderr);
-    assert.equal(r.json.models.length, 14);
+    assert.equal(r.json.models.length, 15);
     for (const [id, want] of Object.entries(MODELS)) {
       const m = r.json.models.find((x) => x.id === id);
       assert.ok(m, `models lists ${id}`);

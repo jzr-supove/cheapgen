@@ -254,3 +254,66 @@ describe('prices --check: one request for all fal endpoints', () => {
     assert.match(find(r, 'nano-banana-pro', { size: '1K' }).reason, /needs a key/i);
   });
 });
+
+describe('asking fal one endpoint at a time: a rate limit is waited out, at most twice', () => {
+  const [A, B, C, GONE] = ['a/one', 'b/two', 'c/three', 'd/no-record'];
+  const limited = (headers = {}) => ({ status: 429, headers, json: { error: 'rate limited' } });
+  /**
+   * fal rejects any request that names GONE with 404. `limits` maps an endpoint to the answers it
+   * gives, in turn, before it answers with a price.
+   */
+  async function lookup(endpoints, limits = {}) {
+    const left = structuredClone(limits);
+    const fake = createFakeFetch([{ method: 'GET', url: PRICING_URL, responses: [(req) => {
+      const ids = endpointsOf(req.url);
+      if (ids.includes(GONE)) return { status: 404, json: { error: { type: 'not_found' } } };
+      const early = ids.map((id) => left[id]?.shift()).find(Boolean);
+      return early ?? { status: 200, json: { prices: ids.map((id) => price(id, 0.01, '1000 tokens')) } };
+    }] }]);
+    const sleeps = [];
+    const got = await ADAPTERS.fal.priceLookup(endpoints, { fetch: fake.fetch, key: 'k:s', now: () => NOW, sleep: async (ms) => { sleeps.push(ms); } });
+    return { ...got, asked: fake.calls.map((c) => endpointsOf(c.url)), waits: sleeps.filter((ms) => ms > 5_000) };
+  }
+
+  test('only the limited endpoints are asked again, after one wait, and nothing is reported as failed', async () => {
+    const r = await lookup([A, B, GONE, C], { [B]: [limited()], [C]: [limited()] });
+    assert.deepEqual([...r.prices.keys()].sort(), [A, B, C]);
+    assert.equal(r.failure, null);
+    assert.deepEqual([...r.notFound], [GONE]);
+    assert.deepEqual(r.asked, [[A, B, GONE, C], [A], [B], [GONE], [C], [B], [C]]);
+    assert.deepEqual(r.waits, [60_000]);
+  });
+
+  test('the wait is fal\'s retry-after, up to a minute', async () => {
+    for (const [header, want] of [['20', 20_000], ['600', 60_000], ['soon', 60_000]]) {
+      const r = await lookup([A, GONE], { [A]: [limited({ 'retry-after': header })] });
+      assert.deepEqual(r.waits, [want], header);
+      assert.ok(r.prices.has(A), header);
+    }
+  });
+
+  test('an endpoint limited again is waited for once more, and only that one is asked', async () => {
+    const r = await lookup([A, B, GONE], { [A]: [limited()], [B]: [limited(), limited({ 'retry-after': '20' })] });
+    assert.deepEqual([...r.prices.keys()].sort(), [A, B]);
+    assert.equal(r.failure, null);
+    assert.deepEqual(r.asked, [[A, B, GONE], [A], [B], [GONE], [A], [B], [B]]);
+    assert.deepEqual(r.waits, [60_000, 20_000]);
+  });
+
+  test('an endpoint limited three times is given up on, with the reason', async () => {
+    const r = await lookup([A, B, GONE], { [B]: [limited(), limited(), limited(), limited()] });
+    assert.deepEqual([...r.prices.keys()], [A]);
+    assert.equal(r.failure, 'HTTP 429');
+    assert.equal(r.asked.filter((ids) => ids.length === 1 && ids[0] === B).length, 3);
+    assert.equal(r.waits.length, 2);
+  });
+
+  test('a rate limit on the first request is final, so a quote never waits', async () => {
+    for (const endpoints of [[A], [A, B]]) {
+      const r = await lookup(endpoints, { [A]: [limited()] });
+      assert.equal(r.failure, 'HTTP 429');
+      assert.equal(r.asked.length, 1);
+      assert.deepEqual(r.waits, []);
+    }
+  });
+});

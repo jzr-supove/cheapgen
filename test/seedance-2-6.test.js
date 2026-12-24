@@ -28,9 +28,9 @@ const model26 = () => {
 };
 
 describe('data/models.json: seedance-2.6', () => {
-  test('comes right after seedance-2.5', () => {
+  test('comes after seedance-2.5, with only its own Flash in between', () => {
     const ids = Object.keys(realCatalog.models);
-    assert.equal(ids[ids.indexOf('seedance-2.5') + 1], MODEL);
+    assert.deepEqual(ids.slice(ids.indexOf('seedance-2.5') + 1, ids.indexOf(MODEL)), ['seedance-2.6-flash']);
   });
 
   test('a video model with seedance-2.5\'s frame sizes, modes, limits and ratios, at 720p, 1080p and 4k for 4 to 30 s', () => {

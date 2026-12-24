@@ -37,7 +37,8 @@ If the `cheapgen` command isn't found (for example when it came with a plugin), 
 ## Models
 
 Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
-`seedance-2.5-flash`, `seedance-2.5`, `seedance-2.6` (newest; no 480p).
+`seedance-2.5-flash`, `seedance-2.5`, `seedance-2.6-flash` (720p and 1080p only),
+`seedance-2.6` (newest; no 480p).
 Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
 `nano-banana-3` (up to 8K), `nano-banana-2.1`, `nano-banana-pro`, `flux-2-pro`.
 `cheapgen models` lists them with their resolutions or sizes and providers.
@@ -60,7 +61,7 @@ Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
     provider that gets the job.
   - Reference videos: MP4 or MOV, at least 2 seconds each, at most 15 seconds in total on the
     2.0 models (3 videos) or 30 on the 2.5 and 2.6 models (10 videos, 5 on
-    seedance-2.5-flash).
+    seedance-2.5-flash and seedance-2.6-flash).
 - `--edit-video FILE|URL`: video only: a video to change, keeping its length and shape (no
   `--duration` or `--aspect`). 2 to 15 seconds on the 2.0 models, 4 to 30 on the 2.5
   and 2.6 models.
@@ -78,7 +79,7 @@ Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
   read from the file.
   - Limits: 9 images and 3 audio files on the `seedance-2.0` models, 30 and 10 on
     `seedance-2.5` and `seedance-2.6`, 10 and 5 on `seedance-2.5-flash`
-    (`cheapgen models --json` has them under `references`). Audio is WAV or MP3, at least 2 seconds, and at most 15 seconds in total on
+    and `seedance-2.6-flash` (`cheapgen models --json` has them under `references`). Audio is WAV or MP3, at least 2 seconds, and at most 15 seconds in total on
     the 2.0 models or 30 on the 2.5 and 2.6 models. The 2.0 models need at least one image with audio.
   - Frames and reference images are PNG, JPEG or WebP, up to 30 MB, 300 to 6000 pixels a side.
   - The model rejects reference images that show a real person's face. Tell the user before

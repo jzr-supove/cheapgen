@@ -69,7 +69,7 @@ describe('models', () => {
     assert.equal(r.code, 0, allText(r));
     for (const m of r.json.models) {
       const ids = m.providers.map((p) => p.id);
-      const video = [...MODELS, 'seedance-2.6'].includes(m.id);
+      const video = [...MODELS, 'seedance-2.6', 'seedance-2.6-flash'].includes(m.id);
       for (const [id] of NEW) assert.equal(ids.includes(id), video, `${m.id} ${id}`);
       if (video) {
         assert.equal(m.providers.find((p) => p.id === 'openrouter').connected, true, m.id);

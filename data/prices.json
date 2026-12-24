@@ -6876,6 +6876,709 @@
       "sourceUrl": "https://www.krea.ai/models/seedance-2-6",
       "verifiedOn": "2026-12-22",
       "notes": "Per-token rate from Krea's model page. The input is counted as at least two thirds of the output and rounded up, as Krea's price calculator does for 2.5 [assumed the same]."
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.11
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-6-flash, 720p no video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.226
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-6-flash, 1080p no video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.066,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-6-flash, 720p with video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.6-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.066,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-6-flash, 720p with video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.6-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.066,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-6-flash, 720p with video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.136,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-6-flash, 1080p with video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.6-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.136,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-6-flash, 1080p with video"
+      }
+    },
+    {
+      "provider": "kie",
+      "model": "seedance-2.6-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.136,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://kie.ai/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "live": {
+        "kieDescription": "bytedance/seedance-2-6-flash, 1080p with video"
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.1015
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "Price without video input.",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.2041
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "Price without video input.",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "non_video_in",
+            "target resolution": "1080p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.4234
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "720p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "replicate",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.8506
+      },
+      "sourceUrl": "https://replicate.com/bytedance/seedance-2.6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a reference video: the \"video_in\" tier, billed on output seconds only [inferred from the tier name].",
+      "live": {
+        "replicate": {
+          "tier": {
+            "model variant": "video_in",
+            "target resolution": "1080p"
+          },
+          "metric": "video_output_duration_seconds"
+        }
+      }
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.144
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.6-flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.16."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.288
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.6-flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "Discounted price shown on WaveSpeed's page; list price $0.32."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0855,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.6-flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.171,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.6-flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.6-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.0855,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.6-flash/video-extend/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.6-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.171,
+        "billedSeconds": "inputPlusOutput",
+        "minClipSeconds": 2,
+        "minInputShareOfOutput": 0.6666666666666666,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.6-flash/video-extend/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "Rate derived from the page's example totals. Billed: input + output seconds, each clip at least 2 s, input never under two thirds of the output, rounded up, at most 30 s of input."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.6-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.171,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.6-flash/video-edit/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "Billed per source second (4 to 30 s)."
+    },
+    {
+      "provider": "wavespeed",
+      "model": "seedance-2.6-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perSecond",
+        "usd": 0.342,
+        "billedSeconds": "input",
+        "minBilledInputSeconds": 4,
+        "maxBilledInputSeconds": 30,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://wavespeed.ai/models/bytedance/seedance-2.6-flash/video-edit/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "Billed per source second (4 to 30 s)."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0094,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.6/flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly."
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0084,
+        "fps": 24
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.6/flash/text-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "fal bills by tokens: width x height x seconds x 24 / 1024. fal's own per-second figures differ slightly.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0056,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.6/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.005,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.6/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.6-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0056,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.6/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.6-flash",
+      "mode": "video-edit",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.005,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput"
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.6/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate.",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.6-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0056,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "maxBilledInputSeconds": 30.2
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.6/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate. fal sends at most the last 30.2 s of the source [inferred: billed on that].",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "fal",
+      "model": "seedance-2.6-flash",
+      "mode": "video-extend",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.005,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "maxBilledInputSeconds": 30.2
+      },
+      "sourceUrl": "https://fal.ai/models/bytedance/seedance-2.6/flash/reference-to-video/llms.txt",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a video reference fal bills every token of the request (input + output) at this reduced rate. fal sends at most the last 30.2 s of the source [inferred: billed on that].",
+      "live": {
+        "falUnitPrice": false
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0047,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-24",
+      "notes": "Per-token rate (W x H x seconds x 24 / 1024) from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0028,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0042,
+        "fps": 24
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-24",
+      "notes": "Per-token rate (W x H x seconds x 24 / 1024) from OpenRouter's pricing_skus."
+    },
+    {
+      "provider": "openrouter",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0025,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://openrouter.ai/api/v1/videos/models",
+      "verifiedOn": "2026-12-24",
+      "notes": "With a reference video every second of the request (input + output) is billed at this reduced rate, the input counted as at least two thirds of the output and rounded up (Krea's price calculator)."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0045,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/models/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "Worked out from the per-second price on Krea's model page, at 16:9 (W x H x seconds x 24 / 1024). Lower than OpenRouter's rate for the same model."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "720p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0027,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/models/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "Per-token rate from Krea's model page. The input is counted as at least two thirds of the output and rounded up, as Krea's price calculator does for 2.5 [assumed the same]."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p"
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.004,
+        "fps": 24
+      },
+      "sourceUrl": "https://www.krea.ai/models/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "Worked out from the per-second price on Krea's model page, at 16:9 (W x H x seconds x 24 / 1024). Lower than OpenRouter's rate for the same model."
+    },
+    {
+      "provider": "krea",
+      "model": "seedance-2.6-flash",
+      "mode": "*",
+      "when": {
+        "resolution": "1080p",
+        "videoInput": true
+      },
+      "pricing": {
+        "type": "perToken",
+        "usdPer1kTokens": 0.0024,
+        "fps": 24,
+        "billedSeconds": "inputPlusOutput",
+        "minInputShareOfOutput": 0.6666666666666666,
+        "inputRoundsUp": true
+      },
+      "sourceUrl": "https://www.krea.ai/models/seedance-2-6-flash",
+      "verifiedOn": "2026-12-24",
+      "notes": "Per-token rate from Krea's model page. The input is counted as at least two thirds of the output and rounded up, as Krea's price calculator does for 2.5 [assumed the same]."
     }
   ]
 }

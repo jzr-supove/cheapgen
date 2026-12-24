@@ -54,7 +54,7 @@ provider that gets the job.
 |---|---|---|---|---|
 | seedance-2.0, -fast, -mini | up to 9 | up to 3, 15 seconds in total | up to 3, 15 seconds in total | no |
 | seedance-2.5, seedance-2.6 | up to 30 | up to 10, 30 seconds in total | up to 10, 30 seconds in total | yes, on some providers |
-| seedance-2.5-flash | up to 10 | up to 5, 30 seconds in total | up to 5, 30 seconds in total | yes, on some providers |
+| seedance-2.5-flash, seedance-2.6-flash | up to 10 | up to 5, 30 seconds in total | up to 5, 30 seconds in total | yes, on some providers |
 
 Each reference video is at least 2 seconds long.
 
@@ -63,7 +63,7 @@ extend ranges below under `videoInput`.
 
 ## Editing and extending a video
 
-| | seedance-2.0, -fast, -mini | seedance-2.5, -flash, seedance-2.6 |
+| | seedance-2.0, -fast, -mini | seedance-2.5, seedance-2.6 and their -flash models |
 |---|---|---|
 | Video to edit | 2 to 15 seconds | 4 to 30 seconds |
 | Video to extend | 2 to 15 seconds; adds 4 to 15 | 2 to 30 seconds; adds 4 to 30 |
@@ -89,7 +89,7 @@ extend ranges below under `videoInput`.
   - Higgsfield's upload takes MP4 but not MOV. WaveSpeed's and Replicate's take files up to
     100 MB. fal takes at most 50 MB of reference video in total on the 2.0 models.
   - Kie takes videos of 480p to 720p size only (409,600 to 927,408 pixels) on the 2.0 and 2.5
-    models, and up to 50 MB each on the 2.0 models. On seedance-2.6 it has neither limit.
+    models, and up to 50 MB each on the 2.0 models. On the 2.6 models it has neither limit.
   - A local file over a limit leaves that provider out of the quote; a URL isn't checked, so the
     provider may refuse it.
 - **Local files or URLs.** cheapgen checks a local file before it sends anything, and uploads it

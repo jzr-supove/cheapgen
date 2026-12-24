@@ -167,7 +167,7 @@ describe('--draft: usage errors', () => {
     });
   }
 
-  for (const model of ['seedance-2.0', 'seedance-2.5-flash', 'seedance-2.6', 'seedream-5.5']) {
+  for (const model of ['seedance-2.0', 'seedance-2.5-flash', 'seedance-2.6', 'seedance-2.6-flash', 'seedream-5.5']) {
     test(`${model} has no drafts, and the message names seedance-2.5`, async (t) => {
       const e = draftEnv(t);
       for (const argv of [quoteArgs(model, '--draft'), runArgs(model, '--draft', '--yes')]) {

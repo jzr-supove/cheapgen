@@ -13,7 +13,7 @@ import { quote, quoteBy } from './helpers/image-edit.js';
 import { kieRoutes, listCalls } from './helpers/kie-price-list.js';
 import { REAL_DATA_DIR, realCatalog, VID, refVideoFlags, writeClip } from './helpers/video-providers.js';
 import {
-  DATED, NOW, KIE_MODELS, KIE_EDITS, KIE_RATES, SPEC_DATA_DIR, kieDescription, kieListRows, kieSpecRows, otherSpecRows, whenOf,
+  datedOf, NOW, KIE_MODELS, KIE_EDITS, KIE_RATES, SPEC_DATA_DIR, kieDescription, kieListRows, kieSpecRows, otherSpecRows, whenOf,
 } from './helpers/seedance.js';
 
 const rows = realCatalog.prices.entries;
@@ -30,8 +30,8 @@ const billing = ({ usd, usdPer1kTokens, ...rest }) => rest;
 
 function checkAmount(entry, expected) {
   assert.ok(Number.isFinite(unit(entry.pricing)) && unit(entry.pricing) > 0, label(expected));
-  assert.ok(entry.verifiedOn >= DATED, `${label(expected)}: verifiedOn ${entry.verifiedOn}`);
-  if (entry.verifiedOn === DATED) approx(unit(entry.pricing), expected.usd, 1e-9, `${label(expected)}: ${unit(entry.pricing)}`);
+  assert.ok(entry.verifiedOn >= datedOf(expected.model), `${label(expected)}: verifiedOn ${entry.verifiedOn}`);
+  if (entry.verifiedOn === datedOf(expected.model)) approx(unit(entry.pricing), expected.usd, 1e-9, `${label(expected)}: ${unit(entry.pricing)}`);
 }
 
 describe('data/prices.json: Kie Seedance rows', () => {
@@ -53,23 +53,28 @@ describe('data/prices.json: Kie Seedance rows', () => {
   }
 });
 
-describe('data/prices.json: seedance-2.6 on the other providers', () => {
+describe('data/prices.json: the 2.6 models on the other providers', () => {
   test('no row beyond the spec\'s, and none from Higgsfield', () => {
-    const got = rows.filter((e) => e.model === 'seedance-2.6' && e.provider !== 'kie');
+    const got = rows.filter((e) => e.model.startsWith('seedance-2.6') && e.provider !== 'kie');
     for (const r of otherSpecRows()) find(r);
     assert.equal(got.length, otherSpecRows().length);
   });
 
-  /** The same provider's seedance-2.5 row with the same mode. OpenRouter sells no 4k of 2.5: its 1080p row stands in. */
+  /**
+   * The same provider's row with the same mode: of seedance-2.5 for 2.6, and of 2.6 for its Flash.
+   * OpenRouter sells no 4k of 2.5: its 1080p row stands in. So does Replicate's 720p row of 2.6,
+   * which it doesn't sell at 1080p.
+   */
   function counterpart(r) {
-    const at = (resolution) => rows.find((e) => same({ ...r, model: 'seedance-2.5', when: { ...r.when, resolution } }, e));
-    const found = at(r.when.resolution) ?? at('1080p');
-    assert.ok(found, `no seedance-2.5 row like ${label(r)}`);
+    const model = r.model === 'seedance-2.6' ? 'seedance-2.5' : 'seedance-2.6';
+    const at = (resolution) => rows.find((e) => same({ ...r, model, when: { ...r.when, resolution } }, e));
+    const found = at(r.when.resolution) ?? at('1080p') ?? at('720p');
+    assert.ok(found, `no ${model} row like ${label(r)}`);
     return found;
   }
 
   for (const provider of ['replicate', 'wavespeed', 'fal', 'openrouter', 'krea']) {
-    test(`${provider}: the billing fields and live hints of its seedance-2.5 rows`, () => {
+    test(`${provider}: the billing fields and live hints of the model before it`, () => {
       for (const r of otherSpecRows().filter((x) => x.provider === provider)) {
         const e = find(r);
         const model = counterpart(r);
@@ -104,6 +109,18 @@ describe('quotes on the spec\'s prices', () => {
     const want = { kie: 1.6625, openrouter: 1.2636, krea: 1.2204, replicate: 1.2635, wavespeed: 1.71, fal: 2.5272 };
     assert.deepEqual(Object.keys(got).sort(), Object.keys(want).sort());
     for (const [p, v] of Object.entries(want)) approx(got[p], v, 1e-6, `${p}: ${got[p]}, not ${v}`);
+  });
+
+  test('seedance-2.6-flash, 5 s of 16:9 at 720p and 1080p, on each of the six providers', async (t) => {
+    const WANT = {
+      '720p': { krea: 0.486, openrouter: 0.5076, replicate: 0.5075, kie: 0.55, wavespeed: 0.72, fal: 1.0152 },
+      '1080p': { krea: 0.972, openrouter: 1.0206, replicate: 1.0205, kie: 1.13, wavespeed: 1.44, fal: 2.0412 },
+    };
+    for (const [res, want] of Object.entries(WANT)) {
+      const got = await usd(t, 'seedance-2.6-flash', '--res', res, '--duration', '5', '--aspect', '16:9');
+      assert.deepEqual(Object.keys(got).sort(), Object.keys(want).sort());
+      for (const [p, v] of Object.entries(want)) approx(got[p], v, 1e-6, `${res} ${p}: ${got[p]}, not ${v}`);
+    }
   });
 
   test('seedance-2.6 at 1080p is priced on 1920x1080 frames, as seedance-2.5 is', async (t) => {

@@ -11,7 +11,16 @@ const QUEUE = 'https://queue.fal.run';
 const API = 'https://api.fal.ai/v1';
 const MAX_ENDPOINTS = 50; // per pricing request
 const SINGLE_ASK_PAUSE_MS = 1_500; // between one-endpoint pricing requests after a rejected batch
+const RATE_LIMIT_WAIT_MS = 60_000; // the longest wait before asking the rate-limited ones again
+const RATE_LIMIT_WAITS = 2; // fal can refuse again after the wait it asked for
 const STORAGE = 'https://rest.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3';
+
+/** How long fal asks to wait after a 429, at most a minute; a minute when it doesn't say. */
+function rateLimitWait(res) {
+  const seconds = Number(res.headers?.get?.('retry-after') ?? NaN);
+  return seconds > 0 ? Math.min(seconds * 1000, RATE_LIMIT_WAIT_MS) : RATE_LIMIT_WAIT_MS;
+}
+
 const auth = (ctx) => ({ Authorization: `Key ${ctx.key}` });
 
 const endpointOf = endpointPath;
@@ -86,7 +95,9 @@ export default {
    *
    * fal answers a whole request with 404 ("Endpoint(s) not found") when any one endpoint in it
    * has no pricing record, as bytedance/seedance-2.0/text-to-video had on 2026-12-07. The
-   * endpoints of such a request are then asked one by one, with a pause between requests.
+   * endpoints of such a request are then asked one by one, with a pause between requests. That
+   * can reach fal's rate limit (about 10 requests a minute on 2026-12-24), so the ones answered
+   * 429 are asked again after a wait, at most twice.
    * @returns {Promise<{ prices: Map<string, { unit: string, unitPrice: number }>, failure: string | null,
    *                     notFound: Set<string> }>}
    */
@@ -118,13 +129,23 @@ export default {
       if (res.ok) { read(res); continue; }
       if (res.status !== 404) { failure = `HTTP ${res.status}`; continue; }
       if (batch.length === 1) { notFound.add(batch[0]); continue; }
-      for (const endpoint of batch) {
-        await ctx.sleep?.(SINGLE_ASK_PAUSE_MS);
-        const one = await ask([endpoint]);
-        if (!one) continue;
-        if (one.ok) read(one);
-        else if (one.status === 404) notFound.add(endpoint);
-        else failure = `HTTP ${one.status}`;
+      let left = batch;
+      for (let waits = 0; left.length; waits += 1) {
+        const limited = [];
+        let wait = 0;
+        for (const endpoint of left) {
+          await ctx.sleep?.(SINGLE_ASK_PAUSE_MS);
+          const one = await ask([endpoint]);
+          if (!one) continue;
+          if (one.ok) read(one);
+          else if (one.status === 404) notFound.add(endpoint);
+          else if (one.status === 429 && waits < RATE_LIMIT_WAITS) {
+            limited.push(endpoint);
+            wait = Math.max(wait, rateLimitWait(one));
+          } else failure = `HTTP ${one.status}`;
+        }
+        if (limited.length) await ctx.sleep?.(wait);
+        left = limited;
       }
     }
     return { prices, failure, notFound };
