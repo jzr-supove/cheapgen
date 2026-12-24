@@ -9,11 +9,13 @@ import { DEFAULT_DATA_DIR } from '../../src/catalog.js';
 import { fixture } from './providers.js';
 
 export const DATED = '2026-12-22';
+/** The day a model's rates below were read from the providers. */
+export const datedOf = (model) => (model === 'seedance-2.6-flash' ? '2026-12-24' : DATED);
 export const NOW = '2026-12-22T12:00:00Z';
 
 export const FAMILY_2_0 = ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.0'];
 /** The models Kie edits and extends. */
-export const KIE_EDITS = ['seedance-2.5-flash', 'seedance-2.5', 'seedance-2.6'];
+export const KIE_EDITS = ['seedance-2.5-flash', 'seedance-2.5', 'seedance-2.6-flash', 'seedance-2.6'];
 export const KIE_MODELS = [...FAMILY_2_0, ...KIE_EDITS];
 
 export const KIE_IDS = {
@@ -22,6 +24,7 @@ export const KIE_IDS = {
   'seedance-2.0': 'bytedance/seedance-2',
   'seedance-2.5-flash': 'bytedance/seedance-2-5-flash',
   'seedance-2.5': 'bytedance/seedance-2-5',
+  'seedance-2.6-flash': 'bytedance/seedance-2-6-flash',
   'seedance-2.6': 'bytedance/seedance-2-6',
 };
 
@@ -32,6 +35,7 @@ export const KIE_RATES = {
   'seedance-2.0': { '480p': [0.095, 0.057], '720p': [0.205, 0.125], '1080p': [0.51, 0.31], '4k': [1.04, 0.64] },
   'seedance-2.5-flash': { '480p': [0.0925, 0.0575], '720p': [0.205, 0.1275] },
   'seedance-2.5': { '480p': [0.14, 0.085], '720p': [0.315, 0.19], '1080p': [0.79, 0.475], '4k': [1.255, 0.775] },
+  'seedance-2.6-flash': { '720p': [0.11, 0.066], '1080p': [0.226, 0.136] },
   'seedance-2.6': { '720p': [0.3325, 0.2025], '1080p': [0.8375, 0.5025], '4k': [1.335, 0.8275] },
 };
 
@@ -45,10 +49,11 @@ export function kieDescription(model, resolution, withVideo) {
   return `${KIE_IDS[model]}, ${res} ${plain}`;
 }
 
+const two = (a, b) => ({ '720p': a, '1080p': b });
 const three = (a, b, c) => ({ '720p': a, '1080p': b, '4k': c });
 
-/** Seedance 2.6 on the other providers: [pricing type, [mode, with input video, rate per resolution]...]. */
-export const OTHER_RATES = {
+/** The 2.6 models on the other providers: [pricing type, [mode, with input video, rate per resolution]...]. */
+const RATES_2_6 = {
   replicate: ['perSecond', ['*', false, { '720p': 0.2527, '4k': 1.22 }], ['*', true, { '720p': 1.0584, '4k': 5.08 }]],
   wavespeed: ['perSecond', ['*', false, three(0.342, 0.855, 1.368)], ['*', true, three(0.207, 0.5175, 0.828)],
     ['video-extend', false, three(0.207, 0.5175, 0.828)], ['video-edit', false, three(0.414, 1.035, 1.656)]],
@@ -57,6 +62,16 @@ export const OTHER_RATES = {
   openrouter: ['perToken', ['*', false, three(0.0117, 0.0128, 0.0052)], ['*', true, three(0.007, 0.0077, 0.0032)]],
   krea: ['perToken', ['*', false, three(0.0113, 0.0124, 0.005)], ['*', true, three(0.0068, 0.0074, 0.0031)]],
 };
+const RATES_2_6_FLASH = {
+  replicate: ['perSecond', ['*', false, two(0.1015, 0.2041)], ['*', true, two(0.4234, 0.8506)]],
+  wavespeed: ['perSecond', ['*', false, two(0.144, 0.288)], ['*', true, two(0.0855, 0.171)],
+    ['video-extend', false, two(0.0855, 0.171)], ['video-edit', false, two(0.171, 0.342)]],
+  fal: ['perToken', ['*', false, two(0.0094, 0.0084)], ['*', true, two(0.0056, 0.005)],
+    ['video-edit', false, two(0.0056, 0.005)], ['video-extend', false, two(0.0056, 0.005)]],
+  openrouter: ['perToken', ['*', false, two(0.0047, 0.0042)], ['*', true, two(0.0028, 0.0025)]],
+  krea: ['perToken', ['*', false, two(0.0045, 0.004)], ['*', true, two(0.0027, 0.0024)]],
+};
+export const OTHER_RATES = { 'seedance-2.6': RATES_2_6, 'seedance-2.6-flash': RATES_2_6_FLASH };
 
 export const whenOf = (resolution, withVideo) => (withVideo ? { resolution, videoInput: true } : { resolution });
 
@@ -78,11 +93,11 @@ export function kieSpecRows() {
   return rows;
 }
 
-/** Every seedance-2.6 row of the other providers, in the same shape. */
+/** Every row of the 2.6 models on the other providers, in the same shape. */
 export function otherSpecRows() {
-  return Object.entries(OTHER_RATES).flatMap(([provider, [type, ...groups]]) => groups.flatMap(([mode, withVideo, rates]) =>
-    Object.entries(rates).map(([res, usd]) => ({ provider, model: 'seedance-2.6', mode, when: whenOf(res, withVideo), type,
-      video: withVideo || mode !== '*', usd }))));
+  return Object.entries(OTHER_RATES).flatMap(([model, byProvider]) => Object.entries(byProvider)
+    .flatMap(([provider, [type, ...groups]]) => groups.flatMap(([mode, withVideo, rates]) => Object.entries(rates)
+      .map(([res, usd]) => ({ provider, model, mode, when: whenOf(res, withVideo), type, video: withVideo || mode !== '*', usd })))));
 }
 
 /** The spec's rows in the shape of data/prices.json. */

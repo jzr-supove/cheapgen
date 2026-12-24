@@ -4,7 +4,7 @@
 // This dir holds the REAL data/models.json and data/frame-sizes.json (so model, mode and request
 // changes are still tested against the real catalog) together with the frozen prices from
 // test/fixtures/prices-snapshot.json (a byte-identical copy of data/prices.json as of v0.2.0).
-// OpenRouter, Krea, seedance-2.6, nano-banana-3 and seedream-5-flash came after the snapshot, so
+// OpenRouter, Krea, the seedance-2.6 models, nano-banana-3 and seedream-5-flash came after the snapshot, so
 // they are taken out: the snapshot has no prices for them.
 //
 // Files are copied into a temp dir once per test process (each test file runs in its own process)
@@ -19,7 +19,7 @@ import { loadCatalog, DEFAULT_DATA_DIR } from '../../src/catalog.js';
 export const SNAPSHOT_PRICES = fileURLToPath(new URL('../fixtures/prices-snapshot.json', import.meta.url));
 
 const PROVIDERS_AFTER_SNAPSHOT = ['openrouter', 'krea'];
-const MODELS_AFTER_SNAPSHOT = ['seedance-2.6', 'nano-banana-3', 'seedream-5-flash'];
+const MODELS_AFTER_SNAPSHOT = ['seedance-2.6', 'seedance-2.6-flash', 'nano-banana-3', 'seedream-5-flash'];
 
 /** The real models as far as the snapshot (v0.2.0) has prices for them. */
 function asOfSnapshot(models) {

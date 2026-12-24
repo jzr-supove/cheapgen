@@ -33,11 +33,13 @@ const ENTRIES = {
   'seedance-2.0': small,
   'seedance-2.5-flash': taskBased({ audioAlone: true, videoPixels: PIXELS }),
   'seedance-2.5': taskBased({ videoPixels: PIXELS }),
+  'seedance-2.6-flash': taskBased({ audioAlone: true }),
   'seedance-2.6': taskBased({ audioAlone: true }),
 };
 const is20 = (model) => FAMILY_2_0.includes(model);
-/** A second set of settings; seedance-2.6 has no 480p. */
-const explicit = (model) => ['--res', model === 'seedance-2.6' ? '1080p' : '480p', '--duration', '7', '--no-audio'];
+const is26 = (model) => model.startsWith('seedance-2.6');
+/** A second set of settings; the 2.6 models have no 480p. */
+const explicit = (model) => ['--res', is26(model) ? '1080p' : '480p', '--duration', '7', '--no-audio'];
 
 describe('data/models.json: Kie on the Seedance models', () => {
   for (const model of KIE_MODELS) {
@@ -104,7 +106,7 @@ describe('Kie edit and extend: the video as a one-item list, with the entry\'s t
   for (const model of KIE_EDITS) {
     test(model, async (t) => {
       const e = realEnv(t, ['kie']);
-      const res = model === 'seedance-2.6' ? '1080p' : '480p';
+      const res = is26(model) ? '1080p' : '480p';
       for (const [settings, resolution, audio, seconds] of [[[], '720p', true, 5], [['--res', res, '--no-audio'], res, false, 7]]) {
         const base = { prompt: PROMPT, resolution, generate_audio: audio, reference_video_urls: [VID('source')] };
 
@@ -213,14 +215,14 @@ describe('local input videos Kie can\'t take', () => {
       accepts('seedance-2.0', ref(a, b));
     });
 
-    test('the 2.5 models and 2.6 have no such limit', () => {
+    test('the 2.5 and 2.6 models have no such limit', () => {
       for (const model of KIE_EDITS) accepts(model, ref(big(60_000_000)));
     });
   });
 
   describe('outside 480p to 720p size on the 2.0 and 2.5 models', () => {
     const reason = (model, size) => `kie takes input videos of about 480p to 720p for ${model} (this one is ${size})`;
-    for (const model of KIE_MODELS.filter((m) => m !== 'seedance-2.6')) {
+    for (const model of KIE_MODELS.filter((m) => !is26(m))) {
       test(`${model}: reference videos, both ends included`, () => {
         for (const [w, h] of [[640, 640], [854, 480], [1280, 720], [834, 1112]]) accepts(model, ref(clip(w, h)));
         for (const [w, h] of [[640, 639], [835, 1112], [1920, 1080]]) {
@@ -240,12 +242,14 @@ describe('local input videos Kie can\'t take', () => {
       }
     }
 
-    test('seedance-2.6 takes the same files, for references, edits and extends', () => {
-      for (const file of [clip(1920, 1080), clip(640, 639), big(60_000_000)]) {
-        accepts('seedance-2.6', ref(file));
-        for (const flags of Object.values(SOURCE_FLAGS)) accepts('seedance-2.6', flags(file));
-      }
-    });
+    for (const model of ['seedance-2.6', 'seedance-2.6-flash']) {
+      test(`${model} takes the same files, for references, edits and extends`, () => {
+        for (const file of [clip(1920, 1080), clip(640, 639), big(60_000_000)]) {
+          accepts(model, ref(file));
+          for (const flags of Object.values(SOURCE_FLAGS)) accepts(model, flags(file));
+        }
+      });
+    }
   });
 
   test('a quote leaves Kie out with the reason, others keep it, and a pinned run sends nothing', async (t) => {
@@ -279,8 +283,8 @@ describe('local input videos Kie can\'t take', () => {
 describe('reference audio alone', () => {
   const alone = (model) => supports(realCatalog, 'kie', request(model, { 'ref-audio': [AUD('voice')] }));
 
-  test('Kie takes it on seedance-2.5-flash and seedance-2.6', () => {
-    for (const model of ['seedance-2.5-flash', 'seedance-2.6']) assert.equal(alone(model).ok, true, `${model}: ${alone(model).reason}`);
+  test('Kie takes it on seedance-2.5-flash and the 2.6 models', () => {
+    for (const model of ['seedance-2.5-flash', 'seedance-2.6-flash', 'seedance-2.6']) assert.equal(alone(model).ok, true, `${model}: ${alone(model).reason}`);
   });
 
   test('not on seedance-2.5', () => {

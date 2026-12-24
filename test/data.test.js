@@ -17,13 +17,13 @@ const catalog = loadCatalog(DEFAULT_DATA_DIR);
 const PRICES_FILE = new URL('../data/prices.json', import.meta.url);
 const NOW = new Date('2026-11-21T12:00:00Z');
 const VIDEO = ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.0', 'seedance-2.5-flash', 'seedance-2.5',
-  'seedance-2.6'];
+  'seedance-2.6-flash', 'seedance-2.6'];
 const IMAGE = ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'seedream-5-flash', 'nano-banana-3', 'nano-banana-2.1',
   'nano-banana-pro', 'flux-2-pro'];
 const NOT_ON_REPLICATE = ['seedance-2.5-flash', 'seedream-5.5', 'seedream-5-flash'];
 
 describe('data/models.json', () => {
-  test('has exactly the 14 canonical models with the right kind', () => {
+  test('has exactly the 15 canonical models with the right kind', () => {
     assert.deepEqual(Object.keys(catalog.models).sort(), [...VIDEO, ...IMAGE].sort());
     for (const id of VIDEO) assert.equal(catalog.models[id].kind, 'video', id);
     for (const id of IMAGE) assert.equal(catalog.models[id].kind, 'image', id);
@@ -88,7 +88,7 @@ describe('data/models.json', () => {
     for (const id of ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.0']) {
       assert.deepEqual(catalog.models[id].durations, { min: 4, max: 15 }, id);
     }
-    for (const id of ['seedance-2.5-flash', 'seedance-2.5', 'seedance-2.6']) {
+    for (const id of ['seedance-2.5-flash', 'seedance-2.5', 'seedance-2.6-flash', 'seedance-2.6']) {
       assert.deepEqual(catalog.models[id].durations, { min: 4, max: 30 }, id);
     }
   });
@@ -146,9 +146,9 @@ describe('data/prices.json', () => {
       assert.equal(typeof catalog.models[e.model].providers.replicate?.id, 'string', label);
     }
     const tiers = rows.filter((e) => e.live?.replicate).map((e) => e.live.replicate.tier['model variant']);
-    assert.equal(tiers.filter((t) => t !== 'video_in').length, 26);
+    assert.equal(tiers.filter((t) => t !== 'video_in').length, 28);
     // With a reference video: the video_in tier, one row per model and resolution Replicate lists.
-    assert.equal(tiers.filter((t) => t === 'video_in').length, 13);
+    assert.equal(tiers.filter((t) => t === 'video_in').length, 15);
     for (const e of rows.filter((r) => r.live?.replicate?.tier['model variant'] === 'video_in')) {
       assert.equal(e.when.videoInput, true, `${e.model} ${e.when.resolution}`);
     }
