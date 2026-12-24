@@ -37,7 +37,8 @@ export function supports(catalog, providerId, r) {
   }
   const local = localKindProblem(r, ADAPTERS[providerId]);
   if (local) return no(local);
-  if (r.mode === 'image-to-video' && ADAPTERS[providerId]?.followsImageAspect === false && !r.aspectChosen) {
+  const followsImage = entry.followsImageAspect ?? ADAPTERS[providerId]?.followsImageAspect;
+  if (r.mode === 'image-to-video' && followsImage === false && !r.aspectChosen) {
     // Without --aspect the other providers follow the image; this one would force the default 16:9.
     return no('can\'t follow the first image\'s shape (give --aspect to use it)');
   }

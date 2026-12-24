@@ -1,6 +1,6 @@
 ---
 name: cheapgen
-description: Generate AI videos (Seedance 2.0 / 2.5 / 2.6) and images (Seedream 5, Nano Banana, FLUX 2 Pro) through the cheapest provider the user has a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield, OpenRouter, Krea), using the cheapgen CLI. Use when the user asks to make, generate or price a video or image with one of these models, or asks what a generation would cost.
+description: Generate AI videos (Seedance 2.0 / 2.5 / 2.6, MAGI-2) and images (Seedream 5, Nano Banana, FLUX 2 Pro) through the cheapest provider the user has a key for (Kie, Replicate, WaveSpeed, fal, Higgsfield, OpenRouter, Krea), using the cheapgen CLI. Use when the user asks to make, generate or price a video or image with one of these models, or asks what a generation would cost.
 ---
 
 # cheapgen
@@ -38,7 +38,8 @@ If the `cheapgen` command isn't found (for example when it came with a plugin), 
 
 Video: `seedance-2.0-mini` (cheapest), `seedance-2.0-fast`, `seedance-2.0`,
 `seedance-2.5-flash`, `seedance-2.5`, `seedance-2.6-flash` (720p and 1080p only),
-`seedance-2.6` (newest; no 480p).
+`seedance-2.6` (newest; no 480p), `magi-2` (Sand AI; 1080p only, at a low price for 1080p; no edit
+or extend).
 Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
 `nano-banana-3` (up to 8K), `nano-banana-2.1`, `nano-banana-pro`, `flux-2-pro`.
 `cheapgen models` lists them with their resolutions or sizes and providers.
@@ -58,10 +59,11 @@ Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
   can't be combined with `--image` or `--last-image`.
   - Name them in the prompt by position: `@image1` is the first `--ref-image`, `@video1` the
     first `--ref-video`, `@audio1` the first `--ref-audio`. cheapgen rewrites the names for the
-    provider that gets the job.
+    provider that gets the job. No provider documents such names for `magi-2`: write "the first
+    reference image" there.
   - Reference videos: MP4 or MOV, at least 2 seconds each, at most 15 seconds in total on the
-    2.0 models (3 videos) or 30 on the 2.5 and 2.6 models (10 videos, 5 on
-    seedance-2.5-flash and seedance-2.6-flash).
+    2.0 models (3 videos) or 30 on the other models (10 videos; 5 on
+    `seedance-2.5-flash`, `seedance-2.6-flash` and `magi-2`).
 - `--edit-video FILE|URL`: video only: a video to change, keeping its length and shape (no
   `--duration` or `--aspect`). 2 to 15 seconds on the 2.0 models, 4 to 30 on the 2.5
   and 2.6 models.
@@ -71,16 +73,17 @@ Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
   same shot at 1080p or 4k. See [Drafts](#drafts).
 - `--seed N`: a seed, to repeat a result. Only providers that take a seed for the model are
   used: Replicate, OpenRouter and Krea for Seedance, fal for Seedance 2.5 and 2.6 with references,
-  Replicate, WaveSpeed and fal for FLUX 2 Pro, fal for Nano Banana. It can rule out the cheapest
-  provider; check the quote.
+  every provider for MAGI-2, Replicate, WaveSpeed and fal for FLUX 2 Pro, fal for Nano Banana. It
+  can rule out the cheapest provider; check the quote.
 - `--input-seconds SECONDS`: the total length of input videos given as URLs (at least 2 seconds
   for each reference video). An input video changes the price on most providers; without it those
   providers show "price unknown" and a run on one of them needs `--yes`. A local video's length is
   read from the file.
   - Limits: 9 images and 3 audio files on the `seedance-2.0` models, 30 and 10 on
-    `seedance-2.5` and `seedance-2.6`, 10 and 5 on `seedance-2.5-flash`
-    and `seedance-2.6-flash` (`cheapgen models --json` has them under `references`). Audio is WAV or MP3, at least 2 seconds, and at most 15 seconds in total on
-    the 2.0 models or 30 on the 2.5 and 2.6 models. The 2.0 models need at least one image with audio.
+    `seedance-2.5` and `seedance-2.6`, 10 and 5 on `seedance-2.5-flash`,
+    `seedance-2.6-flash` and `magi-2` (`cheapgen models --json` has them under `references`). Audio is
+    WAV or MP3, at least 2 seconds, and at most 15 seconds in total on the 2.0 models or 30 on the
+    others. The 2.0 models need at least one image with audio.
   - Frames and reference images are PNG, JPEG or WebP, up to 30 MB, 300 to 6000 pixels a side.
   - The model rejects reference images that show a real person's face. Tell the user before
     they pay for a run that is likely to be rejected.
@@ -88,9 +91,8 @@ Image: `seedream-5.5`, `seedream-5-pro`, `seedream-5-lite`, `seedream-5-flash`,
     unknown (`usd: null`), rule 2 applies.
   - The quote lists providers that can't take the inputs under `unavailable`, with the reason
     (for example, reference audio with no image).
-- Video: `--res 480p|720p|1080p|4k` (default 720p; 4k only on `seedance-2.0`, `seedance-2.5`
-  and `seedance-2.6`,
-  as a 10-bit H.265/HEVC file that some players can't open), `--duration SECONDS` (default 5),
+- Video: `--res 480p|720p|1080p|4k` (default 720p, or 1080p for `magi-2`; 4k only on
+  `seedance-2.0`, `seedance-2.5` and `seedance-2.6`, as a 10-bit H.265/HEVC file that some players can't open), `--duration SECONDS` (default 5),
   `--aspect 16:9|9:16|1:1|4:3|3:4|21:9` (default 16:9), `--audio` / `--no-audio` (default on).
 - 1080p and 4k on `seedance-2.0-mini`, `seedance-2.0-fast` and `seedance-2.5-flash` exist only as
   WaveSpeed's upscaled 720p, and only when the user has turned on the `allowVariants` setting.

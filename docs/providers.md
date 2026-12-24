@@ -54,7 +54,8 @@ cheapgen never prints a whole key, and the spend log never contains one.
 
 ## OpenRouter and Krea
 
-Both sell the Seedance video models at ByteDance's own list price, and no image model.
+Both sell the Seedance video models at ByteDance's own list price; Krea also sells MAGI-2. Neither
+is used for images.
 
 - **OpenRouter.**
   - **Key:** create one at [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys).
@@ -131,8 +132,8 @@ cheapgen is an early version. This is what has been run for real, as of 2026-12-
   since. Reference videos, edit and extend on Kie were built from its docs.
 - **Seedance 2.6, Nano Banana 3 and Seedream 5 Flash** haven't been run on any provider. They were
   added from the providers' docs on 2026-12-22.
-- **Seedance 2.6 Flash** hasn't been run on any provider either. It was added from the providers'
-  docs on 2026-12-24.
+- **Seedance 2.6 Flash and MAGI-2** haven't been run on any provider either. They were added from
+  the providers' docs on 2026-12-24.
 - **Drafts** (Seedance 2.5) haven't been made or finished on any provider yet. They were built from
   the providers' docs on 2026-12-22.
 - **OpenRouter and Krea** have not been run with a real key. Their requests, prices and

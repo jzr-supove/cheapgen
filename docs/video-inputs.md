@@ -40,13 +40,15 @@ cheapgen run seedance-2.5 --prompt "the car drives into the sunset" --extend-vid
 To try a shot cheaply first, add `--draft`; see [Drafts](drafts.md).
 
 With a first frame and no `--aspect`, most providers make the video the shape of the image. Krea
-can't, so it is used for a first frame only when you give `--aspect`.
+can't, and neither can fal or Higgsfield for `magi-2`, so they are used for a first frame only when
+you give `--aspect`.
 
 ## Naming references in the prompt
 
 Name a reference by its position: `@image1` is the first `--ref-image`, `@video1` the first
 `--ref-video`, `@audio1` the first `--ref-audio`. Providers spell these names differently, and cheapgen rewrites them for the
-provider that gets the job.
+provider that gets the job. No provider documents such names for `magi-2`; saying "the first reference
+image" is safer there.
 
 ## How many references a model takes
 
@@ -54,7 +56,7 @@ provider that gets the job.
 |---|---|---|---|---|
 | seedance-2.0, -fast, -mini | up to 9 | up to 3, 15 seconds in total | up to 3, 15 seconds in total | no |
 | seedance-2.5, seedance-2.6 | up to 30 | up to 10, 30 seconds in total | up to 10, 30 seconds in total | yes, on some providers |
-| seedance-2.5-flash, seedance-2.6-flash | up to 10 | up to 5, 30 seconds in total | up to 5, 30 seconds in total | yes, on some providers |
+| seedance-2.5-flash, seedance-2.6-flash, magi-2 | up to 10 | up to 5, 30 seconds in total | up to 5, 30 seconds in total | yes, on some providers |
 
 Each reference video is at least 2 seconds long.
 
@@ -74,6 +76,7 @@ extend ranges below under `videoInput`.
 - An extension keeps the video's shape; `--duration` is the length of the new part (5 if not
   given).
 - Replicate isn't used: its API has no way to say "edit" or "extend".
+- `magi-2` can't edit or extend a video.
 
 ## Input files
 

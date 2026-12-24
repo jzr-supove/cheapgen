@@ -7,7 +7,7 @@
 //   reference-to-video endpoint only (which also edits and extends).
 // - FLUX 2 Pro: Replicate, WaveSpeed and fal, generating and editing.
 // - Nano Banana Pro and 2.1: fal, generating and editing.
-// - Nothing on Kie or Higgsfield, nor Seedream on any provider.
+// - On Kie and Higgsfield, only MAGI-2 (test/magi-2.test.js). Seedream on no provider.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { envFor, quote, dry, inputOf, unavailableIds } from './helpers/image-edit.js';

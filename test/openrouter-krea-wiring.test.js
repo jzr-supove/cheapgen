@@ -64,17 +64,16 @@ describe('providers', () => {
 });
 
 describe('models', () => {
-  test('every video model lists both providers, with whether each is connected; no image model does', async (t) => {
+  test('every video model lists both providers (magi-2 only Krea), with whether each is connected; no image model does', async (t) => {
     const r = await env(t, ['openrouter']).run(['models', '--json']);
     assert.equal(r.code, 0, allText(r));
     for (const m of r.json.models) {
       const ids = m.providers.map((p) => p.id);
-      const video = [...MODELS, 'seedance-2.6', 'seedance-2.6-flash'].includes(m.id);
-      for (const [id] of NEW) assert.equal(ids.includes(id), video, `${m.id} ${id}`);
-      if (video) {
-        assert.equal(m.providers.find((p) => p.id === 'openrouter').connected, true, m.id);
-        assert.equal(m.providers.find((p) => p.id === 'krea').connected, false, m.id);
-      }
+      const seedance = [...MODELS, 'seedance-2.6', 'seedance-2.6-flash'].includes(m.id);
+      assert.equal(ids.includes('openrouter'), seedance, `${m.id} openrouter`);
+      assert.equal(ids.includes('krea'), seedance || m.id === 'magi-2', `${m.id} krea`);
+      if (seedance) assert.equal(m.providers.find((p) => p.id === 'openrouter').connected, true, m.id);
+      if (ids.includes('krea')) assert.equal(m.providers.find((p) => p.id === 'krea').connected, false, m.id);
     }
   });
 

@@ -230,7 +230,7 @@ function buildRequestWithoutOptions(modelId, flags, catalog, { cwd, requirePromp
   }
 
   if (flags.size !== undefined) throw usageError('--size applies to image models; use --res for video');
-  const resolution = flags.res ?? DEFAULTS.resolution;
+  const resolution = flags.res ?? (model.resolutions.includes(DEFAULTS.resolution) ? DEFAULTS.resolution : model.resolutions[0]);
   const variant = variantFor(model, resolution);
   if (!model.resolutions.includes(resolution) && !(variant && allowVariants)) {
     throw usageError(`${modelId} doesn't support ${resolution}. Choose one of: ${model.resolutions.join(', ')}`

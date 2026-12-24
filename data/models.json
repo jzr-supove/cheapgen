@@ -1073,6 +1073,131 @@
       }
     }
   },
+  "magi-2": {
+    "kind": "video",
+    "modes": [
+      "text-to-video",
+      "image-to-video",
+      "reference-to-video"
+    ],
+    "references": {
+      "maxImages": 10,
+      "maxAudio": 5,
+      "maxAudioSeconds": 30,
+      "audioAlone": true,
+      "maxVideos": 5,
+      "minVideoSeconds": 2,
+      "maxVideoSeconds": 30
+    },
+    "resolutions": [
+      "1080p"
+    ],
+    "durations": {
+      "min": 4,
+      "max": 30
+    },
+    "aspectRatios": [
+      "16:9",
+      "9:16",
+      "1:1",
+      "4:3",
+      "3:4",
+      "21:9"
+    ],
+    "providers": {
+      "kie": {
+        "id": "magi-2",
+        "modes": {
+          "text-to-video": "text-to-video",
+          "image-to-video": "image-to-video",
+          "reference-to-video": "reference-to-video"
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "imageToVideoAspect": null
+        },
+        "references": {
+          "audioAlone": true
+        }
+      },
+      "wavespeed": {
+        "id": "sand-ai/magi-2",
+        "modes": {
+          "text-to-video": "text-to-video",
+          "image-to-video": "image-to-video",
+          "reference-to-video": "reference-to-video"
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "omit": [
+            "resolution"
+          ],
+          "imageToVideoAspect": null,
+          "inputNames": {
+            "refImages": "images",
+            "refVideos": "videos",
+            "refAudio": "audios"
+          }
+        }
+      },
+      "fal": {
+        "id": "sand-ai/magi-2",
+        "modes": {
+          "text-to-video": "text-to-video",
+          "image-to-video": "image-to-video",
+          "reference-to-video": "reference-to-video"
+        },
+        "autoDuration": false,
+        "seed": true,
+        "followsImageAspect": false,
+        "request": {
+          "omit": [
+            "resolution"
+          ],
+          "durationAsString": false,
+          "inputNames": {
+            "refImages": "reference_image_urls",
+            "refVideos": "reference_video_urls",
+            "refAudio": "reference_audio_urls"
+          }
+        },
+        "references": {
+          "audioAlone": true
+        }
+      },
+      "higgsfield": {
+        "id": "sand/magi-2",
+        "modes": {
+          "text-to-video": "text-to-video",
+          "image-to-video": "image-to-video",
+          "reference-to-video": "reference-to-video"
+        },
+        "autoDuration": false,
+        "seed": true,
+        "followsImageAspect": false,
+        "references": {
+          "audioAlone": true
+        }
+      },
+      "krea": {
+        "id": "sand-ai/magi-2",
+        "modes": {
+          "text-to-video": "",
+          "image-to-video": "",
+          "reference-to-video": ""
+        },
+        "autoDuration": false,
+        "seed": true,
+        "request": {
+          "omit": [
+            "resolution"
+          ]
+        }
+      }
+    }
+  },
   "seedream-5.5": {
     "kind": "image",
     "modes": [

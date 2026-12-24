@@ -39,13 +39,13 @@ const REQUEST_PROPERTIES = {
     + '`duration` is the length of the new part. Not together with any other input.'),
   inputSeconds: { type: 'number', description: 'Total length in seconds of the input videos given as URLs (local files are '
     + 'measured). Without it, a price that depends on the input video\'s length is unknown.' },
-  resolution: str('Video resolution: 480p, 720p, 1080p or 4k (only some models; the models tool shows which, and which are a provider\'s upscaled variant that the user must allow first). Default 720p.'),
+  resolution: str('Video resolution: 480p, 720p, 1080p or 4k (only some models; the models tool shows which, and which are a provider\'s upscaled variant that the user must allow first). Default 720p, or 1080p for magi-2.'),
   size: str('Image size, e.g. 1K, 2K or 4K. Default 1K, or the model\'s smallest.'),
   duration: { type: 'number', description: 'Video length in seconds. Default 5.' },
   aspect: str('Aspect ratio, e.g. 16:9, 9:16 or 1:1. Default 16:9.'),
   audio: { type: 'boolean', description: 'Generate audio with the video (models that support it). Default true.' },
   seed: { type: 'integer', minimum: 0, maximum: 2147483647, description: 'A seed, to repeat a result. Only providers that '
-    + 'take a seed for the model are used (none on Kie or Higgsfield), so it can make a request more expensive or impossible.' },
+    + 'take a seed for the model are used (on Kie and Higgsfield, only magi-2), so it can make a request more expensive or impossible.' },
   draft: { type: 'boolean', description: 'seedance-2.5 only. Makes a 480p draft that the same provider can later finish as the '
     + 'same video at 1080p or 4k (`quote_finish`). A draft costs the same as any 480p video and finishing is billed on top, at the '
     + 'full price, so it saves money only when the user expects several tries. Leave out `resolution`.' },

@@ -1,0 +1,8 @@
+{
+  "_recorded": "https://api.kie.ai/client/v1/model-pricing/page on 2026-12-24 (public price list, no key): the three MAGI-2 rows. Cut to records; the page envelope is in price-list-page.json.",
+  "records": [
+    {"modelDescription": "MAGI-2, text to video, 1080p", "interfaceType": "video", "provider": "Sand AI", "creditPrice": "17.6", "creditUnit": "per second", "usdPrice": "0.088", "falPrice": "", "discountRate": 0, "anchor": "https://kie.ai/magi-2?model=magi-2%2Ftext-to-video", "discountPrice": false},
+    {"modelDescription": "MAGI-2, image to video, 1080p", "interfaceType": "video", "provider": "Sand AI", "creditPrice": "17.6", "creditUnit": "per second", "usdPrice": "0.088", "falPrice": "", "discountRate": 0, "anchor": "https://kie.ai/magi-2?model=magi-2%2Fimage-to-video", "discountPrice": false},
+    {"modelDescription": "MAGI-2, reference to video, 1080p", "interfaceType": "video", "provider": "Sand AI", "creditPrice": "17.6", "creditUnit": "per second", "usdPrice": "0.088", "falPrice": "", "discountRate": 0, "anchor": "https://kie.ai/magi-2?model=magi-2%2Freference-to-video", "discountPrice": false}
+  ]
+}

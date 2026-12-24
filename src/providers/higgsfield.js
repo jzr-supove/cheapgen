@@ -9,7 +9,7 @@
 import { randomUUID } from 'node:crypto';
 import { http, NetworkError, describeBody } from '../http.js';
 import { SubmitRejected, SubmitUnknown } from './errors.js';
-import { SUBMIT_TIMEOUT_MS, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, endpointPath, finishFields } from './common.js';
+import { SUBMIT_TIMEOUT_MS, readError, fileBlob, uploadLabel, asRejection, videoFields, videoMedia, imageFields, editImages, optionFields, endpointPath, finishFields } from './common.js';
 import { pricedRequest, promptFor } from '../request.js';
 
 const BASE = 'https://api.higgsfield.ai';
@@ -36,7 +36,7 @@ function body(r, entry, inputs = {}) {
   const text = r.kind === 'image' ? r.prompt : promptFor(r, 'plain');
   const prompt = typeof text === 'string' && text.trim() ? { prompt: text } : {};
   if (r.kind === 'image') return { ...prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, inputs.imageUrls) };
-  return { ...prompt, ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs) };
+  return { ...prompt, ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs), ...optionFields(r) };
 }
 
 /**
