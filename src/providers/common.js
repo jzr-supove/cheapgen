@@ -77,9 +77,11 @@ export const pendingUpload = (filePath) => `(local file ${path.basename(filePath
 /**
  * Video fields shared by most providers: resolution, duration, aspect ratio, audio. For
  * image-to-video, the entry's `request.imageToVideoAspect` replaces the ratio (a string) or
- * leaves it out (null).
+ * leaves it out (null). `request.omit` names fields the model's endpoint doesn't have, and
+ * `request.durationAsString` overrides the provider's usual way of writing the length.
  */
-export function videoFields(r, { durationAsString = false, entry } = {}) {
+export function videoFields(r, { durationAsString: usual = false, entry } = {}) {
+  const durationAsString = entry?.request?.durationAsString ?? usual;
   let duration = r.duration;
   if (r.autoDuration) duration = durationAsString ? 'auto' : -1;
   else if (durationAsString) duration = String(r.duration);
@@ -96,6 +98,7 @@ export function videoFields(r, { durationAsString = false, entry } = {}) {
     if (req.imageToVideoAspect === null) delete fields.aspect_ratio;
     else fields.aspect_ratio = req.imageToVideoAspect;
   }
+  for (const name of req?.omit ?? []) delete fields[name];
   return fields;
 }
 
@@ -105,9 +108,11 @@ export function videoFields(r, { durationAsString = false, entry } = {}) {
  * the entry's `request.referenceFields` (a task type, where the provider has one) is added to a
  * reference-to-video request. The video to edit or extend goes in `names.source`: a field name,
  * or `{ field, list: true }` for a provider that takes it as a one-item list; the entry's
- * `request.editFields` or `request.extendFields` is added.
+ * `request.editFields` or `request.extendFields` is added. The entry's `request.inputNames`
+ * replaces some of the provider's names for one model.
  */
-export function videoMedia(r, entry, names, { imageUrl, lastImageUrl, refImageUrls, refAudioUrls, refVideoUrls, sourceVideoUrl } = {}) {
+export function videoMedia(r, entry, usualNames, { imageUrl, lastImageUrl, refImageUrls, refAudioUrls, refVideoUrls, sourceVideoUrl } = {}) {
+  const names = { ...usualNames, ...(entry?.request?.inputNames ?? {}) };
   if (r.mode === 'reference-to-video') {
     return {
       ...(refImageUrls?.length ? { [names.refImages]: refImageUrls } : {}),

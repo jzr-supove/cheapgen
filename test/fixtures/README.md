@@ -5,7 +5,7 @@
 - `prices-snapshot.json`: `data/prices.json` frozen at v0.2.0. `test/helpers/snapshot.js` puts it next to the real
   `models.json` and `frame-sizes.json` (`SNAPSHOT_DATA_DIR`, `snapshotCatalog`). Tests that assert a specific price,
   price ordering or `verifiedOn` use it, because a scheduled job rewrites the real `data/prices.json`. Don't edit it
-  to follow price changes. OpenRouter, Krea, seedance-2.6, nano-banana-3 and seedream-5-flash came after the snapshot,
+  to follow price changes. OpenRouter, Krea, seedance-2.6, magi-2, nano-banana-3 and seedream-5-flash came after the snapshot,
   so the helper takes them out of the snapshot catalog; their tests read the real `data/` files.
 - `kie/`, `replicate/`, `wavespeed/`, `fal/`, `higgsfield/`, `openrouter/`, `krea/`: provider responses. Files with a `_recorded` field
   are real responses, with ids, URLs, balances and account details replaced where the field says
@@ -21,6 +21,7 @@
 - `kie/price-list-page.json`: one page of Kie's public price list, cut to a single row.
 - `kie/price-list-seedance.json`: the recorded Seedance 2.0, 2.5 and 2.6 rows of that list (2026-12-22), for the
   live-price and `prices --check` tests of Kie's Seedance rows.
+- `kie/price-list-magi-2.json`: the recorded MAGI-2 rows of that list (2026-12-24), for the same tests of magi-2.
 - `replicate/page-*.html`: cut-down Replicate model pages for the `prices --check` tests. Each keeps the real
   `"billingConfig": {...}` object inside a small HTML wrapper.
   `_recorded`: seedance-2.0-mini (all four tiers; one price description was edited to contain braces, an escaped

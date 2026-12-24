@@ -46,7 +46,7 @@ export default {
   billing: { failedJobCharged: false, validationErrorMayCharge: false, failedJobFree: true },
   /** POST /files takes files up to 250 MB. */
   maxUploadBytes: 250_000_000,
-  // Krea's Seedance endpoints take a fixed ratio only, so image-to-video needs --aspect (see supports()).
+  // Krea's video endpoints take a fixed ratio only, so image-to-video needs --aspect (see supports()).
   followsImageAspect: false,
 
   buildRequest(r, inputs) {

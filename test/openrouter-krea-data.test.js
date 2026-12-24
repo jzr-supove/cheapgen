@@ -119,10 +119,13 @@ describe('data/models.json: both', () => {
     }
   });
 
-  test('every video model lists both providers, and nothing else of theirs is in the catalog', () => {
+  test('every Seedance model lists both providers, magi-2 only Krea, and nothing else of theirs is in the catalog', () => {
     for (const model of MODELS) for (const p of NEW) assert.equal(typeof catalog.models[model].providers[p]?.id, 'string', `${model} ${p}`);
     const withNew = Object.entries(catalog.models).filter(([, m]) => NEW.some((p) => m.providers[p])).map(([id]) => id);
-    assert.deepEqual(withNew.sort(), [...MODELS, 'seedance-2.6', 'seedance-2.6-flash'].sort());
+    assert.deepEqual(withNew.sort(), [...MODELS, 'seedance-2.6', 'seedance-2.6-flash', 'magi-2'].sort());
+    // Krea sells magi-2; OpenRouter doesn't.
+    assert.equal(typeof catalog.models['magi-2'].providers.krea?.id, 'string');
+    assert.equal(catalog.models['magi-2'].providers.openrouter, undefined);
   });
 });
 
@@ -270,8 +273,10 @@ describe('supports()', () => {
 // AC 10: the price rows
 
 describe('data/prices.json: OpenRouter and Krea rows', () => {
-  // The rows of the 2.6 models have rates of their own; test/kie-seedance-prices.test.js covers them.
-  const rows = (p) => catalog.prices.entries.filter((e) => e.provider === p && !e.model.startsWith('seedance-2.6'));
+  // The rows of the 2.6 models and magi-2 have rates of their own; test/kie-seedance-prices.test.js and
+  // test/magi-2.test.js cover them.
+  const rows = (p) => catalog.prices.entries.filter((e) => e.provider === p && !e.model.startsWith('seedance-2.6')
+    && e.model !== 'magi-2');
   const keyOf = (e) => `${e.model}|${e.when.resolution}|${e.when.videoInput === true ? 'video' : 'plain'}`;
 
   test('54 rows: OpenRouter has 13 resolutions x 2 = 26, Krea has 14 x 2 = 28', () => {
@@ -435,7 +440,7 @@ describe('prices --check skips the input-video rows of both providers', () => {
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     for (const f of ['models.json', 'frame-sizes.json']) fs.copyFileSync(path.join(REAL_DATA_DIR, f), path.join(dir, f));
     fs.writeFileSync(path.join(dir, 'prices.json'), JSON.stringify({ schemaVersion: 1,
-      entries: catalog.prices.entries.filter((x) => NEW.includes(x.provider)) }));
+      entries: catalog.prices.entries.filter((x) => NEW.includes(x.provider) && x.model !== 'magi-2') }));
     const e = createEnvironment(t, { dataDir: dir, env: keysFor(...NEW), routes: [{ method: '*', url: /./, status: 503, json: {} }] });
     const r = await e.run(['prices', '--check', '--json']);
     assert.equal(r.code, 0, r.stdout + r.stderr);

@@ -38,10 +38,10 @@ Parameters:
                      (PNG, JPEG or WebP, up to 30 MB each; local files are uploaded)
   --last-image FILE|URL   video: the last frame, together with --image
   --ref-image FILE|URL    video: a reference image (a character, product or style); repeat it
-  --ref-audio FILE|URL    video: reference audio (WAV or MP3, 2 to 15 seconds; 30 on the
-                     2.5 and 2.6 models)
-  --ref-video FILE|URL    video: a reference video (MP4 or MOV, 2 to 15 seconds; 30 on the
-                     2.5 and 2.6 models); repeat it
+  --ref-audio FILE|URL    video: reference audio (WAV or MP3, 2 to 15 seconds; 30 on
+                     magi-2 and the 2.5 and 2.6 models)
+  --ref-video FILE|URL    video: a reference video (MP4 or MOV, 2 to 15 seconds; 30 on
+                     magi-2 and the 2.5 and 2.6 models); repeat it
                      References can't be combined with --image. Name them in the prompt as
                      @image1, @video1, @audio1. \`cheapgen models --json\` shows how many a model takes.
   --edit-video FILE|URL   video: change this video as the prompt says; the result is as long
@@ -51,7 +51,8 @@ Parameters:
                      without it, a price that depends on the input's length is unknown
                      Local files are uploaded to the provider that runs the job. The model
                      rejects reference images that show a real person's face.
-  --res 480p|720p|1080p|4k (default 720p)     --size 1K|2K|4K|... (images; default 1K, or the model's smallest)
+  --res 480p|720p|1080p|4k (default 720p,     --size 1K|2K|4K|... (images; default 1K, or the model's smallest)
+    or 1080p for magi-2)
   --duration SECONDS (default 5)              --aspect 16:9|9:16|1:1|... (default 16:9)
                                               --aspect auto: follow the first input image (the
                                               default when editing an image)

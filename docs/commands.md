@@ -56,7 +56,7 @@ These describe what to generate. `quote` and `run` take the same ones.
 | Parameter | Meaning | Default |
 |---|---|---|
 | `--prompt TEXT` | What to generate | |
-| `--res 480p\|720p\|1080p\|4k` | Video resolution | `720p` |
+| `--res 480p\|720p\|1080p\|4k` | Video resolution | `720p`, or `1080p` for `magi-2` |
 | `--duration SECONDS` | Video length | `5` |
 | `--size 1K\|2K\|4K\|...` | Image size | `1K`, or the model's smallest |
 | `--aspect 16:9\|9:16\|1:1\|...` | Shape. `auto` follows the first input image | `16:9`, or `auto` when editing an image |

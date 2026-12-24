@@ -138,6 +138,7 @@ Start from `cheapgen run <model> --prompt "..."` and add:
 | `seedance-2.5` | 480p, 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `seedance-2.6-flash` | 720p, 1080p | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ |
 | `seedance-2.6` | 720p, 1080p, 4k | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ |
+| `magi-2` | 1080p | ✓ | | ✓ | ✓ | ✓ | | ✓ |
 
 Not every provider sells every resolution of a model; `cheapgen quote` shows who does. OpenRouter
 and Krea sell no image model cheaper than Kie, so neither is used for images.
@@ -198,9 +199,9 @@ Real runs so far, as of 2026-12-05:
 fal has been tried for prices, balance and errors; its generation requests were built from its
 docs. OpenRouter and Krea haven't been run with a real key yet: everything they do was built from
 their docs. The Kie video runs were made before Kie dropped Seedance on 2026-12-19 and brought it back
-days later; none has been made since. Seedance 2.6, Seedance 2.6 Flash, Nano Banana 3 and Seedream 5
-Flash haven't been run on any provider. On Replicate the reference request was accepted, but the
-model refused the result.
+days later; none has been made since. Seedance 2.6, Seedance 2.6 Flash, MAGI-2, Nano Banana 3 and
+Seedream 5 Flash haven't been run on any provider. On Replicate the reference request was accepted,
+but the model refused the result.
 [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md#what-has-been-tried-with-real-runs)
 has the full notes.
 

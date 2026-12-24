@@ -17,30 +17,32 @@ const catalog = loadCatalog(DEFAULT_DATA_DIR);
 const PRICES_FILE = new URL('../data/prices.json', import.meta.url);
 const NOW = new Date('2026-11-21T12:00:00Z');
 const VIDEO = ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.0', 'seedance-2.5-flash', 'seedance-2.5',
-  'seedance-2.6-flash', 'seedance-2.6'];
+  'seedance-2.6-flash', 'seedance-2.6', 'magi-2'];
 const IMAGE = ['seedream-5.5', 'seedream-5-pro', 'seedream-5-lite', 'seedream-5-flash', 'nano-banana-3', 'nano-banana-2.1',
   'nano-banana-pro', 'flux-2-pro'];
-const NOT_ON_REPLICATE = ['seedance-2.5-flash', 'seedream-5.5', 'seedream-5-flash'];
+const NOT_ON_REPLICATE = ['seedance-2.5-flash', 'magi-2', 'seedream-5.5', 'seedream-5-flash'];
+const NOT_ON_OPENROUTER = ['magi-2'];
 
 describe('data/models.json', () => {
-  test('has exactly the 15 canonical models with the right kind', () => {
+  test('has exactly the 16 canonical models with the right kind', () => {
     assert.deepEqual(Object.keys(catalog.models).sort(), [...VIDEO, ...IMAGE].sort());
     for (const id of VIDEO) assert.equal(catalog.models[id].kind, 'video', id);
     for (const id of IMAGE) assert.equal(catalog.models[id].kind, 'image', id);
   });
 
-  test('Replicate offers none of seedance-2.5-flash, seedream-5.5 and seedream-5-flash', () => {
+  test('Replicate offers none of seedance-2.5-flash, magi-2, seedream-5.5 and seedream-5-flash', () => {
     for (const id of NOT_ON_REPLICATE) assert.equal(catalog.models[id].providers.replicate, undefined, id);
   });
 
-  test('every other model is offered by the four original providers, and only seedance-2.0, seedance-2.5 and seedream-5-pro by Higgsfield; every video model also by OpenRouter and Krea, no image model', () => {
+  test('every other model is offered by the four original providers, and only seedance-2.0, seedance-2.5, magi-2 and seedream-5-pro by Higgsfield; every video model also by Krea and, except magi-2, by OpenRouter; no image model by either', () => {
     for (const id of [...VIDEO, ...IMAGE]) {
       const offered = Object.keys(catalog.models[id].providers).filter((p) => p !== 'higgsfield').sort();
       const expected = VIDEO.includes(id) ? ['fal', 'kie', 'krea', 'openrouter', 'replicate', 'wavespeed'] : ['fal', 'kie', 'replicate', 'wavespeed'];
-      assert.deepEqual(offered, NOT_ON_REPLICATE.includes(id) ? expected.filter((p) => p !== 'replicate') : expected, id);
+      const missing = [...(NOT_ON_REPLICATE.includes(id) ? ['replicate'] : []), ...(NOT_ON_OPENROUTER.includes(id) ? ['openrouter'] : [])];
+      assert.deepEqual(offered, expected.filter((p) => !missing.includes(p)), id);
     }
     const onHiggsfield = Object.entries(catalog.models).filter(([, m]) => m.providers.higgsfield).map(([id]) => id);
-    assert.deepEqual(onHiggsfield.sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
+    assert.deepEqual(onHiggsfield.sort(), ['magi-2', 'seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
   });
 
   test('Higgsfield offers seedance-2.0 as bytedance/seedance-2.0 with explicit modes, no auto duration and no i2v aspect ratio', () => {
@@ -84,11 +86,11 @@ describe('data/models.json', () => {
     });
   });
 
-  test('durations run from 4 s; 15 s max for the 2.0 family and 30 s for 2.5 and 2.6', () => {
+  test('durations run from 4 s; 15 s max for the 2.0 family and 30 s for 2.5, 2.6 and magi-2', () => {
     for (const id of ['seedance-2.0-mini', 'seedance-2.0-fast', 'seedance-2.0']) {
       assert.deepEqual(catalog.models[id].durations, { min: 4, max: 15 }, id);
     }
-    for (const id of ['seedance-2.5-flash', 'seedance-2.5', 'seedance-2.6-flash', 'seedance-2.6']) {
+    for (const id of ['seedance-2.5-flash', 'seedance-2.5', 'seedance-2.6-flash', 'seedance-2.6', 'magi-2']) {
       assert.deepEqual(catalog.models[id].durations, { min: 4, max: 30 }, id);
     }
   });
@@ -260,8 +262,8 @@ describe('data/prices.json: Higgsfield', () => {
   };
   const finishingOnly = (model, e) => model === 'seedance-2.5' && e.when.resolution === '4k';
 
-  test('only seedance-2.0, seedance-2.5 and seedream-5-pro are priced', () => {
-    assert.deepEqual([...new Set(entries.map((e) => e.model))].sort(), ['seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
+  test('only seedance-2.0, seedance-2.5, magi-2 and seedream-5-pro are priced', () => {
+    assert.deepEqual([...new Set(entries.map((e) => e.model))].sort(), ['magi-2', 'seedance-2.0', 'seedance-2.5', 'seedream-5-pro']);
   });
 
   const noVideo = (list) => list.filter((e) => e.mode === '*' && !e.when.videoInput);
@@ -360,9 +362,11 @@ describe('data/frame-sizes.json', () => {
     }
   });
 
-  test('every video series/resolution/aspect the models offer has a frame size', () => {
+  test('every series/resolution/aspect of a video model billed by tokens has a frame size', () => {
+    const byToken = new Set(catalog.prices.entries.filter((e) => e.pricing.type === 'perToken').map((e) => e.model));
+    assert.ok(byToken.size >= 7, 'every Seedance model');
     for (const [model, m] of Object.entries(catalog.models)) {
-      if (m.kind !== 'video') continue;
+      if (m.kind !== 'video' || !byToken.has(model)) continue;
       for (const res of m.resolutions) for (const a of m.aspectRatios) {
         assert.ok(catalog.frameSizes[m.frameSeries]?.[res]?.[a], `${model} ${res} ${a}`);
       }
