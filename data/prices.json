@@ -1991,10 +1991,10 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.054
+        "usd": 0.038
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
-      "verifiedOn": "2026-12-07",
+      "verifiedOn": "2026-12-26",
       "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
     },
     {
@@ -2006,10 +2006,10 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.108
+        "usd": 0.076
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
-      "verifiedOn": "2026-12-07",
+      "verifiedOn": "2026-12-26",
       "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
     },
     {
@@ -7016,10 +7016,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.08
+        "usd": 0.04
       },
       "sourceUrl": "https://open.higgsfield.ai/models/sand/magi-2/text-to-video",
-      "verifiedOn": "2026-12-24",
+      "verifiedOn": "2026-12-26",
       "notes": "Regular rate. Higgsfield shows $0.04 as 50% off until 2027-01-01."
     },
     {
