@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 768" width="960" height="768" role="img" aria-labelledby="video-title video-desc">
   <title id="video-title">Video: price of a 5-second clip</title>
-  <desc id="video-desc">Video: price of a 5-second clip, 16:9, text-to-video, with audio, as of 2026-12-24. Cheapest: Kie 2, Replicate 1, WaveSpeed 1, fal 0, Higgsfield 1, OpenRouter 10, Krea 16 of 20.</desc>
+  <desc id="video-desc">Video: price of a 5-second clip, 16:9, text-to-video, with audio, as of 2026-12-25. Cheapest: Kie 2, Replicate 1, WaveSpeed 1, fal 0, Higgsfield 1, OpenRouter 10, Krea 16 of 20.</desc>
   <rect width="960" height="768" rx="16" fill="#16110D"/>
   <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
     <text x="40" y="46" font-size="18" font-weight="700" fill="#FBF1E6">Video: price of a 5-second clip</text>
@@ -37,7 +37,7 @@
     <line x1="32" x2="928" y1="162" y2="162" stroke="#3A2C21"/>
     <text x="40" y="183" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">seedance-2.0-fast</text>
     <text x="250" y="183" fill="#B8A696">480p</text>
-    <text x="370" y="183" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.295</text>
+    <text x="370" y="183" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.293</text>
     <text x="455" y="183" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.350</text>
     <text x="540" y="183" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.400</text>
     <text x="625" y="183" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.562</text>
@@ -221,6 +221,6 @@
     <text x="710" y="693" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FF7A1A" font-weight="700">$0.400</text>
     <text x="795" y="693" text-anchor="middle" fill="#8A7767">—</text>
     <text x="880" y="693" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" fill="#FBF1E6">$0.500</text>
-    <text x="40" y="742" fill="#8A7767">Cheapest highlighted. — means not offered. From the daily-checked price table, as of 2026-12-24. Your account's price may differ.</text>
+    <text x="40" y="742" fill="#8A7767">Cheapest highlighted. — means not offered. From the daily-checked price table, as of 2026-12-25. Your account's price may differ.</text>
   </g>
 </svg>

@@ -7,6 +7,8 @@
 // - Live prices and `prices --check` run against Kie's recorded price-list rows.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { createEnvironment, keysFor, approx } from './helpers/harness.js';
 import { quote, quoteBy } from './helpers/image-edit.js';
@@ -46,7 +48,10 @@ describe('data/prices.json: Kie Seedance rows', () => {
       for (const r of kieSpecRows().filter((x) => x.model === model)) {
         const e = find(r);
         assert.deepEqual(billing(e.pricing), r.video ? { type: 'perSecond', billedSeconds: 'inputPlusOutput' } : { type: 'perSecond' }, label(r));
-        assert.deepEqual(e.live, { kieDescription: r.description }, label(r));
+        // `unlisted`: the day Kie left the row out of its public list while still selling the model.
+        const { unlisted, ...live } = e.live;
+        assert.deepEqual(live, { kieDescription: r.description }, label(r));
+        if (unlisted !== undefined) assert.match(unlisted, /^\d{4}-\d{2}-\d{2}$/, label(r));
         checkAmount(e, r);
       }
     });
@@ -254,5 +259,46 @@ describe('prices --check compares Kie\'s input-video rows with the price list', 
       assert.equal(resultFor(results, r)?.status, 'unchecked', label(r));
       assert.match(resultFor(results, r).reason, /checked by hand/);
     }
+  });
+});
+
+// Kie took Seedance off its public price list on 2026-12-25 and still sells it through its API
+// (issue #12). Such rows carry `live.unlisted`.
+describe('prices --check on a row Kie sells but doesn\'t list', () => {
+  const MARKED = { model: 'seedance-2.0-mini', mode: '*', when: { resolution: '480p' } };
+  const isMarked = (e) => e.provider === 'kie' && e.model === MARKED.model && e.mode === MARKED.mode && isDeepStrictEqual(e.when, MARKED.when);
+
+  /** Checks the spec's prices with one row marked `unlisted`, against `list`. */
+  async function check(t, list) {
+    const dir = fs.mkdtempSync(path.join(SPEC_DATA_DIR, 'unlisted-'));
+    for (const f of ['models.json', 'frame-sizes.json']) fs.copyFileSync(path.join(SPEC_DATA_DIR, f), path.join(dir, f));
+    const prices = JSON.parse(fs.readFileSync(path.join(SPEC_DATA_DIR, 'prices.json'), 'utf8'));
+    prices.entries.find(isMarked).live.unlisted = '2026-12-25';
+    fs.writeFileSync(path.join(dir, 'prices.json'), JSON.stringify(prices));
+    const e = specEnv(t, { dataDir: dir + path.sep, routes: kieRoutes(list) });
+    const r = await e.run(['prices', '--check', '--json']);
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    return { results: r.json.results, marked: r.json.results.find(isMarked) };
+  }
+  const name = kieDescription('seedance-2.0-mini', '480p', false);
+
+  test('absent from the list: "unchecked" with the reason, while an unmarked row is still "missing"', async (t) => {
+    const alsoGone = kieDescription('seedance-2.0-mini', '720p', false);
+    const { results, marked } = await check(t, kieListRows().filter((r) => ![name, alsoGone].includes(r.modelDescription)));
+    assert.equal(marked.status, 'unchecked');
+    assert.match(marked.reason, /doesn't list/);
+    const missing = results.filter((r) => r.status === 'missing');
+    assert.deepEqual(missing.map((r) => [r.model, r.when]), [['seedance-2.0-mini', { resolution: '720p' }]]);
+  });
+
+  test('back on the list: compared again, without taking the mark off', async (t) => {
+    assert.equal((await check(t, kieListRows())).marked.status, 'same');
+    const { marked } = await check(t, kieListRows().map((r) => (r.modelDescription === name ? { ...r, usdPrice: '0.025' } : r)));
+    assert.equal(marked.status, 'changed');
+    approx(marked.liveUsd, 0.025);
+  });
+
+  test('the list not answering is still "unavailable"', async (t) => {
+    assert.equal((await check(t, { responses: [{ status: 503, json: { code: 503, msg: 'unavailable' } }] })).marked.status, 'unavailable');
   });
 });
