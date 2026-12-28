@@ -2031,10 +2031,14 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.054
+        "usd": 0.038
+      },
+      "sale": {
+        "endsAt": "2027-01-01T00:00:00Z",
+        "regular": 0.054
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
-      "verifiedOn": "2026-12-07",
+      "verifiedOn": "2026-12-28",
       "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
     },
     {
@@ -2046,10 +2050,14 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.108
+        "usd": 0.076
+      },
+      "sale": {
+        "endsAt": "2027-01-01T00:00:00Z",
+        "regular": 0.108
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
-      "verifiedOn": "2026-12-07",
+      "verifiedOn": "2026-12-28",
       "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
     },
     {
@@ -7068,11 +7076,14 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.08
+        "usd": 0.04
+      },
+      "sale": {
+        "endsAt": "2027-01-01T00:00:00Z",
+        "regular": 0.08
       },
       "sourceUrl": "https://open.higgsfield.ai/models/sand/magi-2/text-to-video",
-      "verifiedOn": "2026-12-24",
-      "notes": "Regular rate. Higgsfield shows $0.04 as 50% off until 2027-01-01."
+      "verifiedOn": "2026-12-28"
     },
     {
       "provider": "higgsfield",
@@ -7084,11 +7095,15 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.08
+        "usd": 0.04
+      },
+      "sale": {
+        "endsAt": "2027-01-01T00:00:00Z",
+        "regular": 0.08
       },
       "sourceUrl": "https://open.higgsfield.ai/models/sand/magi-2/text-to-video",
-      "verifiedOn": "2026-12-24",
-      "notes": "Reference images, videos and audio are not billed. Regular rate. Higgsfield shows $0.04 as 50% off until 2027-01-01."
+      "verifiedOn": "2026-12-28",
+      "notes": "Reference images, videos and audio are not billed."
     },
     {
       "provider": "krea",
@@ -7131,9 +7146,12 @@
         "type": "perSecond",
         "usd": 0.11
       },
+      "sale": {
+        "endsAt": "2027-01-31T16:00:00Z",
+        "regular": 0.1375
+      },
       "sourceUrl": "https://kie.ai/seedance-2-6-flash",
       "verifiedOn": "2026-12-25",
-      "notes": "Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
       "live": {
         "kieDescription": "bytedance/seedance-2-6-flash, 720p no video",
         "unlisted": "2026-12-25"
@@ -7150,9 +7168,12 @@
         "type": "perSecond",
         "usd": 0.226
       },
+      "sale": {
+        "endsAt": "2027-01-31T16:00:00Z",
+        "regular": 0.2825
+      },
       "sourceUrl": "https://kie.ai/seedance-2-6-flash",
       "verifiedOn": "2026-12-25",
-      "notes": "Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
       "live": {
         "kieDescription": "bytedance/seedance-2-6-flash, 1080p no video",
         "unlisted": "2026-12-25"
@@ -7171,9 +7192,13 @@
         "usd": 0.066,
         "billedSeconds": "inputPlusOutput"
       },
+      "sale": {
+        "endsAt": "2027-01-31T16:00:00Z",
+        "regular": 0.0825
+      },
       "sourceUrl": "https://kie.ai/seedance-2-6-flash",
       "verifiedOn": "2026-12-25",
-      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate.",
       "live": {
         "kieDescription": "bytedance/seedance-2-6-flash, 720p with video",
         "unlisted": "2026-12-25"
@@ -7191,9 +7216,13 @@
         "usd": 0.066,
         "billedSeconds": "inputPlusOutput"
       },
+      "sale": {
+        "endsAt": "2027-01-31T16:00:00Z",
+        "regular": 0.0825
+      },
       "sourceUrl": "https://kie.ai/seedance-2-6-flash",
       "verifiedOn": "2026-12-25",
-      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate.",
       "live": {
         "kieDescription": "bytedance/seedance-2-6-flash, 720p with video",
         "unlisted": "2026-12-25"
@@ -7211,9 +7240,13 @@
         "usd": 0.066,
         "billedSeconds": "inputPlusOutput"
       },
+      "sale": {
+        "endsAt": "2027-01-31T16:00:00Z",
+        "regular": 0.0825
+      },
       "sourceUrl": "https://kie.ai/seedance-2-6-flash",
       "verifiedOn": "2026-12-25",
-      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate.",
       "live": {
         "kieDescription": "bytedance/seedance-2-6-flash, 720p with video",
         "unlisted": "2026-12-25"
@@ -7232,9 +7265,13 @@
         "usd": 0.136,
         "billedSeconds": "inputPlusOutput"
       },
+      "sale": {
+        "endsAt": "2027-01-31T16:00:00Z",
+        "regular": 0.17
+      },
       "sourceUrl": "https://kie.ai/seedance-2-6-flash",
       "verifiedOn": "2026-12-25",
-      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate.",
       "live": {
         "kieDescription": "bytedance/seedance-2-6-flash, 1080p with video",
         "unlisted": "2026-12-25"
@@ -7252,9 +7289,13 @@
         "usd": 0.136,
         "billedSeconds": "inputPlusOutput"
       },
+      "sale": {
+        "endsAt": "2027-01-31T16:00:00Z",
+        "regular": 0.17
+      },
       "sourceUrl": "https://kie.ai/seedance-2-6-flash",
       "verifiedOn": "2026-12-25",
-      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate.",
       "live": {
         "kieDescription": "bytedance/seedance-2-6-flash, 1080p with video",
         "unlisted": "2026-12-25"
@@ -7272,9 +7313,13 @@
         "usd": 0.136,
         "billedSeconds": "inputPlusOutput"
       },
+      "sale": {
+        "endsAt": "2027-01-31T16:00:00Z",
+        "regular": 0.17
+      },
       "sourceUrl": "https://kie.ai/seedance-2-6-flash",
       "verifiedOn": "2026-12-25",
-      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate. Includes Kie's 20% launch discount, which its page says ends on 2027-01-31.",
+      "notes": "With an input video Kie bills the input's seconds plus the output's at this lower rate.",
       "live": {
         "kieDescription": "bytedance/seedance-2-6-flash, 1080p with video",
         "unlisted": "2026-12-25"

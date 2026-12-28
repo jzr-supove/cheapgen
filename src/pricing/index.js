@@ -3,8 +3,11 @@
 import { cost } from './formulas.js';
 import { pricedRequest } from '../request.js';
 import { entryFor } from '../catalog.js';
+import { priceAt, saleAt, withoutSale } from './sale.js';
 
 export const STALE_AFTER_DAYS = 14;
+/** A live price this close to the sale price, relatively, is the sale price. */
+const SALE_WITHIN = 0.005;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const isoDate = (d) => d.toISOString().slice(0, 10);
@@ -38,9 +41,14 @@ export function matchEntry(entries, providerId, request) {
   return best;
 }
 
-/** @returns {{ usd: number|null, source: 'bundled', verifiedOn?: string, ageDays?: number, entry?: object, reason?: string }} */
+/**
+ * The price table's price at `now`: the regular one once a sale has ended.
+ * @returns {{ usd: number|null, source: 'bundled', verifiedOn?: string, ageDays?: number, entry?: object, reason?: string,
+ *   sale?: { endsAt: string, regularUsd: number } }}
+ *   `sale`: while a sale is on, with this request's cost at the regular price
+ */
 export function bundledPrice(catalog, providerId, request, now) {
-  const entry = matchEntry(catalog.prices.entries, providerId, request);
+  const entry = priceAt(matchEntry(catalog.prices.entries, providerId, request), now);
   if (!entry) return { usd: null, source: null, reason: 'no price on record for this request' };
   let usd;
   try {
@@ -51,7 +59,9 @@ export function bundledPrice(catalog, providerId, request, now) {
   if (typeof usd !== 'number' || !Number.isFinite(usd) || usd < 0) {
     return { usd: null, source: null, reason: 'the price on record gives no usable cost for this request' };
   }
-  return { usd, source: 'bundled', verifiedOn: entry.verifiedOn, ageDays: ageInDays(entry.verifiedOn, now), entry, sourceUrl: entry.sourceUrl };
+  const sale = saleAt(entry, now);
+  return { usd, source: 'bundled', verifiedOn: entry.verifiedOn, ageDays: ageInDays(entry.verifiedOn, now), entry, sourceUrl: entry.sourceUrl,
+    ...(sale ? { sale: { endsAt: sale.endsAt, regularUsd: cost(withoutSale(entry).pricing, pricedRequest(request), catalog.frameSizes) } } : {}) };
 }
 
 export function cacheKey(providerId, r) {
@@ -75,7 +85,9 @@ export function cacheKey(providerId, r) {
  */
 export async function priceFor({ adapter, request, catalog, ctx, cache, now }) {
   const bundled = bundledPrice(catalog, adapter.id, request, now);
-  const result = (fields) => ({ provider: adapter.id, notes: [], ...fields });
+  // The sale is named only when the price given is the sale's.
+  const onSale = (usd) => bundled.sale && usd !== null && Math.abs(usd - bundled.usd) <= SALE_WITHIN * bundled.usd;
+  const result = (fields) => ({ provider: adapter.id, notes: [], ...fields, ...(onSale(fields.usd) ? { sale: bundled.sale } : {}) });
 
   if (ctx && adapter.livePrice) {
     const key = cacheKey(adapter.id, request);
@@ -85,7 +97,8 @@ export async function priceFor({ adapter, request, catalog, ctx, cache, now }) {
         bundled, frameSizes: catalog.frameSizes });
     } catch { live = null; }
     if (live && typeof live.usd === 'number' && Number.isFinite(live.usd)) {
-      cache.set(key, live.usd, now);
+      // A price read during a sale isn't used after it, even once the table no longer has the sale.
+      cache.set(key, live.usd, now, bundled.sale?.endsAt);
       return result({ usd: live.usd, source: 'live', verifiedOn: isoDate(now), ageDays: 0 });
     }
     const hit = cache.get(key, now);

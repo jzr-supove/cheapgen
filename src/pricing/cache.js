@@ -14,16 +14,18 @@ export function createPriceCache(homedir) {
     return data;
   };
   return {
-    /** @returns {{ usd: number, at: string } | null} */
+    /** @returns {{ usd: number, at: string, until?: string } | null} */
     get(key, now) {
       const hit = load()[key];
       if (!hit || typeof hit.usd !== 'number') return null;
       const age = now.getTime() - Date.parse(hit.at);
+      if (hit.until && now.getTime() >= Date.parse(hit.until)) return null;
       return age >= 0 && age < CACHE_TTL_MS ? hit : null;
     },
-    set(key, usd, now) {
+    /** `until`: when the price stops being valid before its 24 hours are over, such as a sale's end. */
+    set(key, usd, now, until) {
       const d = load();
-      d[key] = { usd, at: now.toISOString() };
+      d[key] = { usd, at: now.toISOString(), ...(until ? { until } : {}) };
       try {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, JSON.stringify(d));

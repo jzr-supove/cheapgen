@@ -105,6 +105,9 @@ cheapgen prices --check            # compare the table with the providers' live 
 missing, unavailable or unchecked. Replicate prices are read from its model pages. Prices billed
 by a formula, such as FLUX 2 Pro's per megapixel, stay unchecked.
 
+A sale price with a known end shows `sale until <date>` here and in `cheapgen quote`. In `quote --json`
+it is `sale: { endsAt, regularUsd }`, where `regularUsd` is what the request costs after the sale.
+
 The table includes the [daily price updates](configuration.md#price-updates) unless they are
 turned off.
 

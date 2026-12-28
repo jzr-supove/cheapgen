@@ -59,13 +59,13 @@ const moved = (bundled, live, { model = 'mv', type = 'perSecond', ...rest } = {}
 // ---------------------------------------------------------------------------------------------
 
 describe('applyCheck: result shape', () => {
-  test('returns safe, full, applied, held, missing, unavailable and silent', async () => {
+  test('returns safe, full, applied, held, ended, missing, unavailable and silent', async () => {
     const e = entry({ model: 'shape' });
     const out = await apply([e], [result(e, 'same', 0.04)]);
-    assert.deepEqual(Object.keys(out).sort(), ['applied', 'full', 'held', 'missing', 'safe', 'silent', 'unavailable']);
+    assert.deepEqual(Object.keys(out).sort(), ['applied', 'ended', 'full', 'held', 'missing', 'safe', 'silent', 'unavailable']);
     assert.equal(out.safe.schemaVersion, 1);
     assert.ok(Array.isArray(out.safe.entries) && Array.isArray(out.full.entries));
-    for (const k of ['applied', 'held', 'missing', 'unavailable', 'silent']) assert.ok(Array.isArray(out[k]), k);
+    for (const k of ['applied', 'held', 'ended', 'missing', 'unavailable', 'silent']) assert.ok(Array.isArray(out[k]), k);
   });
 
   test('nothing to do: safe and full equal the input, and every list is empty', async () => {

@@ -4,8 +4,8 @@
 //
 //   node scripts/refresh-prices.js <check.json> <prices.json> <full-out.json> <report.md>
 //
-// - <prices.json> is rewritten with the safe table (price changes within 50%), only when it
-//   differs. An unchanged price keeps its date, so a day without changes makes no commit.
+// - <prices.json> is rewritten with the safe table (price changes within 50%, and sales that
+//   ended), only when it differs. An unchanged price keeps its date, so a day without changes makes no commit.
 // - <full-out.json> gets the full table: the safe one plus the larger changes, for review.
 // - <report.md> gets the report, which is also appended to $GITHUB_STEP_SUMMARY when set.
 // - Prints `committed=`, `held=`, `missing=`, `silent=` and `title=` lines for $GITHUB_OUTPUT.
@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { identity } from '../src/pricing/remote.js';
+import { UNIT_FIELD, priceAt, usableSale } from '../src/pricing/sale.js';
 
 // The report may be posted publicly: never name the variables that hold keys.
 const KEY_VARS = /\b(KIE_API_KEY|REPLICATE_API_TOKEN|WAVESPEED_API_KEY|FAL_KEY|HIGGSFIELD_API_KEY|HF_API_KEY_ID|HF_API_KEY_SECRET)\b/g;
@@ -35,26 +36,39 @@ function relativeChange(from, to) {
  */
 export const ACCOUNT_PRICED = ['wavespeed', 'higgsfield'];
 
-const UNIT_FIELD = { perSecond: 'usd', perImage: 'usd', perToken: 'usdPer1kTokens' };
+/** The unit names `prices --check` uses. */
+const UNIT = { perSecond: 'second', perImage: 'image', perToken: '1k tokens' };
+/** A new price this close to the regular one, or above it, means the sale is over. */
+const REGULAR_WITHIN = 0.005;
 
 /**
  * @param {{ entries: object[] }} prices  the price table (not changed)
  * @param {{ results: object[] }} check   `prices --check --json` output
  * @param {{ today: string, maxChange?: number, reviewProviders?: string[] }} opts
- * @returns {{ safe: object, full: object, applied: object[], held: object[],
+ * @returns {{ safe: object, full: object, applied: object[], held: object[], ended: object[],
  *             missing: object[], unavailable: object[], silent: string[] }}
  *   A price gets `verifiedOn = today` only when it changes.
+ *   `ended`: prices whose sale was over when the check ran. They go back to the regular price recorded
+ *   with the sale, in both tables: that price was reviewed when the sale was entered.
  *   `silent`: providers that gave no price at all (every row checked there was unavailable), which
  *   usually means a broken or under-permitted key.
  */
 export function applyCheck(prices, check, { today, maxChange = 0.5, reviewProviders = ACCOUNT_PRICED }) {
   const byId = new Map(check.results.map((r) => [identity(r), r]));
+  const now = new Date(check.checkedOn ?? `${today}T00:00:00Z`);
   const safe = structuredClone(prices);
   const full = structuredClone(prices);
-  const out = { safe, full, applied: [], held: [], missing: [], unavailable: [], silent: [] };
+  const out = { safe, full, applied: [], held: [], ended: [], missing: [], unavailable: [], silent: [] };
 
-  prices.entries.forEach((e, i) => {
-    const r = byId.get(identity(e));
+  prices.entries.forEach((recorded, i) => {
+    const r = byId.get(identity(recorded));
+    const e = priceAt(recorded, now);
+    if (e !== recorded) {
+      const field = UNIT_FIELD[e.pricing.type];
+      for (const t of [safe, full]) t.entries[i] = { ...structuredClone(e), verifiedOn: today };
+      out.ended.push({ provider: e.provider, model: e.model, mode: e.mode, when: e.when, unit: UNIT[e.pricing.type],
+        fromUsd: recorded.pricing[field], toUsd: e.pricing[field] });
+    }
     if (!r) return;
     const row = { provider: e.provider, model: e.model, mode: e.mode, when: e.when, unit: r.unit, reason: r.reason ?? null };
     if (r.status === 'missing' || r.status === 'unavailable') {
@@ -66,7 +80,13 @@ export function applyCheck(prices, check, { today, maxChange = 0.5, reviewProvid
     const from = e.pricing[field];
     const to = Number(r.liveUsd.toPrecision(6));
     const change = { ...row, fromUsd: from, toUsd: to };
-    const update = (t) => { t.entries[i].pricing[field] = to; t.entries[i].verifiedOn = today; };
+    const sale = usableSale(e);
+    const saleOver = sale !== null && to >= sale.regular * (1 - REGULAR_WITHIN);
+    const update = (t) => {
+      t.entries[i].pricing[field] = to;
+      t.entries[i].verifiedOn = today;
+      if (saleOver) delete t.entries[i].sale;
+    };
     update(full);
     const small = from > 0 && Math.abs(to - from) / from <= maxChange;
     if (small && !reviewProviders.includes(e.provider)) {
@@ -90,13 +110,14 @@ const changeTable = (rows) => ['| Provider | Model | Options | Was | Now | Unit 
  * @returns {{ title: string, body: string }}
  */
 export function buildReport(result, check, { today, maxChange = 0.5 }) {
-  const { applied, held, missing, unavailable, silent = [] } = result;
+  const { applied, held, ended = [], missing, unavailable, silent = [] } = result;
   const pct = `${Math.round(maxChange * 100)}%`;
   const lines = [
     `Price refresh, ${today}.`,
     '',
     `- applied: ${applied.length}`,
     `- held for review: ${held.length}`,
+    `- sales ended: ${ended.length}`,
     `- missing: ${missing.length}`,
     `- unavailable: ${unavailable.length}`,
   ];
@@ -105,6 +126,9 @@ export function buildReport(result, check, { today, maxChange = 0.5 }) {
       + 'Check that provider\'s repository secret: it may be missing, expired, or lack the permission to read prices.');
   }
   if (applied.length) lines.push('', '### Applied', '', ...changeTable(applied));
+  if (ended.length) {
+    lines.push('', '### Sales ended', '', 'Back to the regular price recorded with the sale.', '', ...changeTable(ended));
+  }
   if (held.length) {
     lines.push('', '### Held for review', '',
       `Changes over ${pct}, and every change to ${ACCOUNT_PRICED.join(' or ')}, whose price APIs answer with the `
@@ -127,6 +151,7 @@ export function buildReport(result, check, { today, maxChange = 0.5 }) {
   }
   lines.push('', 'Prices are estimates; each provider\'s bill is authoritative.');
   const title = clean(`Price refresh ${today}: ${applied.length} applied, ${held.length} held, ${missing.length} missing`
+    + (ended.length ? `, ${ended.length} ${ended.length === 1 ? 'sale' : 'sales'} ended` : '')
     + (silent.length ? `, no price from ${silent.join(', ')}` : ''));
   return { title, body: `${lines.join('\n')}\n` };
 }

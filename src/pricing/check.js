@@ -7,6 +7,7 @@ import { liveToPricing, hasLivePrice } from '../providers/fal.js';
 import { loadReplicatePricing, replicateUnitPrice } from '../providers/replicate-pricing.js';
 import { buildCanonicalRequest, DEFAULTS } from '../request.js';
 import { entryFor } from '../catalog.js';
+import { priceAt } from './sale.js';
 
 export const SAME_WITHIN = 0.005;
 const STATUSES = ['same', 'changed', 'missing', 'unavailable', 'unchecked'];
@@ -50,10 +51,11 @@ function requestFor(catalog, e, cwd) {
  */
 export async function checkPrices(app, entries) {
   const { io } = app;
+  const now = io.now();
   const base = { fetch: io.fetch, now: io.now, sleep: io.sleep, homedir: io.homedir, memo: app.liveMemo };
   const falPrices = await loadFalPrices(app, entries, base);
   const results = [];
-  for (const e of entries) {
+  for (const e of entries.map((x) => priceAt(x, now))) {
     const bundledUsd = unitPriceOf(e.pricing);
     const out = (status, fields = {}) => ({ provider: e.provider, model: e.model, mode: e.mode, when: e.when,
       bundledUsd, liveUsd: null, unit: UNIT[e.pricing.type] ?? e.pricing.type, status, reason: null, ...fields });

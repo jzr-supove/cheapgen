@@ -386,12 +386,6 @@ describe('data/prices.json: magi-2', () => {
       }
     });
   }
-
-  test('Higgsfield\'s rows hold the regular price, and say what the discount is', () => {
-    const rows = priceRows().filter((e) => e.provider === 'higgsfield');
-    assert.ok(rows.length);
-    for (const e of rows.filter((x) => x.verifiedOn === DATED)) assert.match(e.notes ?? '', /\$0\.04|50% off/);
-  });
 });
 
 describe('quotes on those prices', () => {

@@ -5,6 +5,7 @@ import { PROVIDER_IDS } from '../../config.js';
 import { supports } from '../../providers/index.js';
 import { rankCandidates, priceOf, compareQuotes, isEnabled } from '../../router.js';
 import { staleWarnings } from '../../pricing/index.js';
+import { saleText } from '../../pricing/sale.js';
 import { describeRequest, logParams, variantWarning } from '../../request.js';
 import { finishRequest } from '../../drafts.js';
 import { usd, table } from '../output.js';
@@ -42,7 +43,7 @@ export async function quote(app) {
     const p = await priceOf(app, id, request);
     const finishUsd = request.draft ? await finishPrices(app, id, request) : null;
     quotes.push({ provider: id, usd: p.usd, source: p.source, verifiedOn: p.verifiedOn ?? null, ageDays: p.ageDays ?? null,
-      connected, enabled: isEnabled(app, id), chosen: id === chosen, ...(p.reason ? { reason: p.reason } : {}),
+      connected, enabled: isEnabled(app, id), chosen: id === chosen, ...(p.reason ? { reason: p.reason } : {}), ...(p.sale ? { sale: p.sale } : {}),
       ...(request.variant ? { variant: request.variant.id } : {}), ...(finishUsd ? { finishUsd } : {}) });
   }
   quotes.sort((a, b) => compareQuotes(a, b, { prefer: app.config.prefer }));
@@ -54,7 +55,7 @@ export async function quote(app) {
   const rows = quotes.map((q) => [
     `  ${q.provider}`,
     usd(q.usd),
-    q.source ? `${q.source} ${q.verifiedOn}` : '',
+    [q.source ? `${q.source} ${q.verifiedOn}` : '', q.sale ? saleText(q.sale) : ''].filter(Boolean).join(', '),
     ...(q.finishUsd ? [`finish: ${Object.entries(q.finishUsd).map(([res, x]) => `${res} ${usd(x)}`).join(', ')}`] : []),
     [q.chosen ? '← run would use this' : '', !q.connected ? '(not connected)' : '', q.connected && !q.enabled ? '(disabled)' : '',
       q.variant ? `(${request.variant.label})` : '']
