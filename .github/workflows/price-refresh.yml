@@ -3,6 +3,10 @@
 #
 # - Price changes within 50% are committed to main, with the README's price images redrawn. An
 #   unchanged price keeps its date, so a day without changes makes no commit.
+# - A price with a `sale` goes back to its regular price when the sale's end date has passed. Enter
+#   a sale by hand in data/prices.json: `pricing` holds the sale price, and
+#   "sale": { "endsAt": "2027-01-31T16:00:00Z", "regular": 0.1375 } its end (UTC) and the unit
+#   price afterwards. Set verifiedOn to that day.
 # - Larger changes, and every WaveSpeed or Higgsfield change (their price APIs answer with the
 #   checking account's own price), go into one pull request from the price-refresh branch. Close
 #   it by hand when it is no longer needed; the next run with held changes opens a new one.
@@ -86,7 +90,7 @@ jobs:
           git add data/prices.json docs/images scripts/kie-models.json
           if [ "$PRICES" = true ]; then
             git commit -m "Refresh prices from the providers ($(date -u +%F))" \
-              -m "Price changes within 50%, from the daily price-refresh workflow."
+              -m "Price changes within 50% and sales that ended, from the daily price-refresh workflow."
           else
             git commit -m "Update the list of models on Kie ($(date -u +%F))" \
               -m "From the daily price-refresh workflow."

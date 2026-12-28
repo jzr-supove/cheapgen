@@ -101,6 +101,9 @@ Every price is an estimate and is shown with its source and date.
   prices while Kie leaves them off its public list (see
   [below](#what-has-been-tried-with-real-runs)). See
   [Price updates](configuration.md#price-updates), including how to turn it off.
+- **Sales.** When a provider says when a sale ends, the table has the end date and the regular price
+  too. `cheapgen quote` shows `sale until <date>` next to a sale price, and cheapgen goes back to the
+  regular price by itself when the sale is over.
 - **Balances.** A provider whose reported balance can't cover a request is skipped. Replicate,
   Higgsfield and Krea don't report a balance, so a request they can't cover is only refused when
   it is sent.

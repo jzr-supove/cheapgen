@@ -16,7 +16,7 @@ If the `cheapgen` command isn't found (for example when it came with a plugin), 
 
 1. **Quote before every run.** Run `cheapgen quote <model> [params] --json` and tell the user
    the provider `run` would use (`chosen`), its price (`usd`) and where the price came from
-   (`source`: live, cache or bundled, with `verifiedOn`). Mention any `warnings`.
+   (`source`: live, cache or bundled, with `verifiedOn`; `sale` when it is a sale price, with its end). Mention any `warnings`.
 2. **Get a yes before spending.** Start a run only after the user agrees to that price. Ask
    again if the request changes. If a price is unknown (`usd: null`) or above the cost limit,
    say so and offer a cheaper option: a cheaper model (`seedance-2.0-mini` or

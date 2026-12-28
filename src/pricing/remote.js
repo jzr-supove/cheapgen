@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { http } from '../http.js';
+import { usableSale } from './sale.js';
 
 export const PRICES_URL = 'https://raw.githubusercontent.com/jzr-supove/cheapgen/main/data/prices.json';
 export const UPDATE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -70,12 +71,13 @@ function sameShape(bundled, remote, key = null) {
 function acceptable(bundled, remote, today) {
   return isDate(remote.verifiedOn) && remote.verifiedOn > bundled.verifiedOn && remote.verifiedOn <= today
     && isPlainObject(remote.pricing) && remote.pricing.type === bundled.pricing.type
-    && sameShape(bundled.pricing, remote.pricing);
+    && sameShape(bundled.pricing, remote.pricing)
+    && (remote.sale === undefined || usableSale(remote) !== null);
 }
 
 /**
  * The bundled table with each price that the remote table has newer, for a row the bundled table
- * already has. Only `pricing` and `verifiedOn` change. Neither input is changed.
+ * already has. Only `pricing`, its `sale` and `verifiedOn` change. Neither input is changed.
  * @param {{ schemaVersion: number, entries: object[] }} bundled
  * @param {unknown} remote
  * @param {Date} now
@@ -94,7 +96,9 @@ export function mergePriceUpdates(bundled, remote, now) {
   entries.forEach((e, i) => {
     const r = byId.get(identity(e));
     if (!r || !acceptable(e, r, today)) return;
-    entries[i] = { ...e, pricing: structuredClone(r.pricing), verifiedOn: r.verifiedOn };
+    // The sale belongs to the price: it comes with the new one, or goes with the old one.
+    const { sale, ...rest } = e;
+    entries[i] = { ...rest, pricing: structuredClone(r.pricing), verifiedOn: r.verifiedOn, ...(r.sale ? { sale: structuredClone(r.sale) } : {}) };
   });
   return out;
 }

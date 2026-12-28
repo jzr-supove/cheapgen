@@ -5,6 +5,7 @@ import { ADAPTERS } from '../../providers/index.js';
 import { connectedIds, noKeysError, isEnabled, balanceOf } from '../../router.js';
 import { readSpend, joinJobs } from '../../spend-log.js';
 import { ageInDays, STALE_AFTER_DAYS } from '../../pricing/index.js';
+import { priceAt, saleAt, saleText } from '../../pricing/sale.js';
 import { checkPrices, summarize } from '../../pricing/check.js';
 import { usd, table } from '../output.js';
 import { noExtraArgs } from './shared.js';
@@ -103,8 +104,9 @@ export async function prices(app) {
   if (model && !app.catalog.models[model]) throw usageError(`unknown model "${model}"`);
   const selected = app.catalog.prices.entries.filter((e) => !model || e.model === model);
   const entries = selected
+    .map((e) => priceAt(e, now))
     .map((e) => ({ provider: e.provider, model: e.model, mode: e.mode, when: e.when, pricing: e.pricing,
-      sourceUrl: e.sourceUrl, verifiedOn: e.verifiedOn, ageDays: ageInDays(e.verifiedOn, now) }));
+      ...(saleAt(e, now) ? { sale: e.sale } : {}), sourceUrl: e.sourceUrl, verifiedOn: e.verifiedOn, ageDays: ageInDays(e.verifiedOn, now) }));
   if (app.flags.check) {
     // Exit 0 even when prices changed: the daily price-refresh job reads the results.
     const stale = entries.filter((e) => e.ageDays > STALE_AFTER_DAYS);
@@ -133,7 +135,7 @@ export async function prices(app) {
     return EXIT.OK;
   }
   const rows = entries.map((e) => [e.provider, e.model, Object.values(e.when ?? {}).flat().join('/') || '*', e.pricing.type,
-    e.verifiedOn]);
+    [e.verifiedOn, e.sale ? saleText(e.sale) : ''].filter(Boolean).join(', ')]);
   app.out.result({ entries }, entries.length ? table(rows) : 'No bundled prices.');
   return EXIT.OK;
 }
