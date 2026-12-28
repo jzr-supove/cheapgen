@@ -40,7 +40,7 @@ export class NetworkError extends Error {
  * Sends one request and reads the body as JSON when possible.
  * @param {{ fetch: typeof fetch, sleep?: (ms: number) => Promise<void> }} ctx
  * @param {{ method?: string, url: string, headers?: object, json?: unknown, body?: any,
- *           timeoutMs?: number, retries?: number }} req
+ *           timeoutMs?: number, retries?: number, signal?: AbortSignal }} req
  * @returns {Promise<{ status: number, ok: boolean, json: any, text: string, headers: Headers }>}
  */
 export async function http(ctx, req) {
@@ -74,17 +74,18 @@ async function once(ctx, method, req) {
     body = JSON.stringify(req.json);
     headers['Content-Type'] ??= 'application/json';
   }
+  const timeout = AbortSignal.timeout(req.timeoutMs ?? 60_000);
   let res;
   try {
     res = await ctx.fetch(req.url, {
       method,
       headers,
       body,
-      signal: AbortSignal.timeout(req.timeoutMs ?? 60_000),
+      signal: req.signal ? AbortSignal.any([timeout, req.signal]) : timeout,
     });
   } catch (err) {
-    const timeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
-    throw new NetworkError(timeout ? 'request timed out' : `network error: ${err?.message ?? err}`, { timeout });
+    const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    throw new NetworkError(timedOut ? 'request timed out' : `network error: ${err?.message ?? err}`, { timeout: timedOut });
   }
   let text = '';
   try { text = await res.text(); } catch { text = ''; }

@@ -52,6 +52,8 @@ cheapgen config set-key kie
 key has two parts. [Providers and keys](https://github.com/jzr-supove/cheapgen/blob/main/docs/providers.md)
 has the details.
 
+cheapgen tells you when a new version is out. Install it with `cheapgen update`.
+
 ## Use with AI agents
 
 A coding agent can quote and run generations for you. It quotes first and asks before spending

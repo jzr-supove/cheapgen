@@ -33,6 +33,8 @@ If the `cheapgen` command isn't found (for example when it came with a plugin), 
    the key and hides it). A Higgsfield key has the form `KEY_ID:KEY_SECRET` and is for the
    Higgsfield API, which has its own balance; a higgsfield.ai subscription doesn't pay for it.
 6. **Don't change the user's config** (`cheapgen config set ...`) unless they ask.
+7. **Don't update cheapgen on your own.** If it says a new version is available, tell the user, and
+   run `cheapgen update` only when they ask.
 
 ## Models
 

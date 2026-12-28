@@ -59,7 +59,7 @@ export function walkFiles(dir) {
 
 /**
  * @param t        node:test context (for cleanup)
- * @param opts     { env, routes, userConfig, projectConfig, now, dataDir }
+ * @param opts     { env, routes, userConfig, projectConfig, now, dataDir, packageDir, exec }
  */
 export function createEnvironment(t, opts = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cheapgen-home-'));
@@ -73,8 +73,8 @@ export function createEnvironment(t, opts = {}) {
   const clock = { ms: new Date(opts.now ?? DEFAULT_NOW).getTime() };
   const transcript = [];
   // Price updates are off by default so no test fetches the remote price file; tests of that
-  // feature turn it on through opts.env.
-  const env = { CHEAPGEN_PRICE_UPDATES: '0', ...(opts.env ?? {}) };
+  // feature turn it on through opts.env. The same goes for the check for a new cheapgen version.
+  const env = { CHEAPGEN_PRICE_UPDATES: '0', CHEAPGEN_UPDATE_CHECK: '0', ...(opts.env ?? {}) };
 
   const api = {
     home, cwd, fake, calls: fake.calls, env, clock,
@@ -115,7 +115,10 @@ export function createEnvironment(t, opts = {}) {
         now: () => new Date(clock.ms),
         sleep: async (ms) => { clock.ms += ms; },
         dataDir: opts.dataDir ?? DATA_DIR,
+        // No test runs npm by accident; tests of `cheapgen update` pass their own.
+        exec: extra.exec ?? opts.exec ?? (async (cmd, args) => assert.fail(`unexpected command: ${cmd} ${args.join(' ')}`)),
       };
+      if (opts.packageDir) io.packageDir = opts.packageDir;
       if (extra.stdin !== undefined) io.stdin = extra.stdin;
       if (extra.promptSecret !== undefined) {
         io.promptSecret = extra.promptSecret;

@@ -36,6 +36,7 @@ cheapgen config path    # where the config files are
 | `retryFailedJobs` | `false` | When a job fails on the provider's side and that provider doesn't charge for failed jobs, try the next cheapest provider |
 | `showUnconnected` | `true` | Quotes also list providers you have no key for, marked `(not connected)`. Set `false` to hide them |
 | `priceUpdates` | `true` | Once a day, download the latest price table from GitHub, see below |
+| `updateCheck` | `true` | Once a day, ask npm whether there is a newer cheapgen, see [below](#new-versions) |
 
 For one run, `--provider ID`, `--exclude ID` and `--max-cost USD` override the settings.
 
@@ -76,6 +77,25 @@ cheapgen config set priceUpdates false
 ```
 
 or set `CHEAPGEN_PRICE_UPDATES=0` in the environment.
+
+## New versions
+
+Once a day, a command that uses the network anyway also asks npm for cheapgen's latest version. If
+there is a newer one, cheapgen names it in one line on stderr. It installs nothing until you run
+[`cheapgen update`](commands.md#update-cheapgen).
+
+- **What is sent.** One plain request for `https://registry.npmjs.org/cheapgen/latest`. It carries
+  no key, prompt or other data of yours.
+- **No waiting.** The check runs beside the command and stops when the command is done.
+- **CI.** There is no check when the `CI` environment variable is set.
+
+To turn it off:
+
+```sh
+cheapgen config set updateCheck false
+```
+
+or set `CHEAPGEN_UPDATE_CHECK=0` in the environment.
 
 ## Where keys come from
 

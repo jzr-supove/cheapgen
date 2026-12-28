@@ -6,8 +6,9 @@ import { providers, models, spend, prices } from './info.js';
 import { config } from './config.js';
 import { skill } from './skill.js';
 import { mcp } from './mcp.js';
+import { update } from './update.js';
 
-export const COMMANDS = { providers, models, quote, run, finish, status, wait, cancel, spend, prices, config, skill, mcp };
+export const COMMANDS = { providers, models, quote, run, finish, status, wait, cancel, spend, prices, config, skill, mcp, update };
 
 export const HELP = `cheapgen: send each AI video or image request to the cheapest connected provider.
 
@@ -30,6 +31,7 @@ Usage:
   cheapgen skill install [--agent claude|codex|cursor|copilot|opencode] [--project]
                                      add the agent skill (also: skill uninstall, skill path)
   cheapgen mcp                       run the MCP server on stdin/stdout, for AI agents
+  cheapgen update                    install the latest version with npm
 
 Parameters:
   --prompt TEXT      what to generate

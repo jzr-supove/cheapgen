@@ -34,7 +34,8 @@ This finds the agents on your computer and copies the skill into their folders:
   you can commit it with a project. For VS Code, add `--agent copilot`, which uses
   `.github/skills`.
 - `--agent opencode` is the same as `--agent codex`: OpenCode reads `~/.agents/skills`.
-- After `npm update -g cheapgen`, run `cheapgen skill install` again to refresh the copies.
+- [`cheapgen update`](commands.md#update-cheapgen) also refreshes these copies, except the ones in
+  project folders. After updating with npm yourself, run `cheapgen skill install` again.
 - `cheapgen skill uninstall` removes them. It only ever touches the `cheapgen` skill folder.
 - For other agents, `npx skills add jzr-supove/cheapgen` installs the same skill from GitHub.
 

@@ -7,12 +7,15 @@ import { loadConfig, keyParts } from '../config.js';
 import { createPriceCache } from '../pricing/cache.js';
 import { applyPriceUpdates } from '../pricing/remote.js';
 import { redact } from '../http.js';
+import { PACKAGE_DIR, exec, installedVersion, npmFetch, startUpdateCheck } from '../updates.js';
 import { createOutput } from './output.js';
 import { readSecret } from './prompt.js';
 import { COMMANDS, HELP } from './commands/index.js';
 
 /** The commands that price a request, and so use the daily price updates. */
 const PRICED_COMMANDS = new Set(['quote', 'run', 'finish', 'prices']);
+/** The commands that use the network anyway, and so may also ask npm for a new cheapgen version. */
+const ONLINE_COMMANDS = new Set([...PRICED_COMMANDS, 'status', 'wait', 'cancel', 'providers']);
 
 const OPTIONS = {
   prompt: { type: 'string' },
@@ -55,7 +58,7 @@ const OPTIONS = {
 /**
  * @param {string[]} argv  arguments after the program name
  * @param {object} [io]    { env, fetch, stdout, stderr, stdin, promptSecret, homedir, cwd, now, sleep,
- *                         dataDir, platform }
+ *                         dataDir, packageDir, exec, updateCheck, platform }
  * @returns {Promise<number>} exit code
  */
 export async function main(argv, io = {}) {
@@ -68,6 +71,7 @@ export async function main(argv, io = {}) {
 
   let json = argv.includes('--json');
   const out = createOutput({ stdout, stderr, json });
+  let finishUpdateCheck = () => {};
   try {
     let parsed;
     try {
@@ -80,7 +84,7 @@ export async function main(argv, io = {}) {
     out.setJson(json);
 
     const [name, ...args] = positionals;
-    if (flags.version) { out.text(`${await version()}\n`); return EXIT.OK; }
+    if (flags.version) { out.text(`${installedVersion(io.packageDir) ?? 'unknown'}\n`); return EXIT.OK; }
     if (!name || flags.help || name === 'help') { out.text(HELP); return name || flags.help ? EXIT.OK : EXIT.USAGE; }
     const command = COMMANDS[name];
     if (!command) throw usageError(`unknown command "${name}". Run \`cheapgen --help\` for the list.`);
@@ -100,6 +104,7 @@ export async function main(argv, io = {}) {
       balanceMemo: new Map(),
       redact: scrub,
     };
+    if (ONLINE_COMMANDS.has(name) && io.updateCheck) finishUpdateCheck = startUpdateCheck(app);
     if (PRICED_COMMANDS.has(name)) await applyPriceUpdates(app);
     return (await command(app)) ?? EXIT.OK;
   } catch (err) {
@@ -109,6 +114,8 @@ export async function main(argv, io = {}) {
     }
     out.error(new CliError(EXIT.BUG, 'bug', `unexpected error: ${err?.stack ?? err}`));
     return EXIT.BUG;
+  } finally {
+    finishUpdateCheck();
   }
 }
 
@@ -129,6 +136,11 @@ async function withDefaults(io) {
     now: io.now ?? (() => new Date()),
     sleep: io.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms))),
     dataDir: io.dataDir ?? DEFAULT_DATA_DIR,
+    packageDir: io.packageDir ?? PACKAGE_DIR,
+    exec: io.exec ?? exec,
+    npmFetch: io.fetch ?? npmFetch,
+    // Off for the MCP server, which runs commands through here: its answers are for an agent.
+    updateCheck: io.updateCheck ?? true,
     platform: io.platform ?? process.platform,
     mcpInput: io.mcpInput,
   };
@@ -139,10 +151,4 @@ async function readProcessStdin() {
   const chunks = [];
   for await (const chunk of process.stdin) chunks.push(chunk);
   return Buffer.concat(chunks).toString('utf8');
-}
-
-async function version() {
-  const fs = await import('node:fs');
-  const pkg = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
-  return pkg.version;
 }
