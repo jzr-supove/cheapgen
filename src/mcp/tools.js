@@ -255,6 +255,7 @@ async function cli(io, args) {
     stdin: '',
     readStdin: async () => '',
     promptSecret: null,
+    updateCheck: false,
   });
   let json;
   try { json = JSON.parse(stdout); } catch {

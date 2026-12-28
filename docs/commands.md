@@ -20,6 +20,7 @@ page. Add `--json` to any command for scripts.
 | `cheapgen config ...` | Keys and settings, see [below](#keys-and-settings) |
 | `cheapgen skill ...` | Adds the agent skill, see [Use with AI agents](agents.md) |
 | `cheapgen mcp` | Runs the MCP server, see [Use with AI agents](agents.md) |
+| `cheapgen update` | Installs the latest version with npm, see [below](#update-cheapgen) |
 
 ## Quote, then run
 
@@ -134,13 +135,27 @@ where the provider reports it, and otherwise the estimate.
 
 See [Providers and keys](providers.md) and [Configuration](configuration.md).
 
+## Update cheapgen
+
+```sh
+cheapgen update
+```
+
+This installs the latest version and refreshes the cheapgen skill in your agents' folders, where
+you have installed it. It works for a copy installed with `npm install -g cheapgen`; update any
+other copy the way you installed it. Skills in project folders stay as they are.
+
+When a new version is out, cheapgen says so once a day, on stderr:
+`cheapgen 0.7.1 is available (you have 0.7.0). Run: cheapgen update`. It never installs one by
+itself. To turn the check off, see [Settings](configuration.md#new-versions).
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | 0 | Done |
-| 1 | Unexpected error |
-| 2 | Bad arguments or configuration |
+| 1 | Unexpected error, or `cheapgen update` failed |
+| 2 | Bad arguments or configuration, or a copy that `cheapgen update` can't update |
 | 3 | No provider can take the request |
 | 4 | Needs confirmation: over the cost limit, or the price is unknown |
 | 5 | Unknown outcome: a job may exist. Check the provider before trying again |

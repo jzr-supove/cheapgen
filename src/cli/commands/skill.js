@@ -114,14 +114,59 @@ function install(app) {
 
   const installed = [];
   for (const { agent, dir, state } of plan) {
-    if (state === 'ours') fs.rmSync(dir, { recursive: true, force: true });
-    fs.mkdirSync(path.dirname(dir), { recursive: true });
-    fs.cpSync(BUNDLED_SKILL, dir, { recursive: true });
+    replace(dir, BUNDLED_SKILL);
     installed.push({ agent, path: dir, replaced: state === 'ours' });
   }
   const text = installed.map((i) => `${i.replaced ? 'replaced' : 'installed'} ${i.agent} skill: ${i.path}`).join('\n');
   app.out.result({ installed }, text);
   return EXIT.OK;
+}
+
+/** Every file under `dir` with its content, to compare two copies. */
+function contents(dir) {
+  return fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => !f.isDirectory())
+    .map((f) => path.join(f.parentPath, f.name)).sort()
+    .map((file) => [path.relative(dir, file), fs.readFileSync(file).toString('base64')]);
+}
+
+/**
+ * Brings the cheapgen skills already installed in the user's agent folders up to date with `source`.
+ * @returns {{ refreshed: string[], failures: { path: string, reason: string }[] }}
+ */
+export function refreshSkills(homedir, source) {
+  const refreshed = [];
+  const failures = [];
+  for (const dir of new Set(Object.values(TARGETS).map((t) => path.join(homedir, t.home, NAME)))) {
+    try {
+      if (inspect(dir) !== 'ours' || JSON.stringify(contents(dir)) === JSON.stringify(contents(source))) continue;
+      replace(dir, source);
+      refreshed.push(dir);
+    } catch (err) {
+      failures.push({ path: dir, reason: err.code ?? err.message });
+    }
+  }
+  return { refreshed, failures };
+}
+
+/** Puts a copy of `source` at `dir`. The old copy goes only once the new one is complete. */
+function replace(dir, source) {
+  const parent = path.dirname(dir);
+  fs.mkdirSync(parent, { recursive: true });
+  const temp = fs.mkdtempSync(path.join(parent, '.cheapgen-'));
+  const [fresh, old] = [path.join(temp, 'new'), path.join(temp, 'old')];
+  try {
+    fs.cpSync(source, fresh, { recursive: true });
+    const had = fs.existsSync(dir);
+    if (had) fs.renameSync(dir, old);
+    try {
+      fs.renameSync(fresh, dir);
+    } catch (err) {
+      if (had) fs.renameSync(old, dir);
+      throw err;
+    }
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
 }
 
 function uninstall(app) {
