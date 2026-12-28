@@ -36,7 +36,7 @@ export const jobId = (provider, n = 1) => `${provider}:${NATIVE_ID[provider](n)}
 export const FINISH = {
   kie: {
     url: 'https://api.kie.ai/api/v1/jobs/createTask',
-    body: (resolution) => ({ model: 'bytedance/seedance-2-5-draft', input: { draft_task_id: NATIVE_ID.kie(1), resolution } }),
+    body: (resolution) => ({ model: 'bytedance/seedance-2-5-draft', input: { draft_task_id: NATIVE_ID.kie(1), resolution, output_format: 'mp4' } }),
   },
   fal: {
     url: 'https://queue.fal.run/bytedance/seedance-2.5/draft/complete',

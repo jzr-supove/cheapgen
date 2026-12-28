@@ -55,7 +55,8 @@ export default {
   buildRequest(r, inputs) {
     const { entry, imageUrls } = inputs;
     // Kie documents no way to name an input in the prompt; it gets the plain "@Image1" form.
-    const input = r.finish ? finishFields(r, entry) : r.kind === 'image'
+    // Kie refuses to finish a draft without output_format (422), though its docs don't call it required.
+    const input = r.finish ? { ...finishFields(r, entry), output_format: 'mp4' } : r.kind === 'image'
       ? { prompt: r.prompt, ...imageFields(r, entry, 'resolution'), ...editImages(r, entry, imageUrls) }
       : { prompt: promptFor(r, 'plain'), ...videoFields(r, { entry }), ...videoMedia(r, entry, VIDEO_INPUTS, inputs), ...optionFields(r) };
     // A video model with a Kie id per mode lists them under `modes`; the others have one id for every mode.
