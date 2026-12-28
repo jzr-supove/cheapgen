@@ -132,9 +132,9 @@ cheapgen is an early version. This is what has been run for real, as of 2026-12-
   no reference video has been made there yet.
 - **Last frame.** All four providers accept it. How closely each provider's video ends on it
   hasn't been measured.
-- **Kie video.** These runs were made before 2026-12-19, when Seedance first left Kie's website for a
-  few days. No run has been made since. Reference videos, edit and extend on Kie were built from its
-  docs.
+- **Kie video.** The ticks in the table are from before 2026-12-19, when Seedance first left Kie's
+  website for a few days. Since then, reference-to-video has worked there with Seedance 2.0 Mini and
+  2.5, last on 2026-12-25. Edit and extend on Kie were built from its docs.
 - **Seedance isn't on Kie's website.** Since 2026-12-25 its model pages and public price list leave
   Seedance out, but Kie's support says the API still sells it. Their API reference of that date has the
   endpoint, model names and prices that cheapgen uses. Price source links to those pages don't open.
@@ -142,8 +142,9 @@ cheapgen is an early version. This is what has been run for real, as of 2026-12-
   added from the providers' docs on 2026-12-22.
 - **Seedance 2.6 Flash and MAGI-2** haven't been run on any provider either. They were added from
   the providers' docs on 2026-12-24.
-- **Drafts** (Seedance 2.5) haven't been made or finished on any provider yet. They were built from
-  the providers' docs on 2026-12-22.
+- **Drafts** (Seedance 2.5) have been made only on Kie. No provider has finished one yet: Kie accepted
+  three finishing jobs on 2026-12-28, but failed each with "Internal Error" and charged nothing. The
+  rest was built from the providers' docs on 2026-12-22.
 - **OpenRouter and Krea** have not been run with a real key. Their requests, prices and
   answers were built from their docs on 2026-12-21; the first real runs may turn up differences.
 - **fal** has been tried only for prices, balance and errors. Its generation requests were built
