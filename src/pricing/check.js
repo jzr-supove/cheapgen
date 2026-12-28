@@ -114,7 +114,11 @@ async function checkOne(app, e, base, out, compare, falPrices) {
     const rows = await loadKiePriceList(base);
     if (!rows) return out('unavailable', { reason: 'Kie\'s price list didn\'t answer' });
     const live = kieUnitPrice(rows, description, e.pricing.type);
-    return live === null ? out('missing', { reason: `no "${description}" row with a matching unit` }) : compare(live);
+    if (live !== null) return compare(live);
+    // `live.unlisted`: the day Kie took the row off its public list while still selling the model.
+    // Its absence is expected; the row is compared again as soon as it is back.
+    if (e.live.unlisted) return out('unchecked', { reason: 'Kie sells it but doesn\'t list its price; checked by hand' });
+    return out('missing', { reason: `no "${description}" row with a matching unit` });
   }
   if (e.provider === 'replicate') {
     const hint = e.live?.replicate;

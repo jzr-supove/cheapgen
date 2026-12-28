@@ -97,7 +97,9 @@ Every price is an estimate and is shown with its source and date.
   shows how old they are.
 - **Daily updates.** The table is checked against the providers' live prices each day, Replicate
   included, and cheapgen downloads the latest copy at most once a day. OpenRouter and Krea aren't
-  in the daily check yet; their prices in the table were set by hand. See
+  in the daily check yet; their prices in the table were set by hand. Neither are Kie's Seedance
+  prices while Kie leaves them off its public list (see
+  [below](#what-has-been-tried-with-real-runs)). See
   [Price updates](configuration.md#price-updates), including how to turn it off.
 - **Balances.** A provider whose reported balance can't cover a request is skipped. Replicate,
   Higgsfield and Krea don't report a balance, so a request they can't cover is only refused when
@@ -127,9 +129,12 @@ cheapgen is an early version. This is what has been run for real, as of 2026-12-
   no reference video has been made there yet.
 - **Last frame.** All four providers accept it. How closely each provider's video ends on it
   hasn't been measured.
-- **Kie video.** These runs were made before 2026-12-19, when Kie dropped the Seedance models for a
-  few days. The models, prices and request fields are the same as before, but no run has been made
-  since. Reference videos, edit and extend on Kie were built from its docs.
+- **Kie video.** These runs were made before 2026-12-19, when Seedance first left Kie's website for a
+  few days. No run has been made since. Reference videos, edit and extend on Kie were built from its
+  docs.
+- **Seedance isn't on Kie's website.** Since 2026-12-25 its model pages and public price list leave
+  Seedance out, but Kie's support says the API still sells it. Their API reference of that date has the
+  endpoint, model names and prices that cheapgen uses. Price source links to those pages don't open.
 - **Seedance 2.6, Nano Banana 3 and Seedream 5 Flash** haven't been run on any provider. They were
   added from the providers' docs on 2026-12-22.
 - **Seedance 2.6 Flash and MAGI-2** haven't been run on any provider either. They were added from
