@@ -2031,14 +2031,10 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.038
-      },
-      "sale": {
-        "endsAt": "2027-01-01T00:00:00Z",
-        "regular": 0.054
+        "usd": 0.054
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
-      "verifiedOn": "2026-12-28",
+      "verifiedOn": "2027-01-01",
       "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
     },
     {
@@ -2050,14 +2046,10 @@
       },
       "pricing": {
         "type": "perImage",
-        "usd": 0.076
-      },
-      "sale": {
-        "endsAt": "2027-01-01T00:00:00Z",
-        "regular": 0.108
+        "usd": 0.108
       },
       "sourceUrl": "https://dash.higgsfield.ai/models/bytedance/seedream/v5.0/pro/text-to-image/llms.txt",
-      "verifiedOn": "2026-12-28",
+      "verifiedOn": "2027-01-01",
       "notes": "The same for every aspect ratio. Matches Higgsfield's estimate endpoint."
     },
     {
@@ -7076,14 +7068,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.04
-      },
-      "sale": {
-        "endsAt": "2027-01-01T00:00:00Z",
-        "regular": 0.08
+        "usd": 0.08
       },
       "sourceUrl": "https://open.higgsfield.ai/models/sand/magi-2/text-to-video",
-      "verifiedOn": "2026-12-28"
+      "verifiedOn": "2027-01-01"
     },
     {
       "provider": "higgsfield",
@@ -7095,14 +7083,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.04
-      },
-      "sale": {
-        "endsAt": "2027-01-01T00:00:00Z",
-        "regular": 0.08
+        "usd": 0.08
       },
       "sourceUrl": "https://open.higgsfield.ai/models/sand/magi-2/text-to-video",
-      "verifiedOn": "2026-12-28",
+      "verifiedOn": "2027-01-01",
       "notes": "Reference images, videos and audio are not billed."
     },
     {
