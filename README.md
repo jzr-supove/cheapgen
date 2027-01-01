@@ -35,7 +35,7 @@ Claude Code, Codex, GitHub Copilot or Cursor.
 
 - **Released often.** cheapgen has been on npm since November 2026. See the
   [releases](https://github.com/jzr-supove/cheapgen/releases) and the
-  [download history](https://npmtrends.com/cheapgen).
+  [npm page](https://www.npmjs.com/package/cheapgen), which shows weekly downloads.
 - **Prices checked daily.** An [automated job](https://github.com/jzr-supove/cheapgen/actions/workflows/price-refresh.yml)
   compares the price table with every provider except OpenRouter and Krea, and updates it.
 - **Listed in** [awesome-higgsfield](https://github.com/reopt-ai/awesome-higgsfield), a list of
