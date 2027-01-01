@@ -31,6 +31,19 @@ Claude Code, Codex, GitHub Copilot or Cursor.
 > **Early version.** Not every feature has been run for real on every provider yet. See
 > [what has been tried](#what-has-been-tried).
 
+## Project status
+
+- **Released often.** cheapgen has been on npm since November 2026. See the
+  [releases](https://github.com/jzr-supove/cheapgen/releases) and the
+  [download history](https://npmtrends.com/cheapgen).
+- **Prices checked daily.** An [automated job](https://github.com/jzr-supove/cheapgen/actions/workflows/price-refresh.yml)
+  compares the price table with every provider except OpenRouter and Krea, and updates it.
+- **Listed in** [awesome-higgsfield](https://github.com/reopt-ai/awesome-higgsfield), a list of
+  Higgsfield tools.
+
+Using cheapgen? [Open an issue](https://github.com/jzr-supove/cheapgen/issues/new) and say what for.
+Results from providers [not tried yet](#what-has-been-tried) help most.
+
 ## How it works
 
 <p align="center">
@@ -225,6 +238,8 @@ node scripts/readme-images.js   # redraw the price images after editing data/pri
 ```
 
 Tests make no network calls and spend no credits.
+[Contributing](https://github.com/jzr-supove/cheapgen/blob/main/CONTRIBUTING.md) covers reporting
+problems, changing prices and adding a provider.
 
 ## License
 
