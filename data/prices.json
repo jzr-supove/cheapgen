@@ -7068,10 +7068,10 @@
       },
       "pricing": {
         "type": "perSecond",
-        "usd": 0.08
+        "usd": 0.04
       },
       "sourceUrl": "https://open.higgsfield.ai/models/sand/magi-2/text-to-video",
-      "verifiedOn": "2027-01-01"
+      "verifiedOn": "2027-01-02"
     },
     {
       "provider": "higgsfield",
